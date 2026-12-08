@@ -76,11 +76,20 @@ public class FExtrudeCommand : Command
         basePoint = plane.ClosestPoint(basePoint);
 
         var wires = PreviewWires(curves, plane);
-        var rc = FrepInput.GetLength("FExtrude", "Extrusion height", basePoint, lastHeight,
-            p => (p - basePoint) * plane.ZAxis,
-            gp => gp.Constrain(new Line(basePoint, basePoint + plane.ZAxis)),
-            (dp, p, h, color) => DrawPreview(dp, wires, plane.ZAxis, h, bothSides, color),
-            out var height, out _);
+        Result rc;
+        double height;
+        try
+        {
+            rc = FrepInput.GetLength("FExtrude", "Extrusion height", basePoint, lastHeight,
+                p => (p - basePoint) * plane.ZAxis,
+                gp => gp.Constrain(new Line(basePoint, basePoint + plane.ZAxis)),
+                (dp, p, h, color) => DrawPreview(dp, wires, plane.ZAxis, h, bothSides, color),
+                out height, out _);
+        }
+        finally
+        {
+            foreach (var c in wires.Loops) c.Dispose();
+        }
         if (rc != Result.Success) return rc;
         lastHeight = height;
 
@@ -125,7 +134,7 @@ public class FExtrudeCommand : Command
         var seams = new List<Point3d>();
         foreach (var c in curves)
         {
-            var flat = Curve.ProjectToPlane(c, plane) ?? c;
+            var flat = Curve.ProjectToPlane(c, plane) ?? c.DuplicateCurve();
             loops.Add(flat);
             seams.Add(flat.PointAtStart);
             if (!flat.IsClosed) seams.Add(flat.PointAtEnd);
@@ -146,8 +155,14 @@ public class FExtrudeCommand : Command
         foreach (var offset in new[] { bottom, top })
         {
             dp.PushModelTransform(Transform.Translation(offset));
-            foreach (var c in wires.Loops) dp.DrawCurve(c, color);
-            dp.PopModelTransform();
+            try
+            {
+                foreach (var c in wires.Loops) dp.DrawCurve(c, color);
+            }
+            finally
+            {
+                dp.PopModelTransform();
+            }
         }
         foreach (var p in wires.Seams) dp.DrawLine(p + bottom, p + top, color);
     }
