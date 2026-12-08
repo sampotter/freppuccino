@@ -1,0 +1,253 @@
+<!doctype html>
+<meta charset="utf-8">
+<canvas id="c" width="16" height="16"></canvas>
+<pre id="o"></pre>
+<script type="module">
+import { profiles, flatten, buildGrid, evalGrid, packIndexed, refSigned, refUnsigned, windingExact, rng } from './profile.mjs';
+const qs = new URLSearchParams(location.search);
+const W = +(qs.get('w') || 1920), H = +(qs.get('h') || 1080);
+const log = m => { document.getElementById('o').textContent += m + '\n'; return fetch('/log', { method: 'POST', body: String(m) }); };
+const gl = document.getElementById('c').getContext('webgl2', { antialias: false, powerPreference: 'high-performance' });
+const result = { W, H, profiles: {}, compile: [] };
+try {
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  result.renderer = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  result.floatFbo = !!gl.getExtension('EXT_color_buffer_float');
+  result.floatLinear = !!gl.getExtension('OES_texture_float_linear');
+  await log('renderer ' + result.renderer);
+
+  const VS = `#version 300 es
+  void main(){ vec2 p = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0); gl_Position = vec4(p, 0.0, 1.0); }`;
+  const PRE = `#version 300 es
+  precision highp float; precision highp int; precision highp sampler2D;
+  uniform sampler2D uData; uniform sampler2D uBaked;
+  uniform vec4 uGrid; uniform ivec2 uN; uniform vec4 uBB; uniform int uNSegs, uSegBase;
+  uniform float uH, uPad, uSalt;
+  uniform vec3 uCamPos, uCamX, uCamY, uCamZ; uniform vec2 uRes;
+  out vec4 o;
+  vec4 T(int i){ return texelFetch(uData, ivec2(i & 1023, i >> 10), 0); }
+  void seg(vec4 A, vec4 B, vec2 p, inout float best, inout float sg){
+    vec2 u = p - A.xy; float x = dot(u, A.zw), y = A.z*u.y - A.w*u.x, ax = abs(x), uu = x*x + y*y;
+    float k = B.x, hc = B.y, ye = B.z;
+    float s = (k*uu - 2.0*y) / (1.0 + sqrt(max(0.0, 1.0 - 2.0*k*y + k*k*uu)));
+    float d2 = s*s, g = s < 0.0 ? -1.0 : 1.0;
+    if ((1.0 - k*ye)*ax > hc*(1.0 - k*y)) {
+      vec2 v = vec2(ax - hc, y - ye); d2 = dot(v, v);
+      float c = x > 0.0 ? floor(B.w / 3.0) - 1.0 : mod(B.w, 3.0) - 1.0;
+      g = c != 0.0 ? c : ((1.0 - k*ye)*v.y - k*hc*v.x > 0.0 ? -1.0 : 1.0);
+    }
+    if (d2 < best) { best = d2; sg = g; }
+  }
+  float outside(vec2 p){ vec2 e = max(max(uBB.xy - p, p - uBB.zw), 0.0); return length(e); }
+  `;
+  const GRIDHEAD = `
+  float sdProfile(vec2 p){
+    vec2 g = (p - uGrid.xy) * uGrid.z;
+    if (g.x < 0.0 || g.y < 0.0 || g.x >= float(uN.x) || g.y >= float(uN.y)) return outside(p);
+    ivec2 ci = ivec2(g); vec4 c = T(ci.x + ci.y * uN.x); int n = int(c.y);
+    if (n == 0) { vec2 cc = uGrid.xy + (vec2(ci) + 0.5) * uGrid.w; return sign(c.z) * (abs(c.z) - length(p - cc)); }
+    float best = 1e30, sg = 1.0; int s0 = int(c.x);`;
+  const MODES = {
+    box: `float sdProfile(vec2 p){ vec2 d = abs(p - 0.5*(uBB.xy+uBB.zw)) - 0.5*(uBB.zw-uBB.xy); return length(max(d,0.0)) + min(max(d.x,d.y),0.0) + uSalt*0.0; }`,
+    brute: `float sdProfile(vec2 p){ float best = 1e30, sg = 1.0; for (int i = 0; i < uNSegs; i++) { int b = uSegBase + 2*i; seg(T(b), T(b+1), p, best, sg); } return sg*sqrt(best); }`,
+    flat: GRIDHEAD + `
+    for (int i = 0; i < n; i++) seg(T(s0 + 2*i), T(s0 + 2*i + 1), p, best, sg);
+    return sg*sqrt(best); }`,
+    indexed: GRIDHEAD + `
+    for (int i = 0; i < n; i += 4) { vec4 ix = T(s0 + (i >> 2)); for (int j = 0; j < 4 && i + j < n; j++) { int b = int(ix[j]); seg(T(b), T(b+1), p, best, sg); } }
+    return sg*sqrt(best); }`,
+    band: `uniform float uBand;
+  float sdProfile(vec2 p){
+    vec2 g = (p - uGrid.xy) * uGrid.z;
+    if (g.x < 0.0 || g.y < 0.0 || g.x >= float(uN.x) || g.y >= float(uN.y)) return outside(p);
+    ivec2 ci = ivec2(g); vec4 c = T(ci.x + ci.y * uN.x); int n = int(c.y);
+    if (n == 0 || abs(c.z) - uGrid.w * 0.7072 > uBand) { vec2 cc = uGrid.xy + (vec2(ci) + 0.5) * uGrid.w; return sign(c.z) * (abs(c.z) - length(p - cc)); }
+    float best = 1e30, sg = 1.0; int s0 = int(c.x);
+    for (int i = 0; i < n; i++) seg(T(s0 + 2*i), T(s0 + 2*i + 1), p, best, sg);
+    return sg*sqrt(best); }`,
+    exact: `float sdProfile(vec2 p){
+    vec2 lo = uGrid.xy, hi = uGrid.xy + vec2(uN) * uGrid.w;
+    vec2 q = clamp(p, lo, hi);
+    ivec2 ci = clamp(ivec2((q - lo) * uGrid.z), ivec2(0), uN - 1);
+    vec4 c = T(ci.x + ci.y * uN.x); int n = int(c.y);
+    float best = 1e30, sg = 1.0; int s0 = int(c.x);
+    for (int i = 0; i < n; i++) seg(T(s0 + 2*i), T(s0 + 2*i + 1), q, best, sg);
+    float d = sg*sqrt(best); vec2 e = p - q; float ee = dot(e, e);
+    return ee > 0.0 ? sqrt(ee + d*d) : d; }`,
+    baked: `float sdProfile(vec2 p){
+      vec2 g = (p - uGrid.xy) * uGrid.z;
+      if (g.x < 0.0 || g.y < 0.0 || g.x >= float(uN.x) || g.y >= float(uN.y)) return outside(p);
+      return texture(uBaked, g / vec2(uN)).r; }`,
+  };
+  const MARCH = `
+  float map(vec3 p){
+    float dz = abs(p.z) - uH;
+    if (dz > uPad) return dz;
+    float d = sdProfile(p.xy); vec2 w = vec2(d, dz);
+    return min(max(w.x, w.y), 0.0) + length(max(w, vec2(0.0)));
+  }
+  void main(){
+    vec2 ndc = (gl_FragCoord.xy / uRes) * 2.0 - 1.0;
+    float asp = uRes.x / uRes.y;
+    vec3 ro = uCamPos, rd = normalize(uCamX * ndc.x * asp * 0.45 + uCamY * ndc.y * 0.45 + uCamZ);
+    float R = 1.75, bb = dot(ro, rd); vec3 perp = ro - bb*rd; float disc = R*R - dot(perp, perp);
+    if (disc < 0.0) { o = vec4(0.0, 0.0, 0.0, 1.0); return; }
+    float hh = sqrt(disc), t = max(-bb - hh, 0.0), tMax = -bb + hh, eps = 0.0; bool hit = false; int steps = 0;
+    float slope = 0.45 / uRes.y;
+    for (int i = 0; i < 256; i++) {
+      eps = slope * t; float d = map(ro + rd*t); steps = i;
+      if (d < eps) { hit = true; break; }
+      t += d; if (t > tMax) break;
+    }
+    if (!hit) { o = vec4(float(steps)/255.0, 0.0, 0.1, 1.0); return; }
+    vec3 p = ro + rd*t, n = vec3(0.0);
+    for (int m = 0; m < 4; m++) { vec3 e = vec3(((m + 3) >> 1) & 1, (m >> 1) & 1, m & 1) * 2.0 - 1.0; n += e * map(p + e*eps); }
+    n = normalize(n);
+    o = vec4(vec3(0.3 + 0.7*(n.z*0.5 + 0.5)) * vec3(0.9, 0.8, 0.7), float(steps)/255.0 + uSalt*0.0);
+  }`;
+  const FIELD = `
+  void main(){ vec2 uv = gl_FragCoord.xy / uRes; vec2 p = uGrid.xy + uv * vec2(uN) * uGrid.w; o = vec4(sdProfile(p), uSalt*0.0, 0.0, 1.0); }`;
+
+  let salt = 0;
+  function program(fs) {
+    const t0 = performance.now();
+    const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const p = gl.createProgram(), v = mk(gl.VERTEX_SHADER, VS), f = mk(gl.FRAGMENT_SHADER, fs + `\nconst float SALT_${salt++} = ${Math.random().toFixed(9)};\n`);
+    gl.attachShader(p, v); gl.attachShader(p, f); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('link: ' + gl.getProgramInfoLog(p) + gl.getShaderInfoLog(f));
+    return { p, ms: performance.now() - t0 };
+  }
+  function tex(data, w, h, fmt = 'rgba', linear = false) {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    if (fmt === 'rgba') gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, h, 0, gl.RGBA, gl.FLOAT, data);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, w, h, 0, gl.RED, gl.FLOAT, data);
+    const f = linear ? gl.LINEAR : gl.NEAREST;
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  }
+  function fbo(w, h, float) {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, float ? gl.RGBA32F : gl.RGBA8, w, h, 0, gl.RGBA, float ? gl.FLOAT : gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    return f;
+  }
+  const mainFbo = fbo(W, H, false), fieldFbo = fbo(256, 256, true);
+  gl.bindVertexArray(gl.createVertexArray());
+  const px = new Uint8Array(4);
+
+  function norm(v) { const l = Math.hypot(...v); return v.map(x => x / l); }
+  function crossv(a, b) { return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+  const cams = { iso: [2.1, -2.6, 2.0], top: [0.001, -0.001, 3.6], graze: [3.2, -1.2, 0.5] };
+
+  function setU(p, g, ix, dataTex, bakedTex, cam, res) {
+    const U = n => gl.getUniformLocation(p, n);
+    gl.useProgram(p);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, dataTex); gl.uniform1i(U('uData'), 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, bakedTex); gl.uniform1i(U('uBaked'), 1);
+    gl.uniform4f(U('uGrid'), g.gx0, g.gy0, 1 / g.cell, g.cell); gl.uniform2i(U('uN'), g.nx, g.ny);
+    gl.uniform4f(U('uBB'), ...g.bb); gl.uniform1i(U('uNSegs'), g.nSegs); gl.uniform1i(U('uSegBase'), ix.segBase);
+    gl.uniform1f(U('uH'), 0.25); gl.uniform1f(U('uPad'), g.pad); gl.uniform1f(U('uSalt'), 0);
+    const z = norm(cam.map(x => -x)), x = norm(crossv(z, [0, 0, 1])), y = crossv(x, z);
+    gl.uniform3f(U('uCamPos'), ...cam); gl.uniform3f(U('uCamX'), ...x); gl.uniform3f(U('uCamY'), ...y); gl.uniform3f(U('uCamZ'), ...z);
+    gl.uniform2f(U('uRes'), res[0], res[1]);
+  }
+  function frameMs() {
+    const draw = () => { gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(W >> 1, H >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
+    draw(); draw();
+    let t0 = performance.now(); draw(); const one = performance.now() - t0;
+    const K = Math.max(3, Math.min(40, Math.ceil(250 / Math.max(one, 0.5))));
+    let best = Infinity;
+    for (let r = 0; r < 3; r++) { t0 = performance.now(); for (let k = 0; k < K; k++) draw(); best = Math.min(best, (performance.now() - t0) / K); }
+    return +best.toFixed(3);
+  }
+
+  const progs = {}, fields = {};
+  for (const m of Object.keys(MODES)) { if (qs.get('skip') && qs.get('skip').split(',').includes(m)) { delete MODES[m]; continue; } progs[m] = program(PRE + MODES[m] + (m === 'exact' ? MARCH.replace('if (dz > uPad) return dz;', '') : MARCH)); fields[m] = program(PRE + MODES[m] + FIELD); result.compile.push({ mode: m, ms: +progs[m].ms.toFixed(1) }); }
+  await log('programs built ' + JSON.stringify(result.compile));
+
+  const which = (qs.get('p') || 'gear24,gear120,blob64,blob1k,islands,polyCircle1k,star400,flower12,flower90,stamp16,stamp7deep,spikes').split(',');
+  for (const name of which) {
+    const segs = flatten(profiles[name]());
+    const R = result.profiles[name] = { segs: segs.length, runs: [] };
+    for (const res of [64, 128]) {
+      const g = buildGrid(segs, { res, sub: 2, cap: 24 }), ix = packIndexed(g);
+      const flatTex = tex(g.data, g.texW, g.texH), ixTex = tex(ix.data, ix.texW, ix.texH);
+      const gE = buildGrid(segs, { res, sub: 2, cap: 1e9 }), exTex = tex(gE.data, gE.texW, gE.texH);
+      const B = 512, baked = new Float32Array(B * B);
+      for (let j = 0; j < B; j++) for (let i = 0; i < B; i++) baked[i + j * B] = evalGrid(g, g.gx0 + (i + 0.5) / B * g.nx * g.cell, g.gy0 + (j + 0.5) / B * g.ny * g.cell);
+      const bakedTex = tex(baked, B, B, 'r', true);
+      const exactRef = qs.get('exact') ? (x, y) => { const fx = Math.fround(x), fy = Math.fround(y); let d = Infinity; for (const sg of segs) d = Math.min(d, refUnsigned(sg, fx, fy)); return windingExact(segs, fx, fy) !== 0 ? -d : d; } : null;
+      const run = { res, exactKB: +(gE.stats.bytes / 1024).toFixed(0), exactMaxList: gE.stats.maxLen, flatKB: +(g.stats.bytes / 1024).toFixed(0), indexedKB: +(ix.bytes / 1024).toFixed(0), meanList: +g.stats.mean.toFixed(2), ms: {}, field: {} };
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fieldFbo); gl.viewport(0, 0, 256, 256);
+      const buf = new Float32Array(256 * 256 * 4);
+      for (const m of ['brute', 'flat', 'indexed', 'exact'].filter(m => MODES[m])) {
+        setU(fields[m].p, m === 'exact' ? gE : g, ix, m === 'exact' ? exTex : m === 'flat' ? flatTex : ixTex, bakedTex, cams.iso, [256, 256]);
+        gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, 256, 256, gl.RGBA, gl.FLOAT, buf);
+        let maxCpu = 0, maxRef = 0, signBad = 0, n = 0, farSkipped = 0;
+        const size = Math.max(g.bb[2] - g.bb[0], g.bb[3] - g.bb[1]);
+        for (let j = 0; j < 256; j += 1) for (let i = 0; i < 256; i += 1) {
+          const x = g.gx0 + (i + 0.5) / 256 * g.nx * g.cell, y = g.gy0 + (j + 0.5) / 256 * g.ny * g.cell;
+          const v = buf[(i + j * 256) * 4];
+          if (m !== 'brute') { const c = evalGrid(g, x, y); maxCpu = Math.max(maxCpu, Math.abs(v - c)); }
+          if (exactRef) { const ref = exactRef(x, y); n++; maxRef = Math.max(maxRef, Math.abs(Math.abs(v) - Math.abs(ref))); if (Math.abs(ref) > 1e-6 * size && Math.sign(v) !== Math.sign(ref)) signBad++; }
+          else if ((i * 7 + j * 13) % 5 === 0) {
+            const cnt = { n: 0 }; evalGrid(g, x, y, cnt);
+            if (m !== 'brute' && cnt.n === 0) { farSkipped++; continue; }
+            const ref = refSigned(segs, x, y); n++;
+            maxRef = Math.max(maxRef, Math.abs(Math.abs(v) - Math.abs(ref)));
+            if (Math.abs(ref) > 1e-4 * size && Math.sign(v) !== Math.sign(ref)) signBad++;
+          }
+        }
+        run.field[m] = { maxAbsVsCpuGrid: +maxCpu.toExponential(2), maxAbsVsRefRel: +(maxRef / size).toExponential(2), signBad, samples: n, farSkipped };
+      }
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, mainFbo); gl.viewport(0, 0, W, H);
+      for (const cam of Object.keys(cams)) {
+        run.ms[cam] = {};
+        for (const m of Object.keys(MODES)) {
+          if (res !== 64 && (m === 'box' || m === 'brute' || m === 'baked')) continue;
+          setU(progs[m].p, m === 'exact' ? gE : g, ix, m === 'exact' ? exTex : (m === 'flat' || m === 'band') ? flatTex : ixTex, bakedTex, cams[cam], [W, H]);
+          if (m === 'band') {
+            for (const b of [0, 0.05, 0.2]) { gl.uniform1f(gl.getUniformLocation(progs[m].p, 'uBand'), b); run.ms[cam]['band' + b] = frameMs(); }
+            continue;
+          }
+          run.ms[cam][m] = frameMs();
+        }
+      }
+      R.runs.push(run);
+      await log(name + ' ' + JSON.stringify(run));
+      gl.deleteTexture(exTex); gl.deleteTexture(flatTex); gl.deleteTexture(ixTex); gl.deleteTexture(bakedTex);
+    }
+  }
+
+  if (qs.get('inline') !== '0') {
+    result.inline = [];
+    for (const name of ['gear24', 'gear120', 'islands']) {
+      const segs = flatten(profiles[name]()), g = buildGrid(segs, { res: 32, sub: 1 }), ix = packIndexed(g);
+      const F = v => { const s = Math.fround(v).toPrecision(9); return /[.e]/.test(s) ? s : s + '.0'; };
+      let body = 'float sdProfile(vec2 p){ float best = 1e30, sg = 1.0;\n';
+      for (let i = 0; i < segs.length; i++) { const d = g.packed.subarray(i * 8, i * 8 + 8); body += `seg(vec4(${F(d[0])},${F(d[1])},${F(d[2])},${F(d[3])}), vec4(${F(d[4])},${F(d[5])},${F(d[6])},${F(d[7])}), p, best, sg);\n`; }
+      body += 'return sg*sqrt(best); }';
+      const t0 = performance.now();
+      let entry = { profile: name, segs: segs.length };
+      try {
+        const pr = program(PRE + body + MARCH);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, mainFbo); gl.viewport(0, 0, W, H);
+        const dummy = tex(ix.data, ix.texW, ix.texH);
+        setU(pr.p, g, ix, dummy, dummy, cams.iso, [W, H]);
+        gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        entry.compileAndFirstDrawMs = +(performance.now() - t0).toFixed(0);
+        entry.frameMs = frameMs();
+      } catch (e) { entry.error = String(e).slice(0, 300); entry.failedAfterMs = +(performance.now() - t0).toFixed(0); }
+      result.inline.push(entry);
+      await log('inline ' + JSON.stringify(entry));
+    }
+  }
+} catch (e) { result.error = String(e && e.stack || e); }
+await fetch('/result', { method: 'POST', body: JSON.stringify(result, null, 1) });
+document.title = 'done';
+</script>
