@@ -16,9 +16,31 @@ public sealed class ExtrudeProfile
     public IReadOnlyList<IReadOnlyList<ProfileSeg>> Loops { get; }
     public string Hash { get; }
 
+    public const int MaxSegments = 200_000;
+
     public ExtrudeProfile(IReadOnlyList<IReadOnlyList<ProfileSeg>> loops)
     {
-        Loops = loops;
+        var copy = new List<IReadOnlyList<ProfileSeg>>(loops.Count);
+        int total = 0;
+        foreach (var loop in loops)
+        {
+            var l = loop.ToArray();
+            if (l.Length == 0) throw new ArgumentException("empty loop", nameof(loops));
+            total += l.Length;
+            if (total > MaxSegments) throw new ArgumentException($"more than {MaxSegments} segments", nameof(loops));
+            for (int i = 0; i < l.Length; i++)
+            {
+                var g = l[i];
+                if (!double.IsFinite(g.A.X) || !double.IsFinite(g.A.Y) || !double.IsFinite(g.B.X) || !double.IsFinite(g.B.Y) || !double.IsFinite(g.Bulge))
+                    throw new ArgumentException("non-finite segment", nameof(loops));
+                if (g.A == g.B) throw new ArgumentException("zero-length segment", nameof(loops));
+                if (Math.Abs(g.Bulge) > 1) throw new ArgumentException("arc sweep above 180 degrees", nameof(loops));
+                if (g.B != l[(i + 1) % l.Length].A) throw new ArgumentException("open loop", nameof(loops));
+            }
+            copy.Add(Array.AsReadOnly(l));
+        }
+        if (copy.Count == 0) throw new ArgumentException("no loops", nameof(loops));
+        Loops = copy.AsReadOnly();
         Hash = Convert.ToHexString(SHA256.HashData(ToBytes())).Substring(0, 16);
     }
 
@@ -85,26 +107,30 @@ public sealed class ExtrudeProfile
 
     public static ExtrudeProfile? FromBytes(byte[]? bytes)
     {
+        const int SegBytes = 5 * sizeof(double);
         if (bytes == null || bytes.Length < 8) return null;
         try
         {
             using var r = new BinaryReader(new MemoryStream(bytes));
             if (r.ReadInt32() != FormatVersion) return null;
             int n = r.ReadInt32();
-            if (n <= 0 || n > 1_000_000) return null;
+            if (n <= 0 || n > MaxSegments) return null;
             var loops = new List<IReadOnlyList<ProfileSeg>>(n);
             for (int i = 0; i < n; i++)
             {
                 int m = r.ReadInt32();
-                if (m <= 0 || m > 10_000_000) return null;
-                var loop = new List<ProfileSeg>(m);
+                long left = bytes.Length - r.BaseStream.Position;
+                if (m <= 0 || m > MaxSegments || (long)m * SegBytes > left) return null;
+                var loop = new ProfileSeg[m];
                 for (int j = 0; j < m; j++)
-                    loop.Add(new ProfileSeg(new Point2d(r.ReadDouble(), r.ReadDouble()), new Point2d(r.ReadDouble(), r.ReadDouble()), r.ReadDouble()));
+                    loop[j] = new ProfileSeg(new Point2d(r.ReadDouble(), r.ReadDouble()), new Point2d(r.ReadDouble(), r.ReadDouble()), r.ReadDouble());
                 loops.Add(loop);
             }
+            if (r.BaseStream.Position != bytes.Length) return null;
             return new ExtrudeProfile(loops);
         }
         catch (EndOfStreamException) { return null; }
+        catch (ArgumentException) { return null; }
     }
 }
 

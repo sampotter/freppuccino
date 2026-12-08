@@ -709,7 +709,7 @@ public static class FrepShaderGen
 
     const string ExtrudeLib = """
         vec4 sceneTexel(int i) { return texelFetch(sceneData, ivec2(i & 1023, i >> 10), 0); }
-        void profileSeg(vec2 p, int t, inout float bd2, inout float bs)
+        void profileSeg(vec2 p, int t, inout float pos, inout float neg)
         {
             vec4 a = sceneTexel(t), b = sceneTexel(t + 1);
             vec2 w = p - a.xy;
@@ -733,11 +733,30 @@ public static class FrepShaderGen
                 d2 = sd * sd;
                 sg = sd < 0.0 ? -1.0 : 1.0;
             }
-            if (d2 < bd2) { bd2 = d2; bs = sg; }
+            if (sg > 0.0) pos = min(pos, d2); else neg = min(neg, d2);
+        }
+        bool profileInside(vec2 p, int segBase, int count)
+        {
+            bool inside = false;
+            for (int j = 0; j < count; j++)
+            {
+                vec4 a = sceneTexel(segBase + 2 * j), b = sceneTexel(segBase + 2 * j + 1);
+                vec2 n = vec2(-a.w, a.z);
+                vec2 pa = a.xy - a.zw * b.y + n * b.z, pb = a.xy + a.zw * b.y + n * b.z;
+                if ((pa.y > p.y) != (pb.y > p.y) && p.x < pa.x + (p.y - pa.y) * (pb.x - pa.x) / (pb.y - pa.y)) inside = !inside;
+                float k = b.x;
+                if (k == 0.0) continue;
+                vec2 w = p - a.xy;
+                float x = dot(w, a.zw), y = a.z * w.y - a.w * w.x;
+                float r2 = x * x + y * y;
+                float sd = (k * r2 - 2.0 * y) / (1.0 + sqrt(max(0.0, 1.0 - 2.0 * k * y + k * k * r2)));
+                if (k * sd < 0.0 && k * (b.z - y) > 0.0) inside = !inside;
+            }
+            return inside;
         }
         float sdProfile(vec2 p, vec4 g, vec4 n, vec4 l)
         {
-            float bd2 = 1e30, bs = 1.0;
+            float pos = 1e30, neg = 1e30;
             int segBase = int(n.z);
             vec2 c = floor((p - g.xy) / g.z);
             if (c.x >= 0.0 && c.y >= 0.0 && c.x < n.x && c.y < n.y)
@@ -750,15 +769,18 @@ public static class FrepShaderGen
                     vec4 q = sceneTexel(listBase + (e >> 2));
                     int m = e & 3;
                     float idx = m == 0 ? q.x : m == 1 ? q.y : m == 2 ? q.z : q.w;
-                    profileSeg(p, segBase + 2 * int(idx), bd2, bs);
+                    profileSeg(p, segBase + 2 * int(idx), pos, neg);
                 }
             }
             else
             {
                 int count = int(g.w);
-                for (int j = 0; j < count; j++) profileSeg(p, segBase + 2 * j, bd2, bs);
+                for (int j = 0; j < count; j++) profileSeg(p, segBase + 2 * j, pos, neg);
             }
-            return bs * sqrt(bd2);
+            float best = min(pos, neg);
+            float sg = pos < neg ? 1.0 : -1.0;
+            if (abs(pos - neg) <= 2e-5 * best + l.y) sg = profileInside(p, segBase, int(g.w)) ? -1.0 : 1.0;
+            return sg * sqrt(best);
         }
         float sdExtrude(vec3 q, float h, vec4 g, vec4 n, vec4 l)
         {
@@ -847,7 +869,7 @@ public static class FrepShaderGen
         var f = profile.Field;
         u.Vec4(f.GridX, f.GridY, f.Cell, f.SegmentCount)
          .Vec4(f.Nx, f.Ny, b + f.SegmentTexel, b + f.CellTexel)
-         .Vec4(b + f.ListTexel, 0, 0, 0);
+         .Vec4(b + f.ListTexel, 1e-12 * f.Cell * f.Cell, 0, 0);
     }
 
     static void WarpUniforms(Uniforms u, SdWarp w)

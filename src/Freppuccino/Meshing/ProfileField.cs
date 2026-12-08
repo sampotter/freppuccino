@@ -207,7 +207,7 @@ public sealed class ProfileField
 
     public double Distance(double px, double py)
     {
-        double best = double.MaxValue, bs = 1;
+        double pos = double.MaxValue, neg = double.MaxValue;
         int ix = (int)Math.Floor((px - GridX) / Cell), iy = (int)Math.Floor((py - GridY) / Cell);
         if (ix >= 0 && iy >= 0 && ix < Nx && iy < Ny)
         {
@@ -215,7 +215,7 @@ public sealed class ProfileField
             for (int j = start; j < end; j++)
             {
                 double d2 = SegDist2(segs[lists[j]], px, py, out var s);
-                if (d2 < best) { best = d2; bs = s; }
+                if (s > 0) pos = Math.Min(pos, d2); else neg = Math.Min(neg, d2);
             }
         }
         else
@@ -223,10 +223,34 @@ public sealed class ProfileField
             for (int j = 0; j < segs.Length; j++)
             {
                 double d2 = SegDist2(segs[j], px, py, out var s);
-                if (d2 < best) { best = d2; bs = s; }
+                if (s > 0) pos = Math.Min(pos, d2); else neg = Math.Min(neg, d2);
             }
         }
-        return bs * Math.Sqrt(best);
+        double best = Math.Min(pos, neg);
+        double sign = pos < neg ? 1 : -1;
+        if (Math.Abs(pos - neg) <= TieRelative * best + TieAbsolute * Cell * Cell) sign = Inside(px, py) ? -1 : 1;
+        return sign * Math.Sqrt(best);
+    }
+
+    const double TieRelative = 1e-9, TieAbsolute = 1e-20;
+
+    public bool Inside(double px, double py)
+    {
+        bool inside = false;
+        foreach (var s in segs)
+        {
+            double nx = -s.Ty, ny = s.Tx;
+            double ax = s.Mx - s.Tx * s.Hc + nx * s.Ye, ay = s.My - s.Ty * s.Hc + ny * s.Ye;
+            double bx = s.Mx + s.Tx * s.Hc + nx * s.Ye, by = s.My + s.Ty * s.Hc + ny * s.Ye;
+            if ((ay > py) != (by > py) && px < ax + (py - ay) * (bx - ax) / (by - ay)) inside = !inside;
+            if (s.K == 0) continue;
+            double ux = px - s.Mx, uy = py - s.My;
+            double x = ux * s.Tx + uy * s.Ty, y = s.Tx * uy - s.Ty * ux;
+            double r2 = x * x + y * y;
+            double sd = (s.K * r2 - 2 * y) / (1 + Math.Sqrt(Math.Max(0, 1 - 2 * s.K * y + s.K * s.K * r2)));
+            if (s.K * sd < 0 && s.K * (s.Ye - y) > 0) inside = !inside;
+        }
+        return inside;
     }
 
     public int TexelCount => 2 * segs.Length + Nx * Ny + (lists.Length + 3) / 4;
