@@ -37,14 +37,16 @@ public sealed unsafe class MetalBackend : IGpuBackend
 
     public void SetSceneTexture(SceneTexture? texture) => sceneTexture = texture;
 
-    void BindData(IntPtr enc)
+    bool BindData(IntPtr enc)
     {
-        if (sceneTexture is not { } t) return;
+        if (sceneTexture is not { } t) return false;
+        if (t.Height > SceneTexture.MaxHeight) { Log("scene data texture is too tall"); return false; }
         if (sampler == IntPtr.Zero)
         {
             var sd = New("MTLSamplerDescriptor");
             try { sampler = Send(device, selNewSampler, sd); }
             finally { Release(ref sd); }
+            if (sampler == IntPtr.Zero) { Log("scene data sampler allocation failed"); return false; }
         }
         if (dataVersion != t.Version || dataTex == IntPtr.Zero)
         {
@@ -57,13 +59,14 @@ public sealed unsafe class MetalBackend : IGpuBackend
                 dataTex = Send(device, selNewTexture, desc);
             }
             finally { objc_autoreleasePoolPop(pool); }
-            if (dataTex == IntPtr.Zero) { Log("scene data texture allocation failed"); return; }
+            if (dataTex == IntPtr.Zero) { Log("scene data texture allocation failed"); return false; }
             fixed (float* p = t.Texels)
                 Send(dataTex, selReplaceRegion, new MtlRegion { Width = SceneTexture.Width, Height = (nuint)t.Height, Depth = 1 }, 0, p, (nuint)(SceneTexture.Width * 16));
             dataVersion = t.Version;
         }
         Send(enc, selSetFragmentTexture, dataTex, (nuint)SceneTexture.MetalTexture);
         Send(enc, selSetFragmentSampler, sampler, (nuint)SceneTexture.MetalSampler);
+        return true;
     }
 
     IntPtr device, dss;                                                  // device borrowed (identity only); dss owned
@@ -85,6 +88,7 @@ public sealed unsafe class MetalBackend : IGpuBackend
             var pso = Pipeline(program, MetalPassFormat.Default);
             if (pso == IntPtr.Zero) return false;
             if (dss == IntPtr.Zero && (dss = BuildDepthStencil()) == IntPtr.Zero) return false;
+            if (program.SceneData && !BindData(enc)) return false;
 
             Send(enc, selSetPso, pso);
             Send(enc, selSetDss, dss);
@@ -96,7 +100,6 @@ public sealed unsafe class MetalBackend : IGpuBackend
                     Send(enc, selSetVertexBytes, u, (nuint)uniforms.Length, Uniforms.MetalIndex);
                     Send(enc, selSetFragmentBytes, u, (nuint)uniforms.Length, Uniforms.MetalIndex);
                 }
-            if (program.SceneData) BindData(enc);
             Send(enc, selDraw, PrimitiveTriangle, 0, program.VertexCount);
             return true;
         }

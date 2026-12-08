@@ -5,6 +5,7 @@ public readonly record struct ProfileArc(double Ax, double Ay, double Bx, double
 public sealed class ProfileField
 {
     public const int TexWidth = 1024;
+    public const int MaxTexels = 1 << 22;
     const double FlagTurn = Math.PI / 3;
 
     readonly struct Seg
@@ -19,7 +20,10 @@ public sealed class ProfileField
     }
 
     readonly Seg[] segs;
-    readonly int[] cellStart, cellCount, lists;
+    int[] cellStart = [], cellCount = [], lists = [];
+    int listBudget;
+
+    sealed class OverBudget : Exception;
 
     public int SegmentCount => segs.Length;
     public double MinX { get; }
@@ -64,19 +68,30 @@ public sealed class ProfileField
         if (!(size > 0) || !double.IsFinite(size)) throw new ArgumentException("degenerate profile", nameof(loops));
         double p = pad * size;
         double w = maxX - minX + 2 * p, h = maxY - minY + 2 * p;
-        int res = Math.Clamp((int)Math.Round(8 * Math.Sqrt(segs.Length)), 32, 128);
-        Cell = Math.Max(w, h) / res;
-        Nx = Math.Max(1, (int)Math.Ceiling(w / Cell));
-        Ny = Math.Max(1, (int)Math.Ceiling(h / Cell));
-        GridX = minX - p - (Nx * Cell - w) / 2;
-        GridY = minY - p - (Ny * Cell - h) / 2;
-
-        cellStart = new int[Nx * Ny];
-        cellCount = new int[Nx * Ny];
-        var flat = new List<int>();
         var all = Enumerable.Range(0, segs.Length).ToArray();
-        Build(0, 0, Pow2(Math.Max(Nx, Ny)), all, flat);
-        lists = [.. flat];
+        for (int res = Math.Clamp((int)Math.Round(8 * Math.Sqrt(segs.Length)), 32, 128); ; res /= 2)
+        {
+            Cell = Math.Max(w, h) / res;
+            Nx = Math.Max(1, (int)Math.Ceiling(w / Cell));
+            Ny = Math.Max(1, (int)Math.Ceiling(h / Cell));
+            GridX = minX - p - (Nx * Cell - w) / 2;
+            GridY = minY - p - (Ny * Cell - h) / 2;
+            listBudget = 4 * (MaxTexels - 2 * segs.Length - Nx * Ny);
+            if (listBudget < segs.Length) throw new ArgumentException("profile exceeds the scene texture budget", nameof(loops));
+            cellStart = new int[Nx * Ny];
+            cellCount = new int[Nx * Ny];
+            var flat = new List<int>();
+            try
+            {
+                Build(0, 0, Pow2(Math.Max(Nx, Ny)), all, flat);
+            }
+            catch (OverBudget) when (res > 1)
+            {
+                continue;
+            }
+            lists = [.. flat];
+            break;
+        }
         MaxList = cellCount.Max();
     }
 
@@ -103,6 +118,7 @@ public sealed class ProfileField
             cellStart[c] = flat.Count;
             cellCount[c] = survivors.Count;
             flat.AddRange(survivors.OrderBy(i => i));
+            if (flat.Count > listBudget) throw new OverBudget();
             return;
         }
         double size = span * Cell;

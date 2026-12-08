@@ -27,9 +27,15 @@ public sealed unsafe class GlBackend : IGpuBackend
 
     public void SetSceneTexture(SceneTexture? texture) => sceneTexture = texture;
 
-    void UploadData(Context ctx)
+    bool UploadData(Context ctx)
     {
-        if (sceneTexture is not { } t || (ctx.DataVersion == t.Version && ctx.DataTex != 0)) return;
+        if (sceneTexture is not { } t) return false;
+        if (ctx.DataVersion == t.Version && ctx.DataTex != 0) return true;
+        if (t.Height > GetInteger(MAX_TEXTURE_SIZE))
+        {
+            LogOnce("datasize", $"Freppuccino OpenGL: the scene data texture needs {t.Height} rows, more than this GPU allows");
+            return false;
+        }
         if (ctx.DataTex == 0)
         {
             uint tex = 0;
@@ -37,23 +43,37 @@ public sealed unsafe class GlBackend : IGpuBackend
             ctx.DataTex = tex;
         }
         int oldUnpack = GetInteger(PIXEL_UNPACK_BUFFER_BINDING), rowLength = GetInteger(UNPACK_ROW_LENGTH),
-            skipRows = GetInteger(UNPACK_SKIP_ROWS), skipPixels = GetInteger(UNPACK_SKIP_PIXELS), align = GetInteger(UNPACK_ALIGNMENT);
+            skipRows = GetInteger(UNPACK_SKIP_ROWS), skipPixels = GetInteger(UNPACK_SKIP_PIXELS), align = GetInteger(UNPACK_ALIGNMENT),
+            swap = GetInteger(UNPACK_SWAP_BYTES), lsb = GetInteger(UNPACK_LSB_FIRST);
         glBindBuffer(PIXEL_UNPACK_BUFFER, 0);
         glPixelStorei(UNPACK_ROW_LENGTH, 0);
         glPixelStorei(UNPACK_SKIP_ROWS, 0);
         glPixelStorei(UNPACK_SKIP_PIXELS, 0);
         glPixelStorei(UNPACK_ALIGNMENT, 4);
+        glPixelStorei(UNPACK_SWAP_BYTES, 0);
+        glPixelStorei(UNPACK_LSB_FIRST, 0);
+        glGetError();
         glBindTexture(TEXTURE_2D, ctx.DataTex);
         glTexParameteri(TEXTURE_2D, TEXTURE_MIN_FILTER, (int)NEAREST);
         glTexParameteri(TEXTURE_2D, TEXTURE_MAG_FILTER, (int)NEAREST);
         glTexParameteri(TEXTURE_2D, TEXTURE_MAX_LEVEL, 0);
         fixed (float* p = t.Texels) glTexImage2D(TEXTURE_2D, 0, (int)RGBA32F, SceneTexture.Width, t.Height, 0, RGBA, FLOAT, p);
+        uint err = glGetError();
         glBindBuffer(PIXEL_UNPACK_BUFFER, (uint)oldUnpack);
         glPixelStorei(UNPACK_ROW_LENGTH, rowLength);
         glPixelStorei(UNPACK_SKIP_ROWS, skipRows);
         glPixelStorei(UNPACK_SKIP_PIXELS, skipPixels);
         glPixelStorei(UNPACK_ALIGNMENT, align);
+        glPixelStorei(UNPACK_SWAP_BYTES, swap);
+        glPixelStorei(UNPACK_LSB_FIRST, lsb);
+        if (err != 0)
+        {
+            ctx.DataVersion = 0;
+            LogOnce("dataupload:" + err, $"Freppuccino OpenGL: GL error 0x{err:X4} uploading the scene data texture");
+            return false;
+        }
         ctx.DataVersion = t.Version;
+        return true;
     }
 
     public bool Draw(DisplayPipeline pipeline, ShaderSource program, ReadOnlySpan<byte> uniforms)
@@ -106,9 +126,9 @@ public sealed unsafe class GlBackend : IGpuBackend
             }
             if (data)
             {
-                UploadData(ctx);
+                if (!UploadData(ctx)) return false;
                 glBindSampler(unit, 0);
-                glBindTexture(TEXTURE_2D, sceneTexture == null ? 0 : ctx.DataTex);
+                glBindTexture(TEXTURE_2D, ctx.DataTex);
             }
             glUseProgram(prog);
             glBindVertexArray(ctx.Vao);

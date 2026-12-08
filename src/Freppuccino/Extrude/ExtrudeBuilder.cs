@@ -26,10 +26,88 @@ public static class ExtrudeBuilder
         }
         if (!plane.IsValid) throw new ExtrudeBuildException("the curves don't span a plane");
         foreach (var c in curves)
-            foreach (var t in c.DivideByCount(64, true) ?? [c.Domain.Min])
-                if (Math.Abs(plane.DistanceTo(c.PointAt(t))) > tol)
+            foreach (var cv in Beziers(c))
+                if (!WithinPlane(cv, plane, tol, 12))
                     throw new ExtrudeBuildException($"curve at {Fmt(c.PointAtStart)} is not in the plane of the others");
         return plane;
+    }
+
+    const int MaxDepth = 24;
+
+    static List<Point4d[]> Beziers(Curve c)
+    {
+        var nc = c.ToNurbsCurve() ?? throw new ExtrudeBuildException($"curve at {Fmt(c.PointAtStart)} has no NURBS form");
+        var result = new List<Point4d[]>();
+        foreach (var b in BezierCurve.CreateBeziers(nc) ?? throw new ExtrudeBuildException($"curve at {Fmt(c.PointAtStart)} can't be split into Bezier spans"))
+        {
+            var cv = new Point4d[b.ControlVertexCount];
+            for (int i = 0; i < cv.Length; i++)
+            {
+                cv[i] = b.GetControlVertex4d(i);
+                if (!(cv[i].W > 0) || !double.IsFinite(cv[i].X) || !double.IsFinite(cv[i].Y) || !double.IsFinite(cv[i].Z))
+                    throw new ExtrudeBuildException($"curve at {Fmt(c.PointAtStart)} has a non-positive weight or invalid control point");
+            }
+            result.Add(cv);
+        }
+        return result;
+    }
+
+    static Point3d E(Point4d p) => new(p.X / p.W, p.Y / p.W, p.Z / p.W);
+
+    static (Point4d[] Left, Point4d[] Right) Halve(Point4d[] p)
+    {
+        int n = p.Length;
+        var t = (Point4d[])p.Clone();
+        var l = new Point4d[n];
+        var r = new Point4d[n];
+        for (int k = 0; k < n; k++)
+        {
+            l[k] = t[0];
+            r[n - 1 - k] = t[n - 1 - k];
+            for (int i = 0; i < n - 1 - k; i++)
+                t[i] = new Point4d((t[i].X + t[i + 1].X) * 0.5, (t[i].Y + t[i + 1].Y) * 0.5, (t[i].Z + t[i + 1].Z) * 0.5, (t[i].W + t[i + 1].W) * 0.5);
+        }
+        return (l, r);
+    }
+
+    static bool WithinPlane(Point4d[] cv, Plane plane, double tol, int depth)
+    {
+        double max = 0;
+        foreach (var p in cv) max = Math.Max(max, Math.Abs(plane.DistanceTo(E(p))));
+        if (max <= tol) return true;
+        if (depth == 0) return false;
+        var (l, r) = Halve(cv);
+        return WithinPlane(l, plane, tol, depth - 1) && WithinPlane(r, plane, tol, depth - 1);
+    }
+
+    static double SegmentDistance(Point2d p, Point2d a, Point2d b)
+    {
+        var ab = b - a;
+        double len2 = ab.X * ab.X + ab.Y * ab.Y;
+        double t = len2 > 0 ? Math.Clamp(((p.X - a.X) * ab.X + (p.Y - a.Y) * ab.Y) / len2, 0, 1) : 0;
+        return (p - (a + ab * t)).Length;
+    }
+
+    static double Flatten(Point4d[] cv, Plane frame, double eps, int depth, List<Point2d> points)
+    {
+        var pts = cv.Select(p => Local(frame, E(p))).ToArray();
+        double d = 0;
+        foreach (var p in pts) d = Math.Max(d, SegmentDistance(p, pts[0], pts[^1]));
+        if (d <= eps)
+        {
+            points.Add(pts[^1]);
+            return d;
+        }
+        if (depth == 0) throw new ExtrudeBuildException($"curve near {Fmt(frame.PointAt(pts[0].X, pts[0].Y))} could not be flattened within tolerance");
+        if (points.Count > ExtrudeProfile.MaxSegments) throw new ExtrudeBuildException("the profile needs too many segments at this tolerance");
+        var (l, r) = Halve(cv);
+        return Math.Max(Flatten(l, frame, eps, depth - 1, points), Flatten(r, frame, eps, depth - 1, points));
+    }
+
+    static Point2d Local(Plane frame, Point3d p)
+    {
+        frame.ClosestParameter(p, out var u, out var v);
+        return new Point2d(u, v);
     }
 
     static string Fmt(Point3d p) => $"({p.X:0.###}, {p.Y:0.###}, {p.Z:0.###})";
@@ -74,13 +152,12 @@ public static class ExtrudeBuilder
         for (int r = 0; r < regions.RegionCount; r++)
         {
             var curves = regions.RegionCurves(r);
-            if (curves == null || curves.Length == 0) continue;
-            var faces = Brep.CreatePlanarBreps(curves, tol);
-            if (faces == null || faces.Length == 0) continue;
-            if (!InteriorPoint(faces[0], out var sample)) continue;
+            if (curves == null || curves.Length == 0) throw new ExtrudeBuildException($"region {r} of the overlapping curves has no boundary");
+            var ordered = curves.OrderByDescending(c => AreaOf(c, plane)).ToList();
+            if (!InteriorPoint(ordered, loops, plane, tol, out var sample))
+                throw new ExtrudeBuildException($"could not find a point inside the region bounded at {Fmt(ordered[0].PointAtStart)}; it may be thinner than the tolerance");
             int inside = loops.Count(l => l.Contains(sample, plane, tol) == PointContainment.Inside);
             if (inside % 2 == 0) continue;
-            var ordered = curves.OrderByDescending(c => AreaOf(c, plane)).ToList();
             result.Add((ordered[0], false));
             foreach (var c in ordered.Skip(1)) result.Add((c, true));
         }
@@ -88,24 +165,30 @@ public static class ExtrudeBuilder
         return result;
     }
 
-    static bool InteriorPoint(Brep brep, out Point3d p)
+    static bool InteriorPoint(List<Curve> boundary, List<Curve> loops, Plane plane, double tol, out Point3d p)
     {
         p = Point3d.Unset;
-        var face = brep.Faces[0];
-        var du = face.Domain(0);
-        var dv = face.Domain(1);
-        for (int n = 2; n <= 64; n *= 2)
-            for (int i = 1; i < n; i += 2)
-                for (int j = 1; j < n; j += 2)
+        var faces = Brep.CreatePlanarBreps(boundary, tol);
+        if (faces == null || faces.Length != 1) return false;
+        var mesh = Mesh.CreateFromBrep(faces[0], MeshingParameters.QualityRenderMesh);
+        if (mesh == null) return false;
+        double best = 0;
+        foreach (var m in mesh)
+            for (int f = 0; f < m.Faces.Count; f++)
+            {
+                var q = m.Faces.GetFaceCenter(f);
+                if (boundary[0].Contains(q, plane, tol) != PointContainment.Inside) continue;
+                if (boundary.Skip(1).Any(h => h.Contains(q, plane, tol) != PointContainment.Outside)) continue;
+                double clearance = double.MaxValue;
+                foreach (var l in loops)
+                    if (l.ClosestPoint(q, out var t)) clearance = Math.Min(clearance, q.DistanceTo(l.PointAt(t)));
+                if (clearance > best)
                 {
-                    double u = du.ParameterAt(i / (double)n), v = dv.ParameterAt(j / (double)n);
-                    if (face.IsPointOnFace(u, v) == PointFaceRelation.Interior)
-                    {
-                        p = face.PointAt(u, v);
-                        return true;
-                    }
+                    best = clearance;
+                    p = q;
                 }
-        return false;
+            }
+        return best > 2 * tol;
     }
 
     static double AreaOf(Curve c, Plane plane)
@@ -166,27 +249,60 @@ public static class ExtrudeBuilder
 
     static List<ProfileSeg> ToSegments(Curve c, Plane frame, double tol, out double deviation)
     {
-        var pieces = new List<Curve>();
-        foreach (var piece in Explode(c))
-        {
-            if (piece.IsLinear(tol * 1e-3) || piece.TryGetArc(frame, out _, tol * 1e-3) || piece.TryGetPolyline(out _))
-            {
-                pieces.Add(piece);
-                continue;
-            }
-            pieces.AddRange(Fit(piece, tol));
-        }
         var segs = new List<ProfileSeg>();
-        foreach (var p in pieces) AddPiece(p, frame, tol, segs);
+        double exact = tol * 1e-3;
+        double err = 0;
+        foreach (var piece in Explode(c)) err = Math.Max(err, AddPiece(piece, frame, tol, segs));
         if (segs.Count == 0) throw new ExtrudeBuildException($"curve at {Fmt(c.PointAtStart)} is too small");
+        double snap = 0;
         for (int i = 0; i < segs.Count; i++)
         {
             var next = segs[(i + 1) % segs.Count];
+            snap = Math.Max(snap, (segs[i].B - next.A).Length);
             segs[i] = segs[i] with { B = next.A };
         }
-        deviation = Deviation(c, segs, frame);
-        if (deviation > tol * 1.0001) throw new ExtrudeBuildException($"curve at {Fmt(c.PointAtStart)} could not be fitted within tolerance {tol} (deviation {deviation:G3})");
+        deviation = err + snap + exact;
+        if (deviation > tol) throw new ExtrudeBuildException($"curve at {Fmt(c.PointAtStart)} could not be converted within tolerance {tol} (bound {deviation:G3})");
         return segs;
+    }
+
+    static double AddPiece(Curve piece, Plane frame, double tol, List<ProfileSeg> segs)
+    {
+        double exact = tol * 1e-3;
+        if (piece.TryGetPolyline(out var pl) && pl.Count >= 2 && !piece.TryGetArc(frame, out _, exact))
+        {
+            for (int i = 0; i < pl.Count - 1; i++)
+                if (pl[i].DistanceTo(pl[i + 1]) > exact) segs.Add(new ProfileSeg(Local(frame, pl[i]), Local(frame, pl[i + 1]), 0));
+            return exact;
+        }
+        if (piece.TryGetArc(frame, out var arc, exact) && arc.IsValid)
+        {
+            AddArc(piece, frame, Local(frame, arc.Center), exact, segs);
+            return exact;
+        }
+        if (piece.IsLinear(exact))
+        {
+            var a = Local(frame, piece.PointAtStart);
+            var b = Local(frame, piece.PointAtEnd);
+            if ((b - a).Length > exact) segs.Add(new ProfileSeg(a, b, 0));
+            return exact;
+        }
+        double err = 0;
+        foreach (var cv in Beziers(piece))
+        {
+            var span = new BezierCurve(cv.Select(p => p).ToArray());
+            var spanCurve = span.ToNurbsCurve();
+            if (spanCurve != null && (spanCurve.IsLinear(exact) || spanCurve.TryGetArc(frame, out _, exact)))
+            {
+                err = Math.Max(err, AddPiece(spanCurve, frame, tol, segs));
+                continue;
+            }
+            var pts = new List<Point2d> { Local(frame, E(cv[0])) };
+            err = Math.Max(err, Flatten(cv, frame, tol * 0.9, MaxDepth, pts));
+            for (int i = 0; i < pts.Count - 1; i++)
+                if ((pts[i + 1] - pts[i]).Length > exact) segs.Add(new ProfileSeg(pts[i], pts[i + 1], 0));
+        }
+        return err;
     }
 
     static IEnumerable<Curve> Explode(Curve c)
@@ -203,130 +319,40 @@ public static class ExtrudeBuilder
                 if (pl.Point(i).DistanceTo(pl.Point(i + 1)) > 0) yield return new LineCurve(pl.Point(i), pl.Point(i + 1));
             yield break;
         }
-        if (c is NurbsCurve nc && nc.SpanCount > 1 && !nc.IsArc() && !nc.TryGetPolyline(out _))
-        {
-            var kinks = new List<double>();
-            double t0 = nc.Domain.Min;
-            while (nc.GetNextDiscontinuity(Continuity.G1_continuous, t0, nc.Domain.Max, out var t))
-            {
-                kinks.Add(t);
-                t0 = t;
-            }
-            if (kinks.Count > 0)
-            {
-                var parts = nc.Split(kinks);
-                if (parts != null)
-                {
-                    foreach (var part in parts) yield return part;
-                    yield break;
-                }
-            }
-        }
         yield return c;
     }
 
-    static IEnumerable<Curve> Fit(Curve piece, double tol)
+    static void AddArc(Curve piece, Plane frame, Point2d c, double exact, List<ProfileSeg> segs)
     {
-        double t = tol * 0.5;
-        for (int attempt = 0; attempt < 8; attempt++, t *= 0.5)
+        var a = Local(frame, piece.PointAtStart);
+        var b = Local(frame, piece.PointAtEnd);
+        double r = (a - c).Length;
+        double sweep;
+        if (piece.IsClosed)
         {
-            var fitted = piece.ToArcsAndLines(t, RhinoMath.ToRadians(2), 0, 0);
-            if (fitted == null) break;
-            var parts = fitted.Explode();
-            if (MaxDistance(piece, parts) <= tol * 0.9) return parts;
+            b = a;
+            sweep = piece.ClosedCurveOrientation(frame) == CurveOrientation.Clockwise ? -2 * Math.PI : 2 * Math.PI;
         }
-        var poly = piece.ToPolyline(0, 0, RhinoMath.ToRadians(1), 0, 0, tol * 0.25, 0, 0, true);
-        if (poly != null && poly.TryGetPolyline(out var line))
+        else
         {
-            var lines = new List<Curve>();
-            for (int i = 0; i < line.Count - 1; i++) lines.Add(new LineCurve(line[i], line[i + 1]));
-            return lines;
+            var m = Local(frame, piece.PointAt(piece.Domain.Mid));
+            double cross = (m.X - a.X) * (b.Y - a.Y) - (m.Y - a.Y) * (b.X - a.X);
+            double ta = Math.Atan2(a.Y - c.Y, a.X - c.X), tb = Math.Atan2(b.Y - c.Y, b.X - c.X);
+            double ccw = tb - ta;
+            while (ccw <= 0) ccw += 2 * Math.PI;
+            while (ccw > 2 * Math.PI) ccw -= 2 * Math.PI;
+            sweep = cross > 0 ? ccw : ccw - 2 * Math.PI;
         }
-        throw new ExtrudeBuildException($"curve at {Fmt(piece.PointAtStart)} could not be converted to lines and arcs");
-    }
-
-    static double MaxDistance(Curve source, Curve[] parts)
-    {
-        double max = 0;
-        foreach (var part in parts)
-            foreach (var t in part.DivideByCount(16, true) ?? [])
-            {
-                var p = part.PointAt(t);
-                if (source.ClosestPoint(p, out var s)) max = Math.Max(max, p.DistanceTo(source.PointAt(s)));
-            }
-        int n = Math.Max(64, parts.Length * 8);
-        foreach (var t in source.DivideByCount(n, true) ?? [])
+        int n = Math.Max(1, (int)Math.Ceiling(Math.Abs(sweep) / MaxArcSweep));
+        double t0 = Math.Atan2(a.Y - c.Y, a.X - c.X);
+        var prev = a;
+        for (int i = 1; i <= n; i++)
         {
-            var p = source.PointAt(t);
-            double best = double.MaxValue;
-            foreach (var part in parts)
-                if (part.ClosestPoint(p, out var s)) best = Math.Min(best, p.DistanceTo(part.PointAt(s)));
-            max = Math.Max(max, best);
+            double ang = t0 + sweep * i / n;
+            var next = i == n ? b : new Point2d(c.X + r * Math.Cos(ang), c.Y + r * Math.Sin(ang));
+            if ((next - prev).Length > exact) segs.Add(new ProfileSeg(prev, next, Math.Tan(sweep / n / 4)));
+            prev = next;
         }
-        return max;
-    }
-
-    static void AddPiece(Curve piece, Plane frame, double tol, List<ProfileSeg> segs)
-    {
-        Point2d L(Point3d p)
-        {
-            frame.ClosestParameter(p, out var u, out var v);
-            return new Point2d(u, v);
-        }
-        if (piece.TryGetPolyline(out var pl) && pl.Count >= 2 && !piece.TryGetArc(frame, out _, tol * 1e-3))
-        {
-            for (int i = 0; i < pl.Count - 1; i++)
-                if (pl[i].DistanceTo(pl[i + 1]) > tol * 1e-3) segs.Add(new ProfileSeg(L(pl[i]), L(pl[i + 1]), 0));
-            return;
-        }
-        if (piece.TryGetArc(frame, out var arc, tol * 1e-3) && arc.IsValid)
-        {
-            var a = L(piece.PointAtStart);
-            var b = L(piece.PointAtEnd);
-            var c = L(arc.Center);
-            double r = (a - c).Length;
-            double sweep;
-            if (piece.IsClosed)
-            {
-                b = a;
-                sweep = piece.ClosedCurveOrientation(frame) == CurveOrientation.Clockwise ? -2 * Math.PI : 2 * Math.PI;
-            }
-            else
-            {
-                var m = L(piece.PointAt(piece.Domain.Mid));
-                double cross = (m.X - a.X) * (b.Y - a.Y) - (m.Y - a.Y) * (b.X - a.X);
-                double ta = Math.Atan2(a.Y - c.Y, a.X - c.X), tb = Math.Atan2(b.Y - c.Y, b.X - c.X);
-                double ccw = tb - ta;
-                while (ccw <= 0) ccw += 2 * Math.PI;
-                while (ccw > 2 * Math.PI) ccw -= 2 * Math.PI;
-                sweep = cross > 0 ? ccw : ccw - 2 * Math.PI;
-            }
-            int n = Math.Max(1, (int)Math.Ceiling(Math.Abs(sweep) / MaxArcSweep));
-            double t0 = Math.Atan2(a.Y - c.Y, a.X - c.X);
-            var prev = a;
-            for (int i = 1; i <= n; i++)
-            {
-                double ang = t0 + sweep * i / n;
-                var next = i == n ? b : new Point2d(c.X + r * Math.Cos(ang), c.Y + r * Math.Sin(ang));
-                if ((next - prev).Length > tol * 1e-3) segs.Add(new ProfileSeg(prev, next, Math.Tan(sweep / n / 4)));
-                prev = next;
-            }
-            return;
-        }
-        if (piece.IsLinear(tol * 1e-3))
-        {
-            var a = L(piece.PointAtStart);
-            var b = L(piece.PointAtEnd);
-            if ((b - a).Length > tol * 1e-3) segs.Add(new ProfileSeg(a, b, 0));
-            return;
-        }
-        foreach (var part in Fit(piece, tol)) AddPiece(part, frame, tol, segs);
-    }
-
-    static double Deviation(Curve c, List<ProfileSeg> segs, Plane frame)
-    {
-        var loop = ProfileGeometry.LoopCurve(segs, frame);
-        return MaxDistance(c, [loop]);
     }
 
     public static Brep? CreateBrep(Plane frame, double halfHeight, ExtrudeProfile profile, double tol)

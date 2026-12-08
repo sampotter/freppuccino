@@ -121,6 +121,11 @@ public sealed class D3D11Backend : IGpuBackend
 
         var prog = GetProgram(program, wait: !program.Background);
         if (prog == null) return false;
+        if (program.SceneData && (sceneTexture is not { Height: <= SceneTexture.MaxHeight } || DataView() == IntPtr.Zero))
+        {
+            LogOnce("data", "Freppuccino D3D11: the scene data texture is missing or too large; extrusions are not drawn");
+            return false;
+        }
 
         bool swap = StateMode switch
         {

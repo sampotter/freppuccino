@@ -102,6 +102,9 @@ public class FExtrudeCommand : Command
         });
         if (result != Result.Success) return result;
         RhinoApp.WriteLine($"FExtrude: {built.Profile.SegmentCount} line/arc segments in {built.Profile.Loops.Count} loop(s), max deviation {built.MaxDeviation:G3}.");
+        var size = built.Profile.Bounds2d().Diagonal;
+        if (Math.Max(size.X, size.Y) * 1e-6 > tol)
+            RhinoApp.WriteLine($"FExtrude: the tolerance is finer than the viewport can show for a profile this size (about {Math.Max(size.X, size.Y) * 1e-6:G2}); meshing stays exact.");
         if (deleteInput)
         {
             foreach (var id in ids) doc.Objects.Delete(id, true);
