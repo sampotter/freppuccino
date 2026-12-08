@@ -28,6 +28,7 @@ public static class SdfTransforms
         [FEllipsoidCommand.SdfType] = FEllipsoidCommand.TransformSdf,
         [FPyramidCommand.SdfType] = FPyramidCommand.TransformSdf,
         [FFunctionCommand.SdfType] = FFunctionCommand.TransformSdf,
+        [FExtrudeCommand.SdfType] = FExtrudeCommand.TransformSdf,
     };
 
     public static void Register(string sdfType, SdfTransformHandler handler) => Handlers[sdfType] = handler;

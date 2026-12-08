@@ -9,7 +9,7 @@ using Rhino.Geometry;
 namespace Freppuccino.Scene;
 
 /// Primitive kinds the viewport shader can draw.
-public enum SdKind { Sphere, Box, Torus, Cylinder, Cone, Ellipsoid, Pyramid, User }
+public enum SdKind { Sphere, Box, Torus, Cylinder, Cone, Ellipsoid, Pyramid, User, Extrude }
 
 /// One F-rep primitive: local frame (as written in SDF.Frame.*) + up to three IQ parameters packed in P.
 ///   Sphere    P.X = s (radius)
@@ -27,6 +27,35 @@ public readonly record struct SdPrimitive(SdKind Kind, Plane Frame, Vector3d P)
     public SdfBasis? Basis { get; init; }
     /// Kind == User only.
     public Freppuccino.UserFn.UserFnInstance? Fn { get; init; }
+    public Freppuccino.Extrude.ExtrudeProfile? Profile { get; init; }
+}
+
+public sealed record ProfileAtlas(IReadOnlyDictionary<string, int> Bases, Gpu.SceneTexture Texture)
+{
+    static long version;
+    static ProfileAtlas? last;
+
+    public static ProfileAtlas? Build(IEnumerable<SdPrimitive> prims)
+    {
+        var profiles = new List<Freppuccino.Extrude.ExtrudeProfile>();
+        var seen = new HashSet<string>();
+        foreach (var p in prims)
+            if (p.Kind == SdKind.Extrude && p.Profile is { } pr && seen.Add(pr.Hash)) profiles.Add(pr);
+        if (profiles.Count == 0) return null;
+        var key = string.Join(",", profiles.Select(p => p.Hash));
+        if (last != null && string.Join(",", last.Bases.Keys) == key) return last;
+        var bases = new Dictionary<string, int>();
+        int total = 0;
+        foreach (var p in profiles)
+        {
+            bases[p.Hash] = total;
+            total += p.Field.TexelCount;
+        }
+        int height = Math.Max(1, (total + Gpu.SceneTexture.Width - 1) / Gpu.SceneTexture.Width);
+        var texels = new float[height * Gpu.SceneTexture.Width * 4];
+        foreach (var p in profiles) p.Field.WriteTexels(texels, bases[p.Hash]);
+        return last = new ProfileAtlas(bases, new Gpu.SceneTexture(texels, height, Interlocked.Increment(ref version)));
+    }
 }
 
 /// One live warp node: its reference geometry (Axis for Twist/Bend, Region for Repeat) + params (FrepNode.Params, padded to 3).
@@ -43,6 +72,7 @@ public sealed record FrepSceneData(ShaderSource? Program, IReadOnlyList<SdPrimit
     IReadOnlyList<SdWarp> Warps, IReadOnlyList<double> Ks, int Dropped)
 {
     public static readonly FrepSceneData Empty = new(null, [], [], [], [], 0);
+    public ProfileAtlas? Atlas { get; init; }
     /// Visible FFunctions left out because their code doesn't compile (missing leaves, like Dropped).
     public int FailedFunctions { get; init; }
     /// Rhino object ids, parallel to Primitives (what the CSG tree's leaves refer to).
@@ -214,6 +244,7 @@ public static class FrepScene
             case SdKind.Cone:
             case SdKind.Pyramid:
             case SdKind.User:
+            case SdKind.Extrude:
                 return TryTransformAffine(p, xf, out result);
             case SdKind.Ellipsoid:
                 ok = FEllipsoidCommand.TryTransform(p.Frame, v, xf, out f, out v, out _);
@@ -265,6 +296,9 @@ public static class FrepScene
                 np = new Vector3d(ph, ps, 0);
                 return true;
             case SdKind.User when FFunctionCommand.IsUnitScale(scale): // rigid only; scale stretches the function (Basis)
+                return true;
+            case SdKind.Extrude when FExtrudeCommand.TryAbsorbScale(p.X, scale, out var eh):
+                np = new Vector3d(eh, 0, 0);
                 return true;
             default:
                 return false;
@@ -324,7 +358,7 @@ public static class FrepScene
             newWarpApplied.Add(applied[id]);
         }
 
-        scene = new FrepSceneData(program, prims, colors, warps, ks, dropped) { Ids = newIds, WarpIds = warpIds, Tree = tree, Roots = rootOps, FailedFunctions = failed };
+        scene = new FrepSceneData(program, prims, colors, warps, ks, dropped) { Ids = newIds, WarpIds = warpIds, Tree = tree, Roots = rootOps, FailedFunctions = failed, Atlas = ProfileAtlas.Build(prims) };
         owners = newOwners;
         warpOwners = newWarpOwners;
         warpApplied = newWarpApplied;
@@ -435,6 +469,9 @@ public static class FrepScene
             // True even when the code doesn't compile (Fn.Program null), so tools can still read / fix / move it.
             case FFunctionCommand.SdfType when FFunctionCommand.TryRead(a, out var f, out var b, out var fn):
                 prim = Mapped(a, SdKind.User, f, b) with { Fn = fn };
+                return true;
+            case FExtrudeCommand.SdfType when FExtrudeCommand.TryRead(a, out var f, out var h, out var profile) && h > 0:
+                prim = Mapped(a, SdKind.Extrude, f, new Vector3d(h, 0, 0)) with { Profile = profile };
                 return true;
             default:
                 return false;

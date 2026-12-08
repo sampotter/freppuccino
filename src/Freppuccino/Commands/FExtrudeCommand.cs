@@ -1,0 +1,151 @@
+using System.Runtime.InteropServices;
+using Freppuccino.Extrude;
+using Freppuccino.Sdf;
+using Rhino;
+using Rhino.Commands;
+using Rhino.DocObjects;
+using Rhino.Geometry;
+using Rhino.Input;
+using Rhino.Input.Custom;
+
+namespace Freppuccino.Commands;
+
+[Guid("5b0c7f8e-3a51-4f0e-9d2c-7e4a1b6c9f21")]
+public class FExtrudeCommand : Command
+{
+    public const string SdfType = "sdExtrude";
+    public const string ProfileKey = "Freppuccino.ExtrudeProfile";
+    public const string SourceKey = "Freppuccino.ExtrudeSource";
+    const string HashKey = "profile";
+
+    static double lastHeight = 10;
+    static bool bothSides, deleteInput;
+
+    public override string EnglishName => "FExtrude";
+
+    protected override Result RunCommand(RhinoDoc doc, RunMode mode)
+    {
+        double tol = doc.ModelAbsoluteTolerance;
+        var go = new GetObject();
+        go.SetCommandPrompt("Select closed planar curves to extrude");
+        go.GeometryFilter = ObjectType.Curve;
+        go.SubObjectSelect = false;
+        go.GroupSelect = true;
+        var optBoth = new OptionToggle(bothSides, "No", "Yes");
+        var optDelete = new OptionToggle(deleteInput, "No", "Yes");
+        var optTol = new OptionDouble(tol, 1e-9, 1e6);
+        while (true)
+        {
+            go.ClearCommandOptions();
+            go.AddOptionToggle("BothSides", ref optBoth);
+            go.AddOptionToggle("DeleteInput", ref optDelete);
+            go.AddOptionDouble("Tolerance", ref optTol);
+            var r = go.GetMultiple(1, 0);
+            if (r == GetResult.Option) continue;
+            if (r != GetResult.Object) return go.CommandResult();
+            break;
+        }
+        bothSides = optBoth.CurrentValue;
+        deleteInput = optDelete.CurrentValue;
+        tol = optTol.CurrentValue;
+
+        var curves = new List<Curve>();
+        var ids = new List<Guid>();
+        for (int i = 0; i < go.ObjectCount; i++)
+        {
+            if (go.Object(i).Curve() is { } c)
+            {
+                curves.Add(c.DuplicateCurve());
+                ids.Add(go.Object(i).ObjectId);
+            }
+        }
+
+        Plane plane;
+        try { plane = ExtrudeBuilder.CurvesPlane(curves, tol); }
+        catch (ExtrudeBuildException ex)
+        {
+            RhinoApp.WriteLine($"FExtrude: {ex.Message}.");
+            return Result.Failure;
+        }
+        var view = doc.Views.ActiveView;
+        if (view != null && plane.ZAxis * view.ActiveViewport.ConstructionPlane().ZAxis < 0) plane.Flip();
+        var area = AreaMassProperties.Compute(curves.Where(c => c.IsClosed).ToList());
+        var basePoint = area?.Centroid ?? plane.Origin;
+        basePoint = plane.ClosestPoint(basePoint);
+
+        var rc = FrepInput.GetLength("FExtrude", "Extrusion height", basePoint, lastHeight,
+            p => (p - basePoint) * plane.ZAxis,
+            gp => gp.Constrain(new Line(basePoint, basePoint + plane.ZAxis)),
+            (dp, p, h, color) => dp.DrawLine(basePoint, basePoint + plane.ZAxis * h, color),
+            out var height, out _);
+        if (rc != Result.Success) return rc;
+        lastHeight = height;
+
+        ExtrudeInput built;
+        try { built = ExtrudeBuilder.Build(curves, height, bothSides, tol, plane.ZAxis); }
+        catch (ExtrudeBuildException ex)
+        {
+            RhinoApp.WriteLine($"FExtrude: {ex.Message}.");
+            return Result.Failure;
+        }
+        catch (Exception ex)
+        {
+            RhinoApp.WriteLine($"FExtrude: profile preparation failed: {ex.Message}");
+            return Result.Failure;
+        }
+
+        var brep = ExtrudeBuilder.CreateBrep(built.Frame, built.HalfHeight, built.Profile, tol);
+        var result = FrepInput.AddPrimitive(doc, "FExtrude", "extrusion", brep, a =>
+        {
+            WriteSdf(a, built.Frame, built.HalfHeight, built.Profile, doc.ModelUnitSystem);
+            a.UserDictionary.Set(SourceKey, curves.Cast<GeometryBase>());
+        });
+        if (result != Result.Success) return result;
+        RhinoApp.WriteLine($"FExtrude: {built.Profile.SegmentCount} line/arc segments in {built.Profile.Loops.Count} loop(s), max deviation {built.MaxDeviation:G3}.");
+        if (deleteInput)
+        {
+            foreach (var id in ids) doc.Objects.Delete(id, true);
+            doc.Views.Redraw();
+        }
+        return Result.Success;
+    }
+
+    public static void WriteSdf(ObjectAttributes attributes, Plane frame, double halfHeight, ExtrudeProfile profile, UnitSystem units)
+    {
+        SdfUserText.WriteHeader(attributes, SdfType, frame, units);
+        SdfUserText.WriteFloat(attributes, "h", halfHeight);
+        attributes.SetUserString(SdfUserText.Prefix + HashKey, profile.Hash);
+        attributes.UserDictionary.Set(ProfileKey, profile.ToBytes());
+    }
+
+    public static bool TryRead(ObjectAttributes attributes, out Plane frame, out double halfHeight, out ExtrudeProfile? profile)
+    {
+        profile = null;
+        halfHeight = 0;
+        if (!SdfUserText.TryReadFrame(attributes, out frame) || !SdfUserText.TryReadFloat(attributes, "h", out halfHeight)) return false;
+        if (!attributes.UserDictionary.TryGetBytes(ProfileKey, out var bytes)) return false;
+        profile = ExtrudeProfile.FromBytes(bytes);
+        return profile != null && profile.SegmentCount > 0;
+    }
+
+    public static bool TransformSdf(ObjectAttributes attributes, Transform xform, out string? reason)
+    {
+        if (!SdfUserText.TryReadFrame(attributes, out var frame) || !SdfUserText.TryReadFloat(attributes, "h", out var h))
+        {
+            reason = "missing or unreadable SDF.Frame.* / SDF.h";
+            return false;
+        }
+        return SdfTransforms.CommitAffine(attributes, frame, xform, scale =>
+        {
+            if (!TryAbsorbScale(h, scale, out var nh)) return false;
+            SdfUserText.WriteFloat(attributes, "h", nh);
+            return true;
+        }, out reason);
+    }
+
+    public static bool TryAbsorbScale(double h, Vector3d scale, out double newH)
+    {
+        newH = h * scale.Z;
+        return SdfTransforms.NearlyEqual(scale.X, 1) && SdfTransforms.NearlyEqual(scale.Y, 1) && newH > 0;
+    }
+}

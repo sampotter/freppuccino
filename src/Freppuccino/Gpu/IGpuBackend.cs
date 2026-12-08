@@ -19,6 +19,16 @@ public interface IGpuBackend : IDisposable
     string? Compile(ShaderSource program);
 
     bool Building(ShaderSource program) => false;
+
+    void SetSceneTexture(SceneTexture? texture) { }
+}
+
+public sealed record SceneTexture(float[] Texels, int Height, long Version)
+{
+    public const int Width = 1024;
+    public const int Binding = 1;
+    public const int MetalTexture = 30;
+    public const int MetalSampler = 15;
 }
 
 public static class GpuBackends

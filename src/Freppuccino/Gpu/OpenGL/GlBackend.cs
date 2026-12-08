@@ -12,7 +12,8 @@ public sealed unsafe class GlBackend : IGpuBackend
 
     sealed class Context
     {
-        public uint Vao, Ubo;
+        public uint Vao, Ubo, DataTex;
+        public long DataVersion = -1;
         public readonly Dictionary<string, uint> Programs = [];
     }
 
@@ -21,6 +22,39 @@ public sealed unsafe class GlBackend : IGpuBackend
     readonly Dictionary<string, string> failed = [];
     readonly HashSet<string> logged = [];
     uint binding = uint.MaxValue;
+    uint unit = uint.MaxValue;
+    SceneTexture? sceneTexture;
+
+    public void SetSceneTexture(SceneTexture? texture) => sceneTexture = texture;
+
+    void UploadData(Context ctx)
+    {
+        if (sceneTexture is not { } t || (ctx.DataVersion == t.Version && ctx.DataTex != 0)) return;
+        if (ctx.DataTex == 0)
+        {
+            uint tex = 0;
+            glGenTextures(1, &tex);
+            ctx.DataTex = tex;
+        }
+        int oldUnpack = GetInteger(PIXEL_UNPACK_BUFFER_BINDING), rowLength = GetInteger(UNPACK_ROW_LENGTH),
+            skipRows = GetInteger(UNPACK_SKIP_ROWS), skipPixels = GetInteger(UNPACK_SKIP_PIXELS), align = GetInteger(UNPACK_ALIGNMENT);
+        glBindBuffer(PIXEL_UNPACK_BUFFER, 0);
+        glPixelStorei(UNPACK_ROW_LENGTH, 0);
+        glPixelStorei(UNPACK_SKIP_ROWS, 0);
+        glPixelStorei(UNPACK_SKIP_PIXELS, 0);
+        glPixelStorei(UNPACK_ALIGNMENT, 4);
+        glBindTexture(TEXTURE_2D, ctx.DataTex);
+        glTexParameteri(TEXTURE_2D, TEXTURE_MIN_FILTER, (int)NEAREST);
+        glTexParameteri(TEXTURE_2D, TEXTURE_MAG_FILTER, (int)NEAREST);
+        glTexParameteri(TEXTURE_2D, TEXTURE_MAX_LEVEL, 0);
+        fixed (float* p = t.Texels) glTexImage2D(TEXTURE_2D, 0, (int)RGBA32F, SceneTexture.Width, t.Height, 0, RGBA, FLOAT, p);
+        glBindBuffer(PIXEL_UNPACK_BUFFER, (uint)oldUnpack);
+        glPixelStorei(UNPACK_ROW_LENGTH, rowLength);
+        glPixelStorei(UNPACK_SKIP_ROWS, skipRows);
+        glPixelStorei(UNPACK_SKIP_PIXELS, skipPixels);
+        glPixelStorei(UNPACK_ALIGNMENT, align);
+        ctx.DataVersion = t.Version;
+    }
 
     public bool Draw(DisplayPipeline pipeline, ShaderSource program, ReadOnlySpan<byte> uniforms)
     {
@@ -36,6 +70,7 @@ public sealed unsafe class GlBackend : IGpuBackend
         if (hglrc == IntPtr.Zero) { LogOnce("noctx", "Freppuccino OpenGL: no current context"); return false; }
         glGetError();
         if (binding == uint.MaxValue) binding = (uint)Math.Clamp(GetInteger(MAX_UNIFORM_BUFFER_BINDINGS) - 1, 0, (int)PreferredBinding);
+        if (unit == uint.MaxValue) unit = (uint)Math.Clamp(GetInteger(MAX_COMBINED_TEXTURE_IMAGE_UNITS) - 1, 0, 31);
         if (!contexts.TryGetValue(hglrc, out var ctx)) contexts[hglrc] = ctx = CreateContext();
 
         var prog = GetProgram(ctx, program);
@@ -47,6 +82,15 @@ public sealed unsafe class GlBackend : IGpuBackend
         bool depth = glIsEnabled(DEPTH_TEST) != 0, blend = glIsEnabled(BLEND) != 0, cull = glIsEnabled(CULL_FACE) != 0, stencil = glIsEnabled(STENCIL_TEST) != 0;
         bool depthMask = GetInteger(DEPTH_WRITEMASK) != 0;
         int polygonMode = GetInteger(POLYGON_MODE);
+        bool data = program.SceneData;
+        int oldActive = 0, oldTex = 0, oldSampler = 0;
+        if (data)
+        {
+            oldActive = GetInteger(ACTIVE_TEXTURE);
+            glActiveTexture(TEXTURE0 + unit);
+            oldTex = GetInteger(TEXTURE_BINDING_2D);
+            oldSampler = GetInteger(SAMPLER_BINDING);
+        }
         glGetError();
 
         try
@@ -59,6 +103,12 @@ public sealed unsafe class GlBackend : IGpuBackend
                 glBindBuffer(UNIFORM_BUFFER, ctx.Ubo);
                 fixed (byte* p = full) glBufferData(UNIFORM_BUFFER, Uniforms.MaxBytes, p, DYNAMIC_DRAW);
                 glBindBufferBase(UNIFORM_BUFFER, binding, ctx.Ubo);
+            }
+            if (data)
+            {
+                UploadData(ctx);
+                glBindSampler(unit, 0);
+                glBindTexture(TEXTURE_2D, sceneTexture == null ? 0 : ctx.DataTex);
             }
             glUseProgram(prog);
             glBindVertexArray(ctx.Vao);
@@ -83,6 +133,13 @@ public sealed unsafe class GlBackend : IGpuBackend
             Set(STENCIL_TEST, stencil);
             glDepthMask(depthMask ? (byte)1 : (byte)0);
             if (polygonMode != 0) glPolygonMode(FRONT_AND_BACK, (uint)polygonMode);
+            if (data)
+            {
+                glActiveTexture(TEXTURE0 + unit);
+                glBindTexture(TEXTURE_2D, (uint)oldTex);
+                glBindSampler(unit, (uint)oldSampler);
+                glActiveTexture((uint)oldActive);
+            }
         }
         if (glGetError() is var err and not 0) LogOnce("glerr:" + err, $"Freppuccino OpenGL: GL error 0x{err:X4} during draw");
         return true;
@@ -128,6 +185,13 @@ public sealed unsafe class GlBackend : IGpuBackend
             int blocks = 0;
             glGetProgramiv(prog, ACTIVE_UNIFORM_BLOCKS, &blocks);
             for (uint i = 0; i < blocks; i++) glUniformBlockBinding(prog, i, binding);
+            if (src.SceneData)
+            {
+                var name = Encoding.ASCII.GetBytes("sceneData\0");
+                int loc;
+                fixed (byte* n = name) loc = glGetUniformLocation(prog, n);
+                if (loc >= 0) glProgramUniform1i(prog, loc, (int)unit);
+            }
             ctx.Programs[src.Hash] = prog;
             prog = 0;
             return ctx.Programs[src.Hash];

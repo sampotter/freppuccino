@@ -11,7 +11,11 @@ static unsafe class GlNative
         VERTEX_SHADER = 0x8B31, FRAGMENT_SHADER = 0x8B30, COMPILE_STATUS = 0x8B81, LINK_STATUS = 0x8B82, INFO_LOG_LENGTH = 0x8B84,
         CURRENT_PROGRAM = 0x8B8D, VERTEX_ARRAY_BINDING = 0x85B5, DYNAMIC_DRAW = 0x88E8,
         UNIFORM_BUFFER = 0x8A11, UNIFORM_BUFFER_BINDING = 0x8A28, UNIFORM_BUFFER_START = 0x8A29, UNIFORM_BUFFER_SIZE = 0x8A2A,
-        MAX_UNIFORM_BUFFER_BINDINGS = 0x8A2F, ACTIVE_UNIFORM_BLOCKS = 0x8A36;
+        MAX_UNIFORM_BUFFER_BINDINGS = 0x8A2F, ACTIVE_UNIFORM_BLOCKS = 0x8A36,
+        TEXTURE_2D = 0x0DE1, TEXTURE0 = 0x84C0, ACTIVE_TEXTURE = 0x84E0, TEXTURE_BINDING_2D = 0x8069, RGBA32F = 0x8814, RGBA = 0x1908,
+        FLOAT = 0x1406, TEXTURE_MIN_FILTER = 0x2801, TEXTURE_MAG_FILTER = 0x2800, NEAREST = 0x2600, TEXTURE_MAX_LEVEL = 0x813D,
+        MAX_COMBINED_TEXTURE_IMAGE_UNITS = 0x8B4D, SAMPLER_BINDING = 0x8919, PIXEL_UNPACK_BUFFER = 0x88EC, PIXEL_UNPACK_BUFFER_BINDING = 0x88EF,
+        UNPACK_ROW_LENGTH = 0x0CF2, UNPACK_SKIP_ROWS = 0x0CF3, UNPACK_SKIP_PIXELS = 0x0CF4, UNPACK_ALIGNMENT = 0x0CF5;
 
     [DllImport(Gl)] public static extern IntPtr wglGetCurrentContext();
     [DllImport(Gl)] static extern IntPtr wglGetProcAddress([MarshalAs(UnmanagedType.LPStr)] string name);
@@ -23,6 +27,12 @@ static unsafe class GlNative
     [DllImport(Gl)] public static extern void glPolygonMode(uint face, uint mode);
     [DllImport(Gl)] public static extern void glDrawArrays(uint mode, int first, int count);
     [DllImport(Gl)] public static extern uint glGetError();
+    [DllImport(Gl)] public static extern void glBindTexture(uint target, uint texture);
+    [DllImport(Gl)] public static extern void glGenTextures(int n, uint* textures);
+    [DllImport(Gl)] public static extern void glDeleteTextures(int n, uint* textures);
+    [DllImport(Gl)] public static extern void glTexImage2D(uint target, int level, int internalFormat, int width, int height, int border, uint format, uint type, void* data);
+    [DllImport(Gl)] public static extern void glTexParameteri(uint target, uint pname, int param);
+    [DllImport(Gl)] public static extern void glPixelStorei(uint pname, int param);
 
     public static delegate* unmanaged<uint, uint> glCreateShader;
     public static delegate* unmanaged<uint, int, byte**, int*, void> glShaderSource;
@@ -35,6 +45,10 @@ static unsafe class GlNative
     public static delegate* unmanaged<uint, nint, void*, uint, void> glBufferData;
     public static delegate* unmanaged<uint, uint, uint, void> glBindBufferBase, glUniformBlockBinding;
     public static delegate* unmanaged<uint, uint, uint, nint, nint, void> glBindBufferRange;
+    public static delegate* unmanaged<uint, void> glActiveTexture;
+    public static delegate* unmanaged<uint, byte*, int> glGetUniformLocation;
+    public static delegate* unmanaged<uint, int, int, void> glProgramUniform1i;
+    public static delegate* unmanaged<uint, uint, void> glBindSampler;
 
     static bool loaded;
     static string? loadError;
@@ -69,6 +83,10 @@ static unsafe class GlNative
             glBindBufferBase = (delegate* unmanaged<uint, uint, uint, void>)Proc("glBindBufferBase");
             glUniformBlockBinding = (delegate* unmanaged<uint, uint, uint, void>)Proc("glUniformBlockBinding");
             glBindBufferRange = (delegate* unmanaged<uint, uint, uint, nint, nint, void>)Proc("glBindBufferRange");
+            glActiveTexture = (delegate* unmanaged<uint, void>)Proc("glActiveTexture");
+            glGetUniformLocation = (delegate* unmanaged<uint, byte*, int>)Proc("glGetUniformLocation");
+            glProgramUniform1i = (delegate* unmanaged<uint, int, int, void>)Proc("glProgramUniform1i");
+            glBindSampler = (delegate* unmanaged<uint, uint, void>)Proc("glBindSampler");
         }
         catch (Exception ex)
         {

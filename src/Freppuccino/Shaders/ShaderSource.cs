@@ -11,4 +11,5 @@ public sealed record ShaderSource(string Vertex, string Fragment, uint VertexCou
     /// Uniform data layout id (FrepShaderGen); programs with the same non-empty Layout can draw each other's uniforms.
     public string Layout { get; init; } = "";
     public bool Background { get; init; }
+    public bool SceneData { get; init; }
 }
