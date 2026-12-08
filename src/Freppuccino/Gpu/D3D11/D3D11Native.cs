@@ -42,7 +42,7 @@ static unsafe class D3D11Native
     public static readonly Guid IID_ID3DUserDefinedAnnotation = new("b2daad8b-03d4-4dbf-95eb-32ab4b63d0ab");
     static readonly Guid WKPDID_D3DDebugObjectName = new("429b8c22-9188-4b0c-8742-acb0bf85c200");
 
-    public const int USAGE_DEFAULT = 0;
+    public const int USAGE_DEFAULT = 0, USAGE_IMMUTABLE = 1;
     public const uint BIND_CONSTANT_BUFFER = 4, BIND_SHADER_RESOURCE = 8, BIND_RENDER_TARGET = 32;
     public const int FORMAT_R32G32B32A32_FLOAT = 2, FORMAT_R16G16B16A16_FLOAT = 10, FORMAT_R16_FLOAT = 54;
     public const uint SDK_VERSION = 7, CREATE_DEVICE_SINGLETHREADED = 1, CONTEXT_STATE_SINGLETHREADED = 1;
@@ -98,6 +98,27 @@ static unsafe class D3D11Native
         IntPtr r; int hr;
         fixed (Texture2DDesc* p = &d) hr = ((delegate* unmanaged<IntPtr, Texture2DDesc*, void*, IntPtr*, int>)Vt(dev)[Dev_CreateTexture2D])(dev, p, null, &r);
         tex = r; return hr;
+    }
+
+    public static int CreateTexture2D(IntPtr dev, in Texture2DDesc d, ReadOnlySpan<float> data, uint pitch, out IntPtr tex)
+    {
+        IntPtr r; int hr;
+        fixed (float* src = data)
+        {
+            var init = stackalloc IntPtr[2];
+            init[0] = (IntPtr)src;
+            ((uint*)(init + 1))[0] = pitch;
+            ((uint*)(init + 1))[1] = 0;
+            fixed (Texture2DDesc* p = &d) hr = ((delegate* unmanaged<IntPtr, Texture2DDesc*, void*, IntPtr*, int>)Vt(dev)[Dev_CreateTexture2D])(dev, p, init, &r);
+        }
+        tex = hr < 0 ? IntPtr.Zero : r; return hr;
+    }
+
+    public static IntPtr PSGetShaderResource(IntPtr c, uint slot)
+    {
+        IntPtr v = IntPtr.Zero;
+        ((delegate* unmanaged<IntPtr, uint, uint, IntPtr*, void>)Vt(c)[73])(c, slot, 1, &v);
+        return v;
     }
 
     public static int CreateShaderResourceView(IntPtr dev, IntPtr res, out IntPtr srv)

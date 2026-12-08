@@ -25,7 +25,49 @@ public sealed unsafe class MetalBackend : IGpuBackend
         selNewDss = Sel("newDepthStencilStateWithDescriptor:"),
         selSetPso = Sel("setRenderPipelineState:"), selSetDss = Sel("setDepthStencilState:"), selSetCull = Sel("setCullMode:"),
         selDraw = Sel("drawPrimitives:vertexStart:vertexCount:"),
-        selSetVertexBytes = Sel("setVertexBytes:length:atIndex:"), selSetFragmentBytes = Sel("setFragmentBytes:length:atIndex:");
+        selSetVertexBytes = Sel("setVertexBytes:length:atIndex:"), selSetFragmentBytes = Sel("setFragmentBytes:length:atIndex:"),
+        selTexDesc = Sel("texture2DDescriptorWithPixelFormat:width:height:mipmapped:"), selNewTexture = Sel("newTextureWithDescriptor:"),
+        selReplaceRegion = Sel("replaceRegion:mipmapLevel:withBytes:bytesPerRow:"), selNewSampler = Sel("newSamplerStateWithDescriptor:"),
+        selSetFragmentTexture = Sel("setFragmentTexture:atIndex:"), selSetFragmentSampler = Sel("setFragmentSamplerState:atIndex:");
+    const nuint PixelFormatRgba32Float = 125;
+
+    SceneTexture? sceneTexture;
+    IntPtr dataTex, sampler;
+    long dataVersion = -1;
+
+    public void SetSceneTexture(SceneTexture? texture) => sceneTexture = texture;
+
+    bool BindData(IntPtr enc)
+    {
+        if (sceneTexture is not { } t) return false;
+        if (t.Height > SceneTexture.MaxHeight) { Log("scene data texture is too tall"); return false; }
+        if (sampler == IntPtr.Zero)
+        {
+            var sd = New("MTLSamplerDescriptor");
+            try { sampler = Send(device, selNewSampler, sd); }
+            finally { Release(ref sd); }
+            if (sampler == IntPtr.Zero) { Log("scene data sampler allocation failed"); return false; }
+        }
+        if (dataVersion != t.Version || dataTex == IntPtr.Zero)
+        {
+            Release(ref dataTex);
+            dataVersion = -1;
+            var pool = objc_autoreleasePoolPush();
+            try
+            {
+                var desc = Send(Class("MTLTextureDescriptor"), selTexDesc, PixelFormatRgba32Float, (nuint)SceneTexture.Width, (nuint)t.Height, (byte)0);
+                dataTex = Send(device, selNewTexture, desc);
+            }
+            finally { objc_autoreleasePoolPop(pool); }
+            if (dataTex == IntPtr.Zero) { Log("scene data texture allocation failed"); return false; }
+            fixed (float* p = t.Texels)
+                Send(dataTex, selReplaceRegion, new MtlRegion { Width = SceneTexture.Width, Height = (nuint)t.Height, Depth = 1 }, 0, p, (nuint)(SceneTexture.Width * 16));
+            dataVersion = t.Version;
+        }
+        Send(enc, selSetFragmentTexture, dataTex, (nuint)SceneTexture.MetalTexture);
+        Send(enc, selSetFragmentSampler, sampler, (nuint)SceneTexture.MetalSampler);
+        return true;
+    }
 
     IntPtr device, dss;                                                  // device borrowed (identity only); dss owned
     readonly Dictionary<string, (IntPtr vs, IntPtr fs)> functions = [];  // per ShaderSource.Hash; zeros = compile failed
@@ -46,6 +88,7 @@ public sealed unsafe class MetalBackend : IGpuBackend
             var pso = Pipeline(program, MetalPassFormat.Default);
             if (pso == IntPtr.Zero) return false;
             if (dss == IntPtr.Zero && (dss = BuildDepthStencil()) == IntPtr.Zero) return false;
+            if (program.SceneData && !BindData(enc)) return false;
 
             Send(enc, selSetPso, pso);
             Send(enc, selSetDss, dss);
@@ -165,6 +208,9 @@ public sealed unsafe class MetalBackend : IGpuBackend
         foreach (var (vs0, fs0) in functions.Values) { var vs = vs0; var fs = fs0; Release(ref vs); Release(ref fs); }
         psos.Clear(); functions.Clear(); errors.Clear(); psoErrors.Clear();
         Release(ref dss);
+        Release(ref dataTex);
+        Release(ref sampler);
+        dataVersion = -1;
         device = IntPtr.Zero;
     }
 

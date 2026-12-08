@@ -29,6 +29,9 @@ static unsafe class ObjC
     public static IntPtr Send(IntPtr o, IntPtr s, IntPtr a, IntPtr b, IntPtr* err) => ((delegate* unmanaged<IntPtr, IntPtr, IntPtr, IntPtr, IntPtr*, IntPtr>)send)(o, s, a, b, err);
     public static void Send(IntPtr o, IntPtr s, void* a, nuint b, nuint c) => ((delegate* unmanaged<IntPtr, IntPtr, void*, nuint, nuint, void>)send)(o, s, a, b, c);
     public static void Send(IntPtr o, IntPtr s, nuint a, nuint b, nuint c) => ((delegate* unmanaged<IntPtr, IntPtr, nuint, nuint, nuint, void>)send)(o, s, a, b, c);
+    public static void Send(IntPtr o, IntPtr s, IntPtr a, nuint b) => ((delegate* unmanaged<IntPtr, IntPtr, IntPtr, nuint, void>)send)(o, s, a, b);
+    public static IntPtr Send(IntPtr o, IntPtr s, nuint a, nuint b, nuint c, byte d) => ((delegate* unmanaged<IntPtr, IntPtr, nuint, nuint, nuint, byte, IntPtr>)send)(o, s, a, b, c, d);
+    public static void Send(IntPtr o, IntPtr s, MtlRegion a, nuint b, void* c, nuint d) => ((delegate* unmanaged<IntPtr, IntPtr, MtlRegion, nuint, void*, nuint, void>)send)(o, s, a, b, c, d);
 
     static readonly IntPtr selAlloc = Sel("alloc"), selInit = Sel("init"), selRelease = Sel("release"),
         selInitUtf8 = Sel("initWithUTF8String:"), selUtf8 = Sel("UTF8String"), selDesc = Sel("localizedDescription"),
@@ -54,3 +57,6 @@ static unsafe class ObjC
     public static string? Description(IntPtr o) => o == IntPtr.Zero ? null : ToManaged(Send(o, selDescription));
     public static string? ClassName(IntPtr o) => o == IntPtr.Zero ? null : ToManaged(Send(o, selClassName));
 }
+
+[StructLayout(LayoutKind.Sequential)]
+struct MtlRegion { public nuint X, Y, Z, Width, Height, Depth; }

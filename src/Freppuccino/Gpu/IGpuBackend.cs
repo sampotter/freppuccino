@@ -19,6 +19,17 @@ public interface IGpuBackend : IDisposable
     string? Compile(ShaderSource program);
 
     bool Building(ShaderSource program) => false;
+
+    void SetSceneTexture(SceneTexture? texture) { }
+}
+
+public sealed record SceneTexture(float[] Texels, int Height, long Version)
+{
+    public const int Width = 1024;
+    public const int MaxHeight = 16384;
+    public const int Binding = Shaders.Uniforms.SceneDataBinding;
+    public const int MetalTexture = Shaders.Uniforms.MetalSceneTexture;
+    public const int MetalSampler = Shaders.Uniforms.MetalSceneSampler;
 }
 
 public static class GpuBackends

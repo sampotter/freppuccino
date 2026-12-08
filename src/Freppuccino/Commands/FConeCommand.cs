@@ -28,6 +28,7 @@ public class FConeCommand : Command
         Cone cone;
         using (var gc = new GetCone())
         {
+            gc.ConeConstraint = ConeConstraint.Vertical;
             var rc = gc.Get(out cone);
             if (rc != Result.Success)
                 return rc;

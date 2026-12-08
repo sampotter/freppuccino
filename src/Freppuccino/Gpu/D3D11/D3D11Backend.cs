@@ -70,6 +70,28 @@ public sealed class D3D11Backend : IGpuBackend
     bool gbufferDrawn;
     (Guid Viewport, int Serial) GBufferSource;
 
+    SceneTexture? sceneTexture;
+    long dataVersion = -1;
+    IntPtr dataTex, dataSrv;
+
+    public void SetSceneTexture(SceneTexture? texture) => sceneTexture = texture;
+
+    [SupportedOSPlatform("windows")]
+    IntPtr DataView()
+    {
+        if (sceneTexture is not { } t) return IntPtr.Zero;
+        if (t.Version == dataVersion && dataSrv != IntPtr.Zero) return dataSrv;
+        SafeRelease(ref dataSrv);
+        SafeRelease(ref dataTex);
+        dataVersion = -1;
+        var desc = new Texture2DDesc { Width = SceneTexture.Width, Height = (uint)t.Height, MipLevels = 1, ArraySize = 1, Format = FORMAT_R32G32B32A32_FLOAT, SampleCount = 1, Usage = USAGE_IMMUTABLE, BindFlags = BIND_SHADER_RESOURCE };
+        Check(CreateTexture2D(device, desc, t.Texels, SceneTexture.Width * 16, out dataTex), "CreateTexture2D (scene data)");
+        Check(CreateShaderResourceView(device, dataTex, out dataSrv), "CreateShaderResourceView (scene data)");
+        SetName(dataTex, "Freppuccino scene data");
+        dataVersion = t.Version;
+        return dataSrv;
+    }
+
     public bool Draw(DisplayPipeline pipeline, ShaderSource program, ReadOnlySpan<byte> uniforms) => Draw(pipeline, program, uniforms, false);
 
     public bool DrawOccluded(DisplayPipeline pipeline, ShaderSource program, ReadOnlySpan<byte> uniforms, bool depth = true)
@@ -99,6 +121,11 @@ public sealed class D3D11Backend : IGpuBackend
 
         var prog = GetProgram(program, wait: !program.Background);
         if (prog == null) return false;
+        if (program.SceneData && (sceneTexture is not { Height: <= SceneTexture.MaxHeight } || DataView() == IntPtr.Zero))
+        {
+            LogOnce("data", "Freppuccino D3D11: the scene data texture is missing or too large; extrusions are not drawn");
+            return false;
+        }
 
         bool swap = StateMode switch
         {
@@ -107,7 +134,7 @@ public sealed class D3D11Backend : IGpuBackend
         };
         if (StateMode == D3D11StateMode.Swap && !swap) LogOnce("swapfallback", "Freppuccino D3D11: Swap requested but unavailable; using Manual");
 
-        var draw = new DrawArgs(prog, uniforms.IsEmpty ? null : uniforms.ToArray(), program.VertexCount);
+        var draw = new DrawArgs(prog, uniforms.IsEmpty ? null : uniforms.ToArray(), program.VertexCount, program.SceneData);
         var ann = QI(ctx, IID_ID3DUserDefinedAnnotation);
         if (ann != IntPtr.Zero) BeginEvent(ann, "Freppuccino");
         try
@@ -583,6 +610,7 @@ public sealed class D3D11Backend : IGpuBackend
         IntPtr bs = OMGetBlendState(ctx, bf, out uint mask);
         IntPtr dssOld = OMGetDepthStencilState(ctx, out uint sref);
         IntPtr vcb = draw.Uniforms != null ? VSGetConstantBuffer(ctx, 0) : IntPtr.Zero, pcb = draw.Uniforms != null ? PSGetConstantBuffer(ctx, 0) : IntPtr.Zero;
+        IntPtr srvOld = draw.Data ? PSGetShaderResource(ctx, SceneTexture.Binding) : IntPtr.Zero;
         Span<IntPtr> rtvs = stackalloc IntPtr[MaxRenderTargets];
         OMGetRenderTargets(ctx, rtvs, out var dsv);
         try
@@ -603,12 +631,13 @@ public sealed class D3D11Backend : IGpuBackend
             for (int i = 0; i < rtvs.Length; i++) SafeRelease(ref rtvs[i]);
             SafeRelease(ref dsv);
             if (draw.Uniforms != null) { VSSetConstantBuffer(ctx, 0, vcb); PSSetConstantBuffer(ctx, 0, pcb); SafeRelease(ref vcb); SafeRelease(ref pcb); }
+            if (draw.Data) { PSSetShaderResources(ctx, SceneTexture.Binding, [srvOld]); SafeRelease(ref srvOld); }
             SafeRelease(ref il); SafeRelease(ref vs); SafeRelease(ref ps); SafeRelease(ref gs); SafeRelease(ref hs); SafeRelease(ref ds);
             SafeRelease(ref rsOld); SafeRelease(ref bs); SafeRelease(ref dssOld);
         }
     }
 
-    sealed record DrawArgs(Program Prog, byte[]? Uniforms, uint VertexCount);
+    sealed record DrawArgs(Program Prog, byte[]? Uniforms, uint VertexCount, bool Data);
 
     /// TriangleList, no input layout/VB, our VS/PS, no GS/HS/DS, cull none, opaque blend (null = default), depth off, uniforms → b0.
     [SupportedOSPlatform("windows")]
@@ -624,6 +653,7 @@ public sealed class D3D11Backend : IGpuBackend
             VSSetConstantBuffer(ctx, 0, cb);
             PSSetConstantBuffer(ctx, 0, cb);
         }
+        if (draw.Data) PSSetShaderResources(ctx, SceneTexture.Binding, [DataView()]);
         IASetPrimitiveTopology(ctx, TOPOLOGY_TRIANGLELIST);
         IASetInputLayout(ctx, IntPtr.Zero);
         VSSetShader(ctx, prog.Vs);
@@ -757,6 +787,7 @@ public sealed class D3D11Backend : IGpuBackend
         ReleaseTargets(); ReleasePost(); postFailed = false;
         ReleaseOutline(); outlineFailed = false;
         SafeRelease(ref rs); SafeRelease(ref dss); SafeRelease(ref cb); SafeRelease(ref device1);
+        SafeRelease(ref dataSrv); SafeRelease(ref dataTex); dataVersion = -1;
         device = IntPtr.Zero; initOk = false;
     }
 

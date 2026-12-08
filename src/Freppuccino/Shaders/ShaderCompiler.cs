@@ -39,7 +39,11 @@ public static class ShaderCompiler
 
     /// Uniform block (set 0, binding 0) -> [[buffer(Uniforms.MetalIndex)]].
     public static string ToMsl(byte[] spirv, ShaderStage stage) => Xc.Cross(spirv, Xc.BackendMsl, [(Xc.OptMslVersion, 20100)],
-        comp => Xc.MslBind(comp, stage, 0, 0, Uniforms.MetalIndex));
+        comp =>
+        {
+            Xc.MslBind(comp, stage, 0, 0, Uniforms.MetalIndex);
+            Xc.MslBind(comp, stage, 0, (uint)Uniforms.SceneDataBinding, 0, Uniforms.MetalSceneTexture, Uniforms.MetalSceneSampler);
+        });
     /// Uniform block -> cbuffer register(b0) (from the binding decoration).
     public static string ToHlsl(byte[] spirv) => Xc.Cross(spirv, Xc.BackendHlsl, [(Xc.OptHlslShaderModel, 50)]);
     public static string ToGlsl(byte[] spirv) => Xc.Cross(spirv, Xc.BackendGlsl, [(Xc.OptGlslVersion, 410), (Xc.OptGlsl420Pack, 0)]);
@@ -87,9 +91,9 @@ public static class ShaderCompiler
         [StructLayout(LayoutKind.Sequential)]
         struct MslResourceBinding { public int Stage; public uint DescSet, Binding, MslBuffer, MslTexture, MslSampler; }
 
-        public static void MslBind(IntPtr comp, ShaderStage stage, uint set, uint binding, uint buffer)
+        public static void MslBind(IntPtr comp, ShaderStage stage, uint set, uint binding, uint buffer, uint texture = 0, uint sampler = 0)
         {
-            var b = new MslResourceBinding { Stage = stage == ShaderStage.Vertex ? 0 : 4 /*SpvExecutionModel*/, DescSet = set, Binding = binding, MslBuffer = buffer };
+            var b = new MslResourceBinding { Stage = stage == ShaderStage.Vertex ? 0 : 4 /*SpvExecutionModel*/, DescSet = set, Binding = binding, MslBuffer = buffer, MslTexture = texture, MslSampler = sampler };
             if (spvc_compiler_msl_add_resource_binding(comp, b) != 0) throw new ShaderCompileException("spirv-cross: msl_add_resource_binding failed");
         }
 

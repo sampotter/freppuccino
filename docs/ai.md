@@ -56,6 +56,7 @@ command or a panel action.
 | Feature | User (command / panel) | AI tool |
 |---|---|---|
 | Primitives: box, sphere, cylinder, cone, pyramid, ellipsoid, torus | `FBox` … `FTorus`, Create tiles | `create_primitive`, `update_primitive` |
+| Extrusion of closed planar curves (even-odd fill, exact lines / arcs) | `FExtrude`, toolbar | `extrude`, `update_primitive` (height / placement) |
 | Primitive parameters, color, visibility | inspector sliders / color / eye | `update_primitive`, `set_color`, `set_visible` |
 | Move / rotate / scale | gumball | `transform` |
 | FFunction (user SDF code) | `FFunction`, Create tile, **Script tab** | `create_function`, `set_function_code`, `get_function`, `check_function_code` |

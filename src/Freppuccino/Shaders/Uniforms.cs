@@ -10,6 +10,7 @@ public sealed class Uniforms
     public const int MaxBytes = 4096;
     /// High slot so we don't clobber a buffer binding Rhino's state cache thinks is still bound (Rhino's own use is low indices).
     public const int MetalIndex = 30;
+    public const int SceneDataBinding = 1, MetalSceneTexture = 30, MetalSceneSampler = 15;
 
     readonly List<float> data = [];
 
