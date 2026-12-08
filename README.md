@@ -37,6 +37,20 @@ Implicit geometry is a geometry type that is made parametrically using functions
 1. You're done! Move and rotate objects as you would normally in Rhino.
 1. Run `FrepMesh` to mesh all of your F-reps to clean meshes
 
+## Commands
+
+| Command | What it does |
+|---|---|
+| `Freppuccino` | Opens the side panel |
+| `FBox` `FSphere` `FCylinder` `FCone` `FPyramid` `FEllipsoid` `FTorus` | Creates an F-rep primitive |
+| `FExtrude` | Extrudes closed planar curves into an F-rep prism. Overlapping and nested curves fill even-odd (a curve inside another is a hole); lines and arcs stay exact, free-form curves are converted within the tolerance. Options: `BothSides`, `DeleteInput`, `Tolerance` |
+| `FFunction` | Creates an F-rep from your own SDF code |
+| `FUnion` `FDifference` `FIntersect` | Combines F-reps, optionally with a smooth blend |
+| `FTwist` `FBend` `FRepeat` `FOffset` | Twists, bends, repeats or offsets an F-rep or group |
+| `FrepMesh` | Meshes F-reps into a Rhino mesh |
+| `FZebra` `FZebraOff` | Zebra stripes on F-rep surfaces |
+| `FrepSettings` | Freppuccino settings |
+
 ---
 
 # FAQ

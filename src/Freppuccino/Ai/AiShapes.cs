@@ -188,6 +188,9 @@ public static class AiShapes
         o["y_axis"] = Json(f.YAxis);
     }
 
+    public static SdPrimitive WithExtrusionSpec(SdPrimitive current, JsonObject s) =>
+        current with { Frame = Frame(s), P = new Vector3d(Positive(s, "height") / 2, 0, 0) };
+
     static Plane Frame(JsonObject s)
     {
         var c = Point(s, "center");

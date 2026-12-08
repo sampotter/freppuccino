@@ -77,7 +77,7 @@ Ids are strings: a primitive's Rhino object id (GUID), or a CSG node's name (`N3
 | `ready` | ✅ |
 | `select {ids, mode: replace\|add\|toggle}` | ✅ primitives → Rhino selection; nodes → panel node selection. While FUnion/FIntersect/FDifference wait for operands, a node click is sent to the command line instead |
 | `setVisible {id, visible}` | ✅ primitive: Rhino show/hide; node: `FrepNode.Hidden`, dropped from the shader like a hidden primitive (undoable) |
-| `runCommand {command}` | ✅ whitelist only (`UiController.AllowedCommands`): `FBox`, `FSphere`, `FCylinder`, `FCone`, `FPyramid`, `FEllipsoid`, `FTorus`, `FFunction`, `FTwist`, `FBend`, `FRepeat`, `Freppuccino` |
+| `runCommand {command}` | ✅ whitelist only (`UiController.AllowedCommands`): `FBox`, `FSphere`, `FCylinder`, `FCone`, `FPyramid`, `FEllipsoid`, `FTorus`, `FExtrude`, `FFunction`, `FTwist`, `FBend`, `FRepeat`, `Freppuccino` |
 | `showFrepMode` | ✅ switch the active view to the Freppuccino display mode. Sent by the "F-rep display mode" button, shown under the header while `frepMode` is false |
 | `applyOperation {operands, op, k}` | ✅ new group over ≥ 2 top-level operands with a preset (`union` = all add, `subtract` = operands[0] minus the rest, `intersect` = all intersect); selects it |
 | `setOperation {id, op, k, preview?}` | ✅ edit a node's k live (`op` = `group`, `blend` or `offset`; a preset op also resets a group's modes). `preview: true` = drag tick, applied without undo; the next non-preview one ends the gesture as one undo step |

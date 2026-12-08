@@ -125,6 +125,8 @@ public static class ExtrudeBuilder
             }
             var projected = Curve.ProjectToPlane(c, plane);
             if (projected == null) throw new ExtrudeBuildException($"curve at {Fmt(c.PointAtStart)} can't be projected to the profile plane");
+            var extent = projected.GetBoundingBox(plane).Diagonal;
+            if (Math.Min(extent.X, extent.Y) <= tol) throw new ExtrudeBuildException($"curve at {Fmt(c.PointAtStart)} encloses no area");
             loops.Add(projected);
         }
         if (loops.Count == 0) throw new ExtrudeBuildException("no closed curves");
@@ -137,7 +139,7 @@ public static class ExtrudeBuilder
         for (int i = 0; i < loops.Count && !crossing; i++)
         {
             var self = Intersection.CurveSelf(loops[i], tol);
-            if (self != null && self.Count > 0) throw new ExtrudeBuildException($"curve at {Fmt(self[0].PointA)} intersects itself");
+            if (self != null && self.Count > 0) crossing = true;
             for (int j = i + 1; j < loops.Count && !crossing; j++)
             {
                 var x = Intersection.CurveCurve(loops[i], loops[j], tol, tol);

@@ -26,7 +26,7 @@ public sealed class UiController : IDisposable
     /// Commands the page may run. Keep this a whitelist: the page must not be able to run arbitrary scripts.
     static readonly HashSet<string> AllowedCommands = new(StringComparer.OrdinalIgnoreCase)
     {
-        "FBox", "FSphere", "FCylinder", "FCone", "FPyramid", "FEllipsoid", "FTorus",
+        "FBox", "FSphere", "FCylinder", "FCone", "FPyramid", "FEllipsoid", "FTorus", "FExtrude",
         "FFunction", "FTwist", "FBend", "FRepeat", "Freppuccino",
     };
 
@@ -397,7 +397,7 @@ public sealed class UiController : IDisposable
     static readonly Dictionary<string, string> PrimitiveLabels = new()
     {
         ["sdBox"] = "Box", ["sdSphere"] = "Sphere", ["sdCappedCylinder"] = "Cylinder", ["sdCappedCone"] = "Cone",
-        ["sdPyramid"] = "Pyramid", ["sdEllipsoid"] = "Ellipsoid", ["sdTorus"] = "Torus", ["sdUser"] = "Function",
+        ["sdPyramid"] = "Pyramid", ["sdEllipsoid"] = "Ellipsoid", ["sdTorus"] = "Torus", ["sdExtrude"] = "Extrusion", ["sdUser"] = "Function",
     };
 
     static readonly Dictionary<string, string> OperationLabels = new()
