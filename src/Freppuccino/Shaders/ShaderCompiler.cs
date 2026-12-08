@@ -42,7 +42,7 @@ public static class ShaderCompiler
         comp =>
         {
             Xc.MslBind(comp, stage, 0, 0, Uniforms.MetalIndex);
-            Xc.MslBind(comp, stage, 0, (uint)Gpu.SceneTexture.Binding, 0, Gpu.SceneTexture.MetalTexture, Gpu.SceneTexture.MetalSampler);
+            Xc.MslBind(comp, stage, 0, (uint)Uniforms.SceneDataBinding, 0, Uniforms.MetalSceneTexture, Uniforms.MetalSceneSampler);
         });
     /// Uniform block -> cbuffer register(b0) (from the binding decoration).
     public static string ToHlsl(byte[] spirv) => Xc.Cross(spirv, Xc.BackendHlsl, [(Xc.OptHlslShaderModel, 50)]);
