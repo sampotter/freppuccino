@@ -232,7 +232,7 @@ public static class ExtrudeBuilder
         if (direction is { } dir && dir * plane.ZAxis < 0) plane.Flip();
         var loops = ClosedLoops(input, plane, tol, out var gap);
         var regions = EvenOddRegions(loops, plane, tol, out var regionGap);
-        gap = Math.Max(gap, regionGap);
+        gap += regionGap;
 
         var bbox = BoundingBox.Empty;
         foreach (var (c, _) in regions) bbox.Union(c.GetBoundingBox(plane));

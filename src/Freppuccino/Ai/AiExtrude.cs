@@ -57,6 +57,7 @@ public static partial class AiTools
             guid = FrepPrimitives.Add(doc, prim, name, color);
             var attributes = doc.Objects.FindId(guid).Attributes.Duplicate();
             Commands.FExtrudeCommand.WriteAccuracy(attributes, built.Tolerance, built.MaxDeviation);
+            attributes.UserDictionary.Set(Commands.FExtrudeCommand.SourceKey, curves.Cast<GeometryBase>());
             doc.Objects.ModifyAttributes(guid, attributes, true);
         });
         return new JsonObject
