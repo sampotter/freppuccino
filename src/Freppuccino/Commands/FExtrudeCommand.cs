@@ -16,6 +16,8 @@ public class FExtrudeCommand : Command
     public const string SdfType = "sdExtrude";
     public const string ProfileKey = "Freppuccino.ExtrudeProfile";
     public const string SourceKey = "Freppuccino.ExtrudeSource";
+    public const string ToleranceKey = "Freppuccino.ExtrudeTolerance";
+    public const string DeviationKey = "Freppuccino.ExtrudeDeviation";
     const string HashKey = "profile";
 
     static double lastHeight = 10;
@@ -98,10 +100,11 @@ public class FExtrudeCommand : Command
         var result = FrepInput.AddPrimitive(doc, "FExtrude", "extrusion", brep, a =>
         {
             WriteSdf(a, built.Frame, built.HalfHeight, built.Profile, doc.ModelUnitSystem);
+            WriteAccuracy(a, built.Tolerance, built.MaxDeviation);
             a.UserDictionary.Set(SourceKey, curves.Cast<GeometryBase>());
         });
         if (result != Result.Success) return result;
-        RhinoApp.WriteLine($"FExtrude: {built.Profile.SegmentCount} line/arc segments in {built.Profile.Loops.Count} loop(s), max deviation {built.MaxDeviation:G3}.");
+        RhinoApp.WriteLine($"FExtrude: {built.Profile.SegmentCount} line/arc segments in {built.Profile.Loops.Count} loop(s), deviation bound {built.MaxDeviation:G3} (tolerance {tol:G3}).");
         var size = built.Profile.Bounds2d().Diagonal;
         if (Math.Max(size.X, size.Y) * 1e-6 > tol)
             RhinoApp.WriteLine($"FExtrude: the tolerance is finer than the viewport can show for a profile this size (about {Math.Max(size.X, size.Y) * 1e-6:G2}); meshing stays exact.");
@@ -117,8 +120,14 @@ public class FExtrudeCommand : Command
     {
         SdfUserText.WriteHeader(attributes, SdfType, frame, units);
         SdfUserText.WriteFloat(attributes, "h", halfHeight);
-        attributes.SetUserString(SdfUserText.Prefix + HashKey, profile.Hash);
+        attributes.SetUserString(SdfUserText.Prefix + HashKey, "sha256:" + profile.Hash);
         attributes.UserDictionary.Set(ProfileKey, profile.ToBytes());
+    }
+
+    public static void WriteAccuracy(ObjectAttributes attributes, double tolerance, double deviation)
+    {
+        attributes.UserDictionary.Set(ToleranceKey, tolerance);
+        attributes.UserDictionary.Set(DeviationKey, deviation);
     }
 
     public static bool TryRead(ObjectAttributes attributes, out Plane frame, out double halfHeight, out ExtrudeProfile? profile)

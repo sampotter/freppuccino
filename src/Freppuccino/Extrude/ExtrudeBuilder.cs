@@ -4,19 +4,24 @@ using Rhino.Geometry.Intersect;
 
 namespace Freppuccino.Extrude;
 
-public sealed record ExtrudeInput(Plane Frame, double HalfHeight, ExtrudeProfile Profile, double MaxDeviation, IReadOnlyList<Curve> Loops);
+public sealed record ExtrudeInput(Plane Frame, double HalfHeight, ExtrudeProfile Profile, double MaxDeviation, double Tolerance, IReadOnlyList<Curve> Loops);
 
 public sealed class ExtrudeBuildException(string message) : Exception(message);
 
 public static class ExtrudeBuilder
 {
     const double MaxArcSweep = 0.9 * Math.PI;
+    const double PlaneShare = 0.3, JoinShare = 0.2, ChordShare = 0.7;
 
-    public static Plane CurvesPlane(IReadOnlyList<Curve> curves, double tol)
+    public static Plane CurvesPlane(IReadOnlyList<Curve> curves, double tol) => CurvesPlane(curves, tol, out _);
+
+    public static Plane CurvesPlane(IReadOnlyList<Curve> curves, double tol, out double deviation)
     {
+        deviation = 0;
+        double limit = tol * PlaneShare;
         Plane plane = Plane.Unset;
         foreach (var c in curves)
-            if (c.TryGetPlane(out var p, tol)) { plane = p; break; }
+            if (c.TryGetPlane(out var p, limit)) { plane = p; break; }
         if (!plane.IsValid)
         {
             var pts = new List<Point3d>();
@@ -27,8 +32,11 @@ public static class ExtrudeBuilder
         if (!plane.IsValid) throw new ExtrudeBuildException("the curves don't span a plane");
         foreach (var c in curves)
             foreach (var cv in Beziers(c))
-                if (!WithinPlane(cv, plane, tol, 12))
-                    throw new ExtrudeBuildException($"curve at {Fmt(c.PointAtStart)} is not in the plane of the others");
+            {
+                double d = PlaneBound(cv, plane, limit, 12);
+                if (d > limit) throw new ExtrudeBuildException($"curve at {Fmt(c.PointAtStart)} is not in the plane of the others (within {limit:G3})");
+                deviation = Math.Max(deviation, d);
+            }
         return plane;
     }
 
@@ -70,14 +78,14 @@ public static class ExtrudeBuilder
         return (l, r);
     }
 
-    static bool WithinPlane(Point4d[] cv, Plane plane, double tol, int depth)
+    static double PlaneBound(Point4d[] cv, Plane plane, double limit, int depth)
     {
         double max = 0;
         foreach (var p in cv) max = Math.Max(max, Math.Abs(plane.DistanceTo(E(p))));
-        if (max <= tol) return true;
-        if (depth == 0) return false;
+        if (max <= limit || depth == 0) return max;
         var (l, r) = Halve(cv);
-        return WithinPlane(l, plane, tol, depth - 1) && WithinPlane(r, plane, tol, depth - 1);
+        double a = PlaneBound(l, plane, limit, depth - 1);
+        return a > limit ? a : Math.Max(a, PlaneBound(r, plane, limit, depth - 1));
     }
 
     static double SegmentDistance(Point2d p, Point2d a, Point2d b)
@@ -112,15 +120,19 @@ public static class ExtrudeBuilder
 
     static string Fmt(Point3d p) => $"({p.X:0.###}, {p.Y:0.###}, {p.Z:0.###})";
 
-    public static List<Curve> ClosedLoops(IReadOnlyList<Curve> curves, Plane plane, double tol)
+    public static List<Curve> ClosedLoops(IReadOnlyList<Curve> curves, Plane plane, double tol, out double gap)
     {
-        var joined = Curve.JoinCurves(curves, tol, false);
+        double joinTol = tol * JoinShare;
+        gap = 0;
+        var joined = Curve.JoinCurves(curves, joinTol, false);
+        if (joined.Length < curves.Count) gap = joinTol;
         var loops = new List<Curve>();
         foreach (var c in joined)
         {
             if (!c.IsClosed)
             {
-                if (c.PointAtStart.DistanceTo(c.PointAtEnd) <= tol && c.MakeClosed(tol)) { }
+                double end = c.PointAtStart.DistanceTo(c.PointAtEnd);
+                if (end <= joinTol && c.MakeClosed(joinTol)) gap = Math.Max(gap, end);
                 else throw new ExtrudeBuildException($"the curves don't close: open end at {Fmt(c.PointAtStart)} and {Fmt(c.PointAtEnd)}");
             }
             var projected = Curve.ProjectToPlane(c, plane);
@@ -133,8 +145,9 @@ public static class ExtrudeBuilder
         return loops;
     }
 
-    public static List<(Curve Curve, bool Hole)> EvenOddRegions(List<Curve> loops, Plane plane, double tol)
+    public static List<(Curve Curve, bool Hole)> EvenOddRegions(List<Curve> loops, Plane plane, double tol, out double gap)
     {
+        gap = 0;
         bool crossing = false;
         for (int i = 0; i < loops.Count && !crossing; i++)
         {
@@ -148,7 +161,8 @@ public static class ExtrudeBuilder
         }
         if (!crossing) return NestedRegions(loops, plane, tol);
 
-        var regions = Curve.CreateBooleanRegions(loops, plane, false, tol);
+        gap = tol * JoinShare;
+        var regions = Curve.CreateBooleanRegions(loops, plane, false, gap);
         if (regions == null || regions.RegionCount == 0) throw new ExtrudeBuildException("the overlapping curves don't form regions");
         var result = new List<(Curve, bool)>();
         for (int r = 0; r < regions.RegionCount; r++)
@@ -214,10 +228,11 @@ public static class ExtrudeBuilder
     public static ExtrudeInput Build(IReadOnlyList<Curve> input, double height, bool bothSides, double tol, Vector3d? direction = null)
     {
         if (input.Count == 0) throw new ExtrudeBuildException("no curves");
-        var plane = CurvesPlane(input, tol);
+        var plane = CurvesPlane(input, tol, out var planeDev);
         if (direction is { } dir && dir * plane.ZAxis < 0) plane.Flip();
-        var loops = ClosedLoops(input, plane, tol);
-        var regions = EvenOddRegions(loops, plane, tol);
+        var loops = ClosedLoops(input, plane, tol, out var gap);
+        var regions = EvenOddRegions(loops, plane, tol, out var regionGap);
+        gap = Math.Max(gap, regionGap);
 
         var bbox = BoundingBox.Empty;
         foreach (var (c, _) in regions) bbox.Union(c.GetBoundingBox(plane));
@@ -245,8 +260,42 @@ public static class ExtrudeBuilder
             profileLoops.Add(segs);
             worldLoops.Add(ProfileGeometry.LoopCurve(segs, frame));
         }
+        double bound = Math.Sqrt(planeDev * planeDev + (gap + maxDev) * (gap + maxDev));
+        if (bound > tol) throw new ExtrudeBuildException($"the profile could not be converted within tolerance {tol} (bound {bound:G3}: out of plane {planeDev:G3}, joins {gap:G3}, conversion {maxDev:G3})");
+        var basePlane = new Plane(plane.ClosestPoint(frame.Origin), frame.XAxis, frame.YAxis);
+        CheckTopology(regions.Select(r => r.Curve).ToList(), profileLoops.Select(l => (Curve)ProfileGeometry.LoopCurve(l, basePlane)).ToList(), basePlane, tol);
         var profile = new ExtrudeProfile(profileLoops);
-        return new ExtrudeInput(frame, half, profile, maxDev, worldLoops);
+        return new ExtrudeInput(frame, half, profile, bound, tol, worldLoops);
+    }
+
+    static void CheckTopology(List<Curve> source, List<Curve> fitted, Plane frame, double tol)
+    {
+        double eps = tol * 1e-3;
+        for (int i = 0; i < fitted.Count; i++)
+        {
+            var self = Intersection.CurveSelf(fitted[i], eps);
+            if (self != null && self.Count > 0)
+                throw new ExtrudeBuildException($"the converted curve crosses itself near {Fmt(self[0].PointA)}; parts of it are closer than the tolerance, so lower the Tolerance");
+            for (int j = 0; j < fitted.Count; j++)
+            {
+                if (i == j) continue;
+                if (j > i)
+                {
+                    var fx = Intersection.CurveCurve(fitted[i], fitted[j], eps, eps);
+                    if (fx != null && fx.Count > 0)
+                    {
+                        var sx = Intersection.CurveCurve(source[i], source[j], tol * JoinShare, tol * JoinShare);
+                        if (sx == null || sx.Count < fx.Count)
+                            throw new ExtrudeBuildException($"curves come closer than the tolerance near {Fmt(fx[0].PointA)}; lower the Tolerance or move them apart");
+                    }
+                }
+                var probe = fitted[i].PointAtStart;
+                var before = source[j].Contains(probe, frame, eps);
+                var after = fitted[j].Contains(probe, frame, eps);
+                if (before != PointContainment.Coincident && after != PointContainment.Coincident && before != after)
+                    throw new ExtrudeBuildException($"converting the curves changes which one is inside which near {Fmt(probe)}; lower the Tolerance");
+            }
+        }
     }
 
     static List<ProfileSeg> ToSegments(Curve c, Plane frame, double tol, out double deviation)
@@ -264,7 +313,6 @@ public static class ExtrudeBuilder
             segs[i] = segs[i] with { B = next.A };
         }
         deviation = err + snap + exact;
-        if (deviation > tol) throw new ExtrudeBuildException($"curve at {Fmt(c.PointAtStart)} could not be converted within tolerance {tol} (bound {deviation:G3})");
         return segs;
     }
 
@@ -300,7 +348,7 @@ public static class ExtrudeBuilder
                 continue;
             }
             var pts = new List<Point2d> { Local(frame, E(cv[0])) };
-            err = Math.Max(err, Flatten(cv, frame, tol * 0.9, MaxDepth, pts));
+            err = Math.Max(err, Flatten(cv, frame, tol * ChordShare, MaxDepth, pts));
             for (int i = 0; i < pts.Count - 1; i++)
                 if ((pts[i + 1] - pts[i]).Length > exact) segs.Add(new ProfileSeg(pts[i], pts[i + 1], 0));
         }

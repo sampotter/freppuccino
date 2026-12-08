@@ -52,7 +52,13 @@ public static partial class AiTools
         var name = UniqueName(doc, args["name"]?.GetValue<string>() ?? "extrusion");
         var color = AiShapes.Color(args);
         Guid guid = Guid.Empty;
-        Mutate(doc, $"create {name}", () => guid = FrepPrimitives.Add(doc, prim, name, color));
+        Mutate(doc, $"create {name}", () =>
+        {
+            guid = FrepPrimitives.Add(doc, prim, name, color);
+            var attributes = doc.Objects.FindId(guid).Attributes.Duplicate();
+            Commands.FExtrudeCommand.WriteAccuracy(attributes, built.Tolerance, built.MaxDeviation);
+            doc.Objects.ModifyAttributes(guid, attributes, true);
+        });
         return new JsonObject
         {
             ["ref"] = name,

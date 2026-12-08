@@ -46,13 +46,18 @@ public sealed record ProfileAtlas(IReadOnlyDictionary<string, int> Bases, Gpu.Sc
         if (profiles.Count == 0) return null;
         var key = string.Join(",", profiles.Select(p => p.Hash));
         if (last != null && lastKey == key) return last;
-        lastKey = key;
         var bases = new Dictionary<string, int>();
         int total = 0;
         int skipped = 0;
         foreach (var p in profiles)
         {
-            int count = p.Field.TexelCount;
+            int count;
+            try { count = p.Field.TexelCount; }
+            catch (ArgumentException)
+            {
+                skipped++;
+                continue;
+            }
             if ((long)total + count > MaxTexels)
             {
                 skipped++;
@@ -66,7 +71,9 @@ public sealed record ProfileAtlas(IReadOnlyDictionary<string, int> Bases, Gpu.Sc
         var texels = new float[height * Gpu.SceneTexture.Width * 4];
         foreach (var p in profiles)
             if (bases.TryGetValue(p.Hash, out var b)) p.Field.WriteTexels(texels, b);
-        return last = new ProfileAtlas(bases, new Gpu.SceneTexture(texels, height, Interlocked.Increment(ref version)));
+        last = new ProfileAtlas(bases, new Gpu.SceneTexture(texels, height, Interlocked.Increment(ref version)));
+        lastKey = key;
+        return last;
     }
 }
 
@@ -356,6 +363,16 @@ public static class FrepScene
                 applied[n.Id] = a;
             }
 
+        var atlas = ProfileAtlas.Build(prims);
+        for (int i = prims.Count - 1; i >= 0; i--)
+        {
+            if (prims[i].Kind != SdKind.Extrude || (atlas != null && prims[i].Profile is { } pr && atlas.Bases.ContainsKey(pr.Hash))) continue;
+            prims.RemoveAt(i);
+            newIds.RemoveAt(i);
+            colors.RemoveAt(i);
+            newOwners.RemoveAt(i);
+        }
+
         var (program, ks, warpIds, rootOps) = FrepShaderGen.Compile(prims, newIds, tree, refs.Keys.ToHashSet());
         var bounds = new Bounds(doc, tree, refs);
         var warps = new List<SdWarp>();
@@ -370,7 +387,7 @@ public static class FrepScene
             newWarpApplied.Add(applied[id]);
         }
 
-        scene = new FrepSceneData(program, prims, colors, warps, ks, dropped) { Ids = newIds, WarpIds = warpIds, Tree = tree, Roots = rootOps, FailedFunctions = failed, Atlas = ProfileAtlas.Build(prims) };
+        scene = new FrepSceneData(program, prims, colors, warps, ks, dropped) { Ids = newIds, WarpIds = warpIds, Tree = tree, Roots = rootOps, FailedFunctions = failed, Atlas = atlas };
         owners = newOwners;
         warpOwners = newWarpOwners;
         warpApplied = newWarpApplied;
