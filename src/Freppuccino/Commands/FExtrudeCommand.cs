@@ -75,10 +75,11 @@ public class FExtrudeCommand : Command
         var basePoint = area?.Centroid ?? plane.Origin;
         basePoint = plane.ClosestPoint(basePoint);
 
+        var wires = PreviewWires(curves, plane);
         var rc = FrepInput.GetLength("FExtrude", "Extrusion height", basePoint, lastHeight,
             p => (p - basePoint) * plane.ZAxis,
             gp => gp.Constrain(new Line(basePoint, basePoint + plane.ZAxis)),
-            (dp, p, h, color) => dp.DrawLine(basePoint, basePoint + plane.ZAxis * h, color),
+            (dp, p, h, color) => DrawPreview(dp, wires, plane.ZAxis, h, bothSides, color),
             out var height, out _);
         if (rc != Result.Success) return rc;
         lastHeight = height;
@@ -114,6 +115,41 @@ public class FExtrudeCommand : Command
             doc.Views.Redraw();
         }
         return Result.Success;
+    }
+
+    sealed record Wires(List<Curve> Loops, List<Point3d> Seams);
+
+    static Wires PreviewWires(List<Curve> curves, Plane plane)
+    {
+        var loops = new List<Curve>();
+        var seams = new List<Point3d>();
+        foreach (var c in curves)
+        {
+            var flat = Curve.ProjectToPlane(c, plane) ?? c;
+            loops.Add(flat);
+            seams.Add(flat.PointAtStart);
+            if (!flat.IsClosed) seams.Add(flat.PointAtEnd);
+            double t0 = flat.Domain.Min;
+            for (int i = 0; i < 256 && flat.GetNextDiscontinuity(Continuity.G1_locus_continuous, t0, flat.Domain.Max, out var t) && t > t0; i++)
+            {
+                seams.Add(flat.PointAt(t));
+                t0 = t;
+            }
+        }
+        return new Wires(loops, seams);
+    }
+
+    static void DrawPreview(Rhino.Display.DisplayPipeline dp, Wires wires, Vector3d axis, double h, bool bothSides, System.Drawing.Color color)
+    {
+        var top = axis * h;
+        var bottom = bothSides ? -top : Vector3d.Zero;
+        foreach (var offset in new[] { bottom, top })
+        {
+            dp.PushModelTransform(Transform.Translation(offset));
+            foreach (var c in wires.Loops) dp.DrawCurve(c, color);
+            dp.PopModelTransform();
+        }
+        foreach (var p in wires.Seams) dp.DrawLine(p + bottom, p + top, color);
     }
 
     public static void WriteSdf(ObjectAttributes attributes, Plane frame, double halfHeight, ExtrudeProfile profile, UnitSystem units)
