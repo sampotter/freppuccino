@@ -33,7 +33,16 @@ def run(script):
 def clear():
     for o in list(doc.Objects.GetObjectList(Rhino.DocObjects.ObjectEnumeratorSettings())):
         doc.Objects.Delete(o.Id, True)
+    trees = asm().GetType("Freppuccino.Csg.FrepTrees")
+    empty = asm().GetType("Freppuccino.Csg.FrepTree").GetField("Empty").GetValue(None)
+    trees.GetMethod("Set").Invoke(None, [doc, empty, "bench reset"])
     doc.Views.Redraw()
+
+
+def set_tree_off(off):
+    a = asm()
+    a.GetType("Freppuccino.Shaders.FrepShaderGen").GetField("DisableTree").SetValue(None, off)
+    a.GetType("Freppuccino.Scene.FrepScene").GetMethod("MarkDirty").Invoke(None, [])
 
 
 def asm():
@@ -192,6 +201,11 @@ def describe(prog_only=False):
     except Exception as e:
         ad = {"error": str(e)}
     out = {"adapter": ad, "backends": backends, "program": str(data.Program.Hash) if data.Program else None, "profiles": []}
+    out["primitive_kinds"] = [str(pr.Kind) for pr in data.Primitives]
+    tr = asm().GetType("Freppuccino.Csg.FrepTrees").GetMethod("Get").Invoke(None, [doc])
+    out["csg"] = {"next_id": tr.NextId, "nodes": [str(n.Id) + ":" + str(n.Op) for n in tr.Nodes]}
+    ids = data.GetType().GetProperty("Ids")
+    out["ids"] = [str(i) for i in ids.GetValue(data)] if ids else None
     atlas = data.Atlas
     if atlas is not None:
         out["atlas_height"] = atlas.Texture.Height
@@ -259,16 +273,25 @@ try:
             only = os.environ.get("FREPPUCCINO_BENCH_ONLY")
             if only and "%s_%s" % (name, scene) not in only.split(","):
                 continue
-            clear()
-            ext = extrude([c.DuplicateCurve() for c in curves], 1.0)
-            if scene in ("b", "c"):
-                sph = sphere(bb.Max.X + 2 * size, 0, 0.5, 0.5 * size)
-                if scene == "c" and ext and sph:
-                    union(ext[0], sph[0], 0.3)
+            for attempt in range(64):
+                clear()
+                ext = extrude([c.DuplicateCurve() for c in curves], 1.0)
+                sph = None
+                if scene in ("b", "c"):
+                    sph = sphere(bb.Max.X + 2 * size, 0, 0.5, 0.5 * size)
+                if not ext or (scene in ("b", "c") and not sph):
+                    raise Exception("object creation failed in %s_%s" % (name, scene))
+                if not sph or ext[0].CompareTo(sph[0]) < 0:
+                    break
+            else:
+                raise Exception("extrusion never sorted before the sphere in %s_%s" % (name, scene))
+            if scene == "c" and ext and sph:
+                union(ext[0], sph[0], 0.3)
+            order_attempts = attempt + 1
             v = view()
             vp = v.ActiveViewport
             entry = {"tolerance": doc.ModelAbsoluteTolerance, "size": size, "objects": len(list(doc.Objects)),
-                     "viewport_px": [vp.Size.Width, vp.Size.Height], "extrusion_ids": [str(i) for i in ext]}
+                     "viewport_px": [vp.Size.Width, vp.Size.Height], "extrusion_ids": [str(i) for i in ext], "order_attempts": order_attempts}
             entry["compile"] = wait_compiled(v)
             vp = v.ActiveViewport
             entry["viewport_px"] = [vp.Size.Width, vp.Size.Height]
@@ -278,7 +301,17 @@ try:
             if entry["viewport_px"] != [W, H]:
                 raise Exception("viewport %s, expected %dx%d" % (entry["viewport_px"], W, H))
             entry["image"] = capture(v, "%s_%s" % (name, scene))
+            prog = asm().GetType("Freppuccino.Scene.FrepScene").GetMethod("Get").Invoke(None, [doc]).Program
+            with open(os.path.join(OUT, "%s_%s.frag" % (name, scene)), "w", encoding="utf-8", newline="\n") as ff:
+                ff.write(str(prog.Fragment))
             entry["speed"] = maxspeed(v)
+            if os.environ.get("FREPPUCCINO_BENCH_TOGGLE") == "1":
+                entry["toggle"] = []
+                for off in (True, False, True):
+                    set_tree_off(off)
+                    c = wait_compiled(v)
+                    entry["toggle"].append({"tree_off": off, "hash": c.get("hash"), "speed": maxspeed(v)})
+                set_tree_off(False)
             results["scenes"]["%s_%s" % (name, scene)] = entry
             note("%s_%s %.1f ms/100 frames" % (name, scene, entry["speed"]["median_wall_ms_100_frames"]))
 except Exception:

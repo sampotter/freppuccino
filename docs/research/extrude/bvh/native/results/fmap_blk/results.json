@@ -1,0 +1,240 @@
+{
+  "label": "fmap_blk",
+  "scenes": {
+    "ring60_c": {
+      "tolerance": 2.028919900937615e-05,
+      "size": 2.028919900937615,
+      "objects": 4,
+      "viewport_px": [
+        1600,
+        900
+      ],
+      "extrusion_ids": [
+        "00b255ba-86c5-4f38-b90a-914bd23df8fa"
+      ],
+      "order_attempts": 7,
+      "compile": {
+        "compile_wait_s": 0.6149922,
+        "hash": "CDCA1910DDAADA746E975408D92B430C28934DCC",
+        "error": null
+      },
+      "camera": [
+        [
+          7.0,
+          -9.0,
+          6.0
+        ],
+        [
+          1.2,
+          0.0,
+          0.5
+        ],
+        50.000000000000064
+      ],
+      "frustum": [
+        -3.57884511677351,
+        3.57884511677351,
+        -2.0131003781850993,
+        2.0131003781850993,
+        8.387918242437925,
+        14.467293672798371
+      ],
+      "scene": {
+        "adapter": {
+          "description": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+          "vendor": "10de",
+          "device": "2f58",
+          "dedicated_mb": 11944,
+          "luid": "00000000:00014a10"
+        },
+        "backends": {
+          "d3d11": true,
+          "gl": false,
+          "metal": false
+        },
+        "program": "CDCA1910DDAADA746E975408D92B430C28934DCC",
+        "profiles": [
+          {
+            "hash": "BE62F708FF437DE8",
+            "segments": 994,
+            "grid": [
+              128,
+              127
+            ],
+            "max_list": 72,
+            "NodeCount": 32,
+            "cpuTree": true,
+            "gpuTree": true
+          }
+        ],
+        "primitive_kinds": [
+          "Extrude",
+          "Sphere"
+        ],
+        "csg": {
+          "next_id": 2,
+          "nodes": [
+            "1:Group"
+          ]
+        },
+        "ids": [
+          "00b255ba-86c5-4f38-b90a-914bd23df8fa",
+          "20a4baab-8215-4867-ab0b-dc1c5aae3d5e"
+        ],
+        "atlas_height": 71,
+        "atlas_tree": true
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\fmap_blk\\ring60_c.png",
+      "speed": {
+        "median_wall_ms_100_frames": 27912.7271,
+        "runs": [
+          {
+            "wall_ms": 26801.4531,
+            "history": [
+              "Time to regen viewport 100 times = 26.79 seconds. (3.73 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 27912.7271,
+            "history": [
+              "Time to regen viewport 100 times = 27.91 seconds. (3.58 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 27913.6321,
+            "history": [
+              "Time to regen viewport 100 times = 27.91 seconds. (3.58 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 26525.2281,
+            "history": [
+              "Time to regen viewport 100 times = 26.52 seconds. (3.77 FPS)"
+            ]
+          }
+        ]
+      },
+      "toggle": [
+        {
+          "tree_off": true,
+          "hash": "CDCA1910DDAADA746E975408D92B430C28934DCC",
+          "speed": {
+            "median_wall_ms_100_frames": 32802.0186,
+            "runs": [
+              {
+                "wall_ms": 29909.9174,
+                "history": [
+                  "Time to regen viewport 100 times = 29.91 seconds. (3.34 FPS)"
+                ]
+              },
+              {
+                "wall_ms": 30268.5274,
+                "history": [
+                  "Time to regen viewport 100 times = 30.26 seconds. (3.30 FPS)"
+                ]
+              },
+              {
+                "wall_ms": 32802.0186,
+                "history": [
+                  "Time to regen viewport 100 times = 32.79 seconds. (3.05 FPS)"
+                ]
+              },
+              {
+                "wall_ms": 32862.2705,
+                "history": [
+                  "Time to regen viewport 100 times = 32.85 seconds. (3.04 FPS)"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "tree_off": false,
+          "hash": "CDCA1910DDAADA746E975408D92B430C28934DCC",
+          "speed": {
+            "median_wall_ms_100_frames": 25796.6389,
+            "runs": [
+              {
+                "wall_ms": 26188.3942,
+                "history": [
+                  "Time to regen viewport 100 times = 26.18 seconds. (3.82 FPS)"
+                ]
+              },
+              {
+                "wall_ms": 25709.5595,
+                "history": [
+                  "Time to regen viewport 100 times = 25.70 seconds. (3.89 FPS)"
+                ]
+              },
+              {
+                "wall_ms": 25796.6389,
+                "history": [
+                  "Time to regen viewport 100 times = 25.79 seconds. (3.88 FPS)"
+                ]
+              },
+              {
+                "wall_ms": 26401.021,
+                "history": [
+                  "Time to regen viewport 100 times = 26.39 seconds. (3.79 FPS)"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "tree_off": true,
+          "hash": "CDCA1910DDAADA746E975408D92B430C28934DCC",
+          "speed": {
+            "median_wall_ms_100_frames": 28747.1227,
+            "runs": [
+              {
+                "wall_ms": 30218.4413,
+                "history": [
+                  "Time to regen viewport 100 times = 30.21 seconds. (3.31 FPS)"
+                ]
+              },
+              {
+                "wall_ms": 29982.2575,
+                "history": [
+                  "Time to regen viewport 100 times = 29.98 seconds. (3.34 FPS)"
+                ]
+              },
+              {
+                "wall_ms": 28747.1227,
+                "history": [
+                  "Time to regen viewport 100 times = 28.74 seconds. (3.48 FPS)"
+                ]
+              },
+              {
+                "wall_ms": 28711.0805,
+                "history": [
+                  "Time to regen viewport 100 times = 28.70 seconds. (3.48 FPS)"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "plugin": [
+    "0.3.1.0 C:\\Users\\pigac\\AppData\\Roaming\\McNeel\\Rhinoceros\\packages\\9.0\\Freppuccino\\0.3.1-headblkfmap.1\\Freppuccino.rhp"
+  ],
+  "log": [
+    "_FExtrude 1 -> True",
+    "_FSphere 5.04663,0,0.5 1.01446 -> True",
+    "_FExtrude 1 -> True",
+    "_FSphere 5.04663,0,0.5 1.01446 -> True",
+    "_FExtrude 1 -> True",
+    "_FSphere 5.04663,0,0.5 1.01446 -> True",
+    "_FExtrude 1 -> True",
+    "_FSphere 5.04663,0,0.5 1.01446 -> True",
+    "_FExtrude 1 -> True",
+    "_FSphere 5.04663,0,0.5 1.01446 -> True",
+    "_FExtrude 1 -> True",
+    "_FSphere 5.04663,0,0.5 1.01446 -> True",
+    "_FExtrude 1 -> True",
+    "_FSphere 5.04663,0,0.5 1.01446 -> True",
+    "ring60_c 27912.7 ms/100 frames"
+  ]
+}

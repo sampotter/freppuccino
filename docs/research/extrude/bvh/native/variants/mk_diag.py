@@ -13,7 +13,8 @@ rep('        #extension GL_EXT_control_flow_attributes : require\n','''        #
 rep('        void profileSeg(vec2 p, int t, inout float pos, inout float neg)\n        {\n','        void profileSeg(vec2 p, int t, inout float pos, inout float neg)\n        {\n            cSeg += 1.0;\n            if (segSite == 1) cGrid += 1.0; else cFar += 1.0;\n            if (inMarch) cMarch += 1.0;\n')
 rep('                int start = int(cell.x), count = int(cell.y), listBase = int(l.x);\n','                int start = int(cell.x), count = int(cell.y), listBase = int(l.x);\n                segSite = 1;\n')
 rep('                int count = int(g.w), nodeCount','                segSite = 2;\n                int count = int(g.w), nodeCount')
-rep('                    while (i < nodeCount)\n                    {\n','                    while (i < nodeCount)\n                    {\n                        cNode += 1.0;\n')
+loop='                    while (i < nodeCount)\n                    {\n' if '                    while (i < nodeCount)\n' in s else '                    for (int i = 0; i < nodeCount; i++)\n                    {\n'
+rep(loop,loop+'                        cNode += 1.0;\n')
 rep(r'var key = dataRows + "\n"',r'var key = DiagCounter + "\n" + dataRows + "\n"')
 rep('nodeCount = int(l.w), nodeBase','nodeCount = DIAG >= 10 ? 0 : int(l.w), nodeBase')
 rep('sg = profileInside(p, segBase, int(g.w)) ? -1.0 : 1.0;','{ cPar += 1.0; sg = profileInside(p, segBase, int(g.w)) ? -1.0 : 1.0; }')

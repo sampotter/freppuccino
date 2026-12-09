@@ -203,4 +203,4 @@ Scene a is the extrusion alone, b adds a sphere beside it, and c is the smooth u
 
 ## 8. Not covered here
 
-- The A shader (the hierarchy outside the grid) is not part of this build: it was slower in Rhino than the shader it replaces.
+- The A shader (the hierarchy outside the grid) is not part of this build: it was slower in Rhino than the shader it replaces. The native investigation is in [extrude-hierarchy-outcome.md](extrude-hierarchy-outcome.md).

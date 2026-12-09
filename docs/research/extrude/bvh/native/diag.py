@@ -11,7 +11,7 @@ src = open(os.path.join(HERE, "bench.py"), encoding="utf-8").read()
 exec(src[:src.index("results = {")])
 OUT = os.path.join(HERE, "results", os.environ.get("FREPPUCCINO_BENCH_LABEL", "diag"))
 os.makedirs(OUT, exist_ok=True)
-SELECTORS = [9, 5, 1, 2, 3, 4, 6, 7, 8, 11, 13, 14, 16, 18]
+SELECTORS = [9, 5, 1, 2, 3, 4, 6, 7, 8, 11, 13, 14, 16, 18] + ([101, 102, 106] if os.environ.get("FREPPUCCINO_DIAG_RT") == "1" else [])
 NAMES = {1: "seg_calls_all", 2: "node_visits", 3: "parity_scans", 4: "march_steps", 5: "hit", 6: "seg_calls_far", 7: "seg_calls_grid", 8: "seg_calls_march", 9: "calib"}
 
 
@@ -61,13 +61,22 @@ try:
             key = "%s_%s" % (name, scene)
             if only and key not in only.split(","):
                 continue
-            clear()
             set_diag(0)
-            ext = extrude([c.DuplicateCurve() for c in curves], 1.0)
-            if scene in ("b", "c"):
-                sph = sphere(bb.Max.X + 2 * size, 0, 0.5, 0.5 * size)
-                if scene == "c" and ext and sph:
-                    union(ext[0], sph[0], 0.3)
+            for attempt in range(64):
+                clear()
+                ext = extrude([c.DuplicateCurve() for c in curves], 1.0)
+                sph = None
+                if scene in ("b", "c"):
+                    sph = sphere(bb.Max.X + 2 * size, 0, 0.5, 0.5 * size)
+                if not ext or (scene in ("b", "c") and not sph):
+                    raise Exception("object creation failed in %s_%s" % (name, scene))
+                if not sph or ext[0].CompareTo(sph[0]) < 0:
+                    break
+            else:
+                raise Exception("extrusion never sorted before the sphere in %s_%s" % (name, scene))
+            if scene == "c" and ext and sph:
+                union(ext[0], sph[0], 0.3)
+            order_attempts = attempt + 1
             for o in doc.Objects:
                 if o.ObjectType == Rhino.DocObjects.ObjectType.Curve:
                     doc.Objects.Hide(o.Id, True)
@@ -76,7 +85,7 @@ try:
             vp.ConstructionGridVisible = False
             vp.ConstructionAxesVisible = False
             vp.WorldAxesVisible = False
-            entry = {"compile": {}, "counters": {}}
+            entry = {"compile": {}, "counters": {}, "order_attempts": order_attempts}
             entry["compile"]["shaded"] = wait_compiled(v)
             bmp, raw, stride = grab(v)
             bmp.Save(os.path.join(OUT, key + "_shaded.png"), System.Drawing.Imaging.ImageFormat.Png)
@@ -85,7 +94,8 @@ try:
             hit = None
             entry["pixels"] = w * h
             for k in SELECTORS:
-                set_diag(k)
+                set_tree_off(k >= 100)
+                set_diag(k % 100)
                 entry["compile"][str(k)] = wait_compiled(v)
                 for attempt in range(50):
                     for _ in range(3):
@@ -93,7 +103,7 @@ try:
                         Rhino.RhinoApp.Wait()
                     bmp, raw, stride = grab(v)
                     stamp = [raw[(h - 1) * stride + 4 * x + 2] + 256 * raw[(h - 1) * stride + 4 * x + 1] + 65536 * raw[(h - 1) * stride + 4 * x] for x in range(w)]
-                    if all(sv == k for sv in stamp):
+                    if all(sv == k % 100 for sv in stamp):
                         break
                     bmp.Dispose()
                     System.Threading.Thread.Sleep(200)
@@ -117,9 +127,10 @@ try:
                     continue
                 th = sum(vv for vv, hh, o in zip(vals, hit, ok) if o and hh)
                 tm = sum(vv for vv, hh, o in zip(vals, hit, ok) if o and not hh)
-                entry["counters"]["%s%s" % (NAMES[k % 10], "_notree" if k >= 10 else "")] = {
+                entry["counters"]["%s%s" % (NAMES[k % 10], "_rtoff" if k >= 100 else "_notree" if k >= 10 else "")] = {
                     "total": th + tm, "hit_total": th, "miss_total": tm, "max": max(vv for vv, o in zip(vals, ok) if o),
                     "mean_per_pixel": (th + tm) / float(sum(ok))}
+            set_tree_off(False)
             set_diag(0)
             results["scenes"][key] = entry
             note("%s done" % key)
