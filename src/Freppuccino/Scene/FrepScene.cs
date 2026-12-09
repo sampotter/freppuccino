@@ -30,7 +30,7 @@ public readonly record struct SdPrimitive(SdKind Kind, Plane Frame, Vector3d P)
     public Freppuccino.Extrude.ExtrudeProfile? Profile { get; init; }
 }
 
-public sealed record ProfileAtlas(IReadOnlyDictionary<string, int> Bases, Gpu.SceneTexture Texture)
+public sealed record ProfileAtlas(IReadOnlyDictionary<string, int> Bases, Gpu.SceneTexture Texture, bool Tree)
 {
     public const int MaxTexels = Gpu.SceneTexture.MaxHeight * Gpu.SceneTexture.Width;
     static long version;
@@ -46,13 +46,32 @@ public sealed record ProfileAtlas(IReadOnlyDictionary<string, int> Bases, Gpu.Sc
         if (profiles.Count == 0) return null;
         var key = string.Join(",", profiles.Select(p => p.Hash));
         if (last != null && lastKey == key) return last;
+        var (bases, total, skipped, overflow) = Layout(profiles, true);
+        bool tree = true;
+        if (overflow)
+        {
+            (bases, total, skipped, _) = Layout(profiles, false);
+            tree = false;
+        }
+        if (skipped > 0) RhinoApp.WriteLine($"Freppuccino: {skipped} extrusion profile(s) don't fit in the scene texture and are not drawn.");
+        int height = Math.Max(1, (total + Gpu.SceneTexture.Width - 1) / Gpu.SceneTexture.Width);
+        var texels = new float[height * Gpu.SceneTexture.Width * 4];
+        foreach (var p in profiles)
+            if (bases.TryGetValue(p.Hash, out var b)) p.Field.WriteTexels(texels, b, tree);
+        last = new ProfileAtlas(bases, new Gpu.SceneTexture(texels, height, Interlocked.Increment(ref version)), tree);
+        lastKey = key;
+        return last;
+    }
+
+    static (Dictionary<string, int> Bases, int Total, int Skipped, bool Overflow) Layout(List<Freppuccino.Extrude.ExtrudeProfile> profiles, bool tree)
+    {
         var bases = new Dictionary<string, int>();
-        int total = 0;
-        int skipped = 0;
+        int total = 0, skipped = 0;
+        bool overflow = false;
         foreach (var p in profiles)
         {
             int count;
-            try { count = p.Field.TexelCount; }
+            try { count = p.Field.TexelCount(tree); }
             catch (ArgumentException)
             {
                 skipped++;
@@ -61,19 +80,13 @@ public sealed record ProfileAtlas(IReadOnlyDictionary<string, int> Bases, Gpu.Sc
             if ((long)total + count > MaxTexels)
             {
                 skipped++;
+                overflow = true;
                 continue;
             }
             bases[p.Hash] = total;
             total += count;
         }
-        if (skipped > 0) RhinoApp.WriteLine($"Freppuccino: {skipped} extrusion profile(s) don't fit in the scene texture and are not drawn.");
-        int height = Math.Max(1, (total + Gpu.SceneTexture.Width - 1) / Gpu.SceneTexture.Width);
-        var texels = new float[height * Gpu.SceneTexture.Width * 4];
-        foreach (var p in profiles)
-            if (bases.TryGetValue(p.Hash, out var b)) p.Field.WriteTexels(texels, b);
-        last = new ProfileAtlas(bases, new Gpu.SceneTexture(texels, height, Interlocked.Increment(ref version)));
-        lastKey = key;
-        return last;
+        return (bases, total, skipped, overflow);
     }
 }
 

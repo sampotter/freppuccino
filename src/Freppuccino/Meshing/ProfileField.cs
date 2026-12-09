@@ -19,9 +19,24 @@ public sealed class ProfileField
         }
     }
 
+    readonly record struct Box(double X0, double Y0, double X1, double Y1)
+    {
+        public Box Union(Box o) => new(Math.Min(X0, o.X0), Math.Min(Y0, o.Y0), Math.Max(X1, o.X1), Math.Max(Y1, o.Y1));
+        public double Dist2(double px, double py)
+        {
+            double ex = Math.Max(Math.Max(X0 - px, px - X1), 0), ey = Math.Max(Math.Max(Y0 - py, py - Y1), 0);
+            return ex * ex + ey * ey;
+        }
+    }
+
     readonly Seg[] segs;
-    int[] cellStart = [], cellCount = [], lists = [];
+    int[] cellStart = [], cellCount = [], cellSeed = [], lists = [];
     int listBudget;
+    int[] nodeSkip = [], nodeLeaf = [], nodeI0 = [], nodeI1 = [];
+    Box[] cpuNodes = [], gpuNodes = [];
+    readonly bool cpuTree, gpuTree;
+    readonly double domainX, domainY, domainR, cpuSigma;
+    readonly float gpuSigma;
 
     sealed class OverBudget : Exception;
 
@@ -80,6 +95,7 @@ public sealed class ProfileField
             if (listBudget < segs.Length) throw new ArgumentException("profile exceeds the scene texture budget", nameof(loops));
             cellStart = new int[Nx * Ny];
             cellCount = new int[Nx * Ny];
+            cellSeed = new int[Nx * Ny];
             var flat = new List<int>();
             try
             {
@@ -93,6 +109,136 @@ public sealed class ProfileField
             break;
         }
         MaxList = cellCount.Max();
+
+        domainX = (minX + maxX) / 2;
+        domainY = (minY + maxY) / 2;
+        domainR = 4096 * size;
+        double reach = 4096 * size;
+        bool profileOk = size >= Math.ScaleB(1, -32) && size <= Math.ScaleB(1, 32)
+            && Math.Max(Math.Max(Math.Abs(GridX), Math.Abs(GridX + Nx * Cell)), Math.Max(Math.Abs(GridY), Math.Abs(GridY + Ny * Cell))) <= reach;
+        var cpuBoxes = new Box[segs.Length];
+        var gpuBoxes = new Box[segs.Length];
+        bool cpuOk = profileOk, gpuOk = profileOk;
+        for (int i = 0; i < segs.Length && (cpuOk || gpuOk); i++)
+        {
+            var s = segs[i];
+            cpuOk = cpuOk && SegBox(s.Mx, s.My, s.Tx, s.Ty, s.K, s.Hc, s.Ye, size, Math.ScaleB(1, -53), Math.ScaleB(1, -30), out cpuBoxes[i]);
+            if (gpuOk && SegBox((float)s.Mx, (float)s.My, (float)s.Tx, (float)s.Ty, (float)s.K, (float)s.Hc, (float)s.Ye, size, Math.ScaleB(1, -24), Math.ScaleB(1, -18), out var gb)) gpuBoxes[i] = Outward(gb);
+            else gpuOk = false;
+        }
+        if (cpuOk || gpuOk)
+        {
+            var skip = new List<int>();
+            var leaf = new List<int>();
+            var i0 = new List<int>();
+            var i1 = new List<int>();
+            var cn = new List<Box>();
+            var gn = new List<Box>();
+            var centres = (gpuOk && !cpuOk ? gpuBoxes : cpuBoxes).Select(b => ((b.X0 + b.X1) / 2, (b.Y0 + b.Y1) / 2)).ToArray();
+            void Node(int[] idx)
+            {
+                int me = skip.Count;
+                skip.Add(0);
+                var cb = cpuOk ? idx.Select(j => cpuBoxes[j]).Aggregate((a, b) => a.Union(b)) : default;
+                var gb = gpuOk ? idx.Select(j => gpuBoxes[j]).Aggregate((a, b) => a.Union(b)) : default;
+                cn.Add(cb);
+                gn.Add(gb);
+                if (idx.Length <= 2)
+                {
+                    leaf.Add(idx.Length);
+                    i0.Add(idx[0]);
+                    i1.Add(idx.Length > 1 ? idx[1] : idx[0]);
+                }
+                else
+                {
+                    leaf.Add(0);
+                    i0.Add(0);
+                    i1.Add(0);
+                    double x0 = double.MaxValue, y0 = double.MaxValue, x1 = double.MinValue, y1 = double.MinValue;
+                    foreach (var j in idx)
+                    {
+                        x0 = Math.Min(x0, centres[j].Item1); x1 = Math.Max(x1, centres[j].Item1);
+                        y0 = Math.Min(y0, centres[j].Item2); y1 = Math.Max(y1, centres[j].Item2);
+                    }
+                    bool alongX = x1 - x0 >= y1 - y0;
+                    var sorted = idx.OrderBy(j => alongX ? centres[j].Item1 : centres[j].Item2).ThenBy(j => j).ToArray();
+                    int half = sorted.Length / 2;
+                    Node(sorted[..half]);
+                    Node(sorted[half..]);
+                }
+                skip[me] = skip.Count;
+            }
+            Node(all);
+            nodeSkip = [.. skip];
+            nodeLeaf = [.. leaf];
+            nodeI0 = [.. i0];
+            nodeI1 = [.. i1];
+            cpuNodes = [.. cn];
+            gpuNodes = [.. gn];
+            if (gpuOk && (long)BaseTexels + 1 + 2L * nodeSkip.Length > MaxTexels) gpuOk = false;
+        }
+        cpuTree = cpuOk;
+        gpuTree = gpuOk;
+        const double eps = 1.0 / 512, epsD = 1.0 / (1 << 22);
+        double uf = Math.ScaleB(1, -24), ud = Math.ScaleB(1, -53);
+        double alphaF = (float)2e-5;
+        double sf = (1 + alphaF * (1 + 4 * uf) + 3e-11) * (1 + 7 * uf) / ((1 - eps) * (1 - eps));
+        float sff = (float)sf;
+        gpuSigma = sff < sf ? MathF.BitIncrement(sff) : sff;
+        double sd = (1 + TieRelative * (1 + 4 * ud) + 3e-11) * (1 + 7 * ud) / ((1 - epsD) * (1 - epsD));
+        cpuSigma = Math.BitIncrement(Math.BitIncrement(sd));
+    }
+
+    static Box Outward(Box b)
+    {
+        static float Down(double v) { float f = (float)v; return f > v ? MathF.BitDecrement(f) : f; }
+        static float Up(double v) { float f = (float)v; return f < v ? MathF.BitIncrement(f) : f; }
+        return new Box(Down(b.X0), Down(b.Y0), Up(b.X1), Up(b.Y1));
+    }
+
+    static bool SegBox(double mx, double my, double tx, double ty, double k, double hc, double ye, double size, double u, double rhoLimit, out Box box)
+    {
+        box = default;
+        if (!(hc > 0) || !double.IsFinite(mx) || !double.IsFinite(my) || !double.IsFinite(tx) || !double.IsFinite(ty)
+            || !double.IsFinite(k) || !double.IsFinite(hc) || !double.IsFinite(ye)) return false;
+        double tl = Math.Sqrt(tx * tx + ty * ty);
+        if (Math.Abs(tl - 1) > 4 * u || Math.Abs(k) * size > Math.ScaleB(1, 24)) return false;
+        double cosH = 1 - k * ye, sinH = Math.Abs(k) * hc;
+        if (cosH < 0.125) return false;
+        double grad = Math.Sqrt(cosH * cosH + sinH * sinH);
+        if (grad < 0.99 || grad > 1.01) return false;
+        double rho = Math.Abs(k * (hc * hc + ye * ye) - 2 * ye);
+        if (!(rho <= rhoLimit * hc)) return false;
+        double ux = tx / tl, uy = ty / tl, nx = -uy, ny = ux;
+        double x0 = double.MaxValue, y0 = double.MaxValue, x1 = double.MinValue, y1 = double.MinValue;
+        void Add(double lx, double ly)
+        {
+            double wx = mx + lx * ux + ly * nx, wy = my + lx * uy + ly * ny;
+            x0 = Math.Min(x0, wx); y0 = Math.Min(y0, wy); x1 = Math.Max(x1, wx); y1 = Math.Max(y1, wy);
+        }
+        Add(-hc, ye);
+        Add(hc, ye);
+        if (k != 0)
+        {
+            double ak = Math.Abs(k), sk = Math.Sign(k);
+            double H = Math.Atan2(sinH, cosH);
+            void Arc(double th)
+            {
+                double sh = Math.Sin(th / 2);
+                Add(Math.Sin(th) / ak, sk * 2 * sh * sh / ak);
+            }
+            Arc(-H);
+            Arc(H);
+            foreach (var (a, b) in new[] { (ux, nx), (uy, ny) })
+            {
+                if (b == 0) continue;
+                double th = Math.Atan(-a / (sk * b));
+                if (Math.Abs(th) < H) Arc(th);
+            }
+        }
+        double w = Math.ScaleB(Math.Abs(mx) + Math.Abs(my) + hc, -40);
+        box = new Box(x0 - w, y0 - w, x1 + w, y1 + w);
+        return double.IsFinite(x0) && double.IsFinite(y0) && double.IsFinite(x1) && double.IsFinite(y1);
     }
 
     static int Pow2(int n)
@@ -117,7 +263,14 @@ public sealed class ProfileField
             int c = iy * Nx + ix;
             cellStart[c] = flat.Count;
             cellCount[c] = survivors.Count;
-            flat.AddRange(survivors.OrderBy(i => i));
+            var ordered = survivors.OrderBy(i => i).ToArray();
+            double cx = GridX + (ix + 0.5) * Cell, cy = GridY + (iy + 0.5) * Cell, near = double.MaxValue;
+            foreach (var i in ordered)
+            {
+                double d2 = SegDist2(segs[i], cx, cy, out _);
+                if (d2 < near) { near = d2; cellSeed[c] = i; }
+            }
+            flat.AddRange(ordered);
             if (flat.Count > listBudget) throw new OverBudget();
             return;
         }
@@ -221,6 +374,12 @@ public sealed class ProfileField
         return sd * sd;
     }
 
+    static void Accumulate(in Seg seg, double px, double py, ref double pos, ref double neg)
+    {
+        double d2 = SegDist2(seg, px, py, out var s);
+        if (s > 0) pos = Math.Min(pos, d2); else neg = Math.Min(neg, d2);
+    }
+
     public double Distance(double px, double py)
     {
         double pos = double.MaxValue, neg = double.MaxValue;
@@ -232,6 +391,21 @@ public sealed class ProfileField
             {
                 double d2 = SegDist2(segs[lists[j]], px, py, out var s);
                 if (s > 0) pos = Math.Min(pos, d2); else neg = Math.Min(neg, d2);
+            }
+        }
+        else if (cpuTree && Math.Abs(px - domainX) <= domainR && Math.Abs(py - domainY) <= domainR)
+        {
+            Accumulate(segs[cellSeed[Math.Clamp(iy, 0, Ny - 1) * Nx + Math.Clamp(ix, 0, Nx - 1)]], px, py, ref pos, ref neg);
+            for (int i = 0; i < nodeSkip.Length;)
+            {
+                if (cpuNodes[i].Dist2(px, py) > Math.Min(pos, neg) * cpuSigma) { i = nodeSkip[i]; continue; }
+                if (nodeLeaf[i] > 0)
+                {
+                    Accumulate(segs[nodeI0[i]], px, py, ref pos, ref neg);
+                    if (nodeLeaf[i] > 1) Accumulate(segs[nodeI1[i]], px, py, ref pos, ref neg);
+                    i = nodeSkip[i];
+                }
+                else i++;
             }
         }
         else
@@ -269,13 +443,16 @@ public sealed class ProfileField
         return inside;
     }
 
-    public int TexelCount => 2 * segs.Length + Nx * Ny + (lists.Length + 3) / 4;
+    int BaseTexels => 2 * segs.Length + Nx * Ny + (lists.Length + 3) / 4;
+    public int NodeCount => gpuTree ? nodeSkip.Length : 0;
+    public int TexelCount(bool tree) => BaseTexels + (tree && gpuTree ? 1 + 2 * nodeSkip.Length : 0);
+    public int NodeTexel => BaseTexels;
 
     public int SegmentTexel => 0;
     public int CellTexel => 2 * segs.Length;
     public int ListTexel => CellTexel + Nx * Ny;
 
-    public void WriteTexels(float[] dst, int baseTexel)
+    public void WriteTexels(float[] dst, int baseTexel, bool tree)
     {
         int o = baseTexel * 4;
         foreach (var s in segs)
@@ -285,8 +462,17 @@ public sealed class ProfileField
         }
         for (int c = 0; c < cellStart.Length; c++)
         {
-            dst[o++] = cellStart[c]; dst[o++] = cellCount[c]; dst[o++] = 0; dst[o++] = 0;
+            dst[o++] = cellStart[c]; dst[o++] = cellCount[c]; dst[o++] = cellSeed[c]; dst[o++] = 0;
         }
         for (int j = 0; j < lists.Length; j++) dst[o + j] = lists[j];
+        if (!tree || !gpuTree) return;
+        o = (baseTexel + NodeTexel) * 4;
+        dst[o++] = gpuSigma; dst[o++] = (float)domainX; dst[o++] = (float)domainY; dst[o++] = (float)domainR;
+        for (int i = 0; i < nodeSkip.Length; i++)
+        {
+            var b = gpuNodes[i];
+            dst[o++] = (float)b.X0; dst[o++] = (float)b.Y0; dst[o++] = (float)b.X1; dst[o++] = (float)b.Y1;
+            dst[o++] = nodeSkip[i]; dst[o++] = nodeLeaf[i]; dst[o++] = nodeI0[i]; dst[o++] = nodeI1[i];
+        }
     }
 }

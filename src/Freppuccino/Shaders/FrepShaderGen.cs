@@ -774,8 +774,33 @@ public static class FrepShaderGen
             }
             else
             {
-                int count = int(g.w);
-                for (int j = 0; j < count; j++) profileSeg(p, segBase + 2 * j, pos, neg);
+                int count = int(g.w), nodeCount = int(l.w), nodeBase = int(l.z);
+                vec4 h = sceneTexel(nodeBase);
+                bool tree = nodeCount > 0 && abs(p.x - h.y) <= h.w && abs(p.y - h.z) <= h.w;
+                vec2 cc = clamp(c, vec2(0.0), n.xy - 1.0);
+                int seg = tree ? int(sceneTexel(int(n.w) + int(cc.y) * int(n.x) + int(cc.x)).z) : 0;
+                int second = -1, i = 0, steps = tree ? 1 + 3 * nodeCount : count;
+                for (int it = 0; it < steps; it++)
+                {
+                    if (seg >= 0)
+                    {
+                        profileSeg(p, segBase + 2 * seg, pos, neg);
+                        seg = tree ? second : (seg + 1 < count ? seg + 1 : -1);
+                        second = -1;
+                        continue;
+                    }
+                    if (!tree || i >= nodeCount) break;
+                    vec4 a = sceneTexel(nodeBase + 1 + 2 * i), b = sceneTexel(nodeBase + 2 + 2 * i);
+                    vec2 e = max(max(a.xy - p, p - a.zw), 0.0);
+                    if (dot(e, e) > min(pos, neg) * h.x) { i = int(b.x); continue; }
+                    if (b.y > 0.0)
+                    {
+                        seg = int(b.z);
+                        second = b.y > 1.0 ? int(b.w) : -1;
+                        i = int(b.x);
+                    }
+                    else i++;
+                }
             }
             float best = min(pos, neg);
             float sg = pos < neg ? 1.0 : -1.0;
@@ -869,7 +894,7 @@ public static class FrepShaderGen
         var f = profile.Field;
         u.Vec4(f.GridX, f.GridY, f.Cell, f.SegmentCount)
          .Vec4(f.Nx, f.Ny, b + f.SegmentTexel, b + f.CellTexel)
-         .Vec4(b + f.ListTexel, 1e-12 * f.Cell * f.Cell, 0, 0);
+         .Vec4(b + f.ListTexel, 1e-12 * f.Cell * f.Cell, b + f.NodeTexel, atlas.Tree ? f.NodeCount : 0);
     }
 
     static void WarpUniforms(Uniforms u, SdWarp w)
