@@ -712,26 +712,24 @@ public static class FrepShaderGen
         void profileSeg(vec2 p, int t, inout float pos, inout float neg)
         {
             vec4 a = sceneTexel(t), b = sceneTexel(t + 1);
-            precise vec2 w = p - a.xy;
-            precise float x = w.x * a.z + w.y * a.w, y = a.z * w.y - a.w * w.x;
+            vec2 w = p - a.xy;
+            float x = dot(w, a.zw), y = a.z * w.y - a.w * w.x;
             float k = b.x, hc = b.y, ye = b.z;
-            precise float cosH = 1.0 - k * ye;
+            float cosH = 1.0 - k * ye;
             float ax = abs(x);
-            precise float lhs = cosH * ax, rhs = hc * (1.0 - k * y);
-            precise float d2;
-            float sg;
-            if (lhs > rhs)
+            float d2, sg;
+            if (cosH * ax > hc * (1.0 - k * y))
             {
-                precise vec2 v = vec2(ax - hc, y - ye);
-                d2 = v.x * v.x + v.y * v.y;
+                vec2 v = vec2(ax - hc, y - ye);
+                d2 = dot(v, v);
                 float fe = floor(b.w / 3.0);
                 float f = x > 0.0 ? fe - 1.0 : b.w - 3.0 * fe - 1.0;
                 sg = f != 0.0 ? f : (cosH * v.y - k * hc * v.x > 0.0 ? -1.0 : 1.0);
             }
             else
             {
-                precise float r2 = x * x + y * y;
-                precise float sd = (k * r2 - 2.0 * y) / (1.0 + sqrt(max(0.0, 1.0 - 2.0 * k * y + k * k * r2)));
+                float r2 = x * x + y * y;
+                float sd = (k * r2 - 2.0 * y) / (1.0 + sqrt(max(0.0, 1.0 - 2.0 * k * y + k * k * r2)));
                 d2 = sd * sd;
                 sg = sd < 0.0 ? -1.0 : 1.0;
             }
@@ -776,34 +774,8 @@ public static class FrepShaderGen
             }
             else
             {
-                int count = int(g.w), nodeCount = int(l.w), nodeBase = int(l.z);
-                vec4 h = sceneTexel(nodeBase);
-                bool tree = nodeCount > 0 && abs(p.x - h.y) <= h.w && abs(p.y - h.z) <= h.w;
-                vec2 cc = clamp(c, vec2(0.0), n.xy - 1.0);
-                int seg = tree ? int(sceneTexel(int(n.w) + int(cc.y) * int(n.x) + int(cc.x)).z) : 0;
-                int second = -1, i = 0, steps = tree ? 1 + 3 * nodeCount : count;
-                for (int it = 0; it < steps; it++)
-                {
-                    if (seg >= 0)
-                    {
-                        profileSeg(p, segBase + 2 * seg, pos, neg);
-                        seg = tree ? second : (seg + 1 < count ? seg + 1 : -1);
-                        second = -1;
-                        continue;
-                    }
-                    if (!tree || i >= nodeCount) break;
-                    vec4 a = sceneTexel(nodeBase + 1 + 2 * i), b = sceneTexel(nodeBase + 2 + 2 * i);
-                    precise vec2 e = max(max(a.xy - p, p - a.zw), 0.0);
-                    precise float be = e.x * e.x + e.y * e.y, bound = min(pos, neg) * h.x;
-                    if (be > bound) { i = int(b.x); continue; }
-                    if (b.y > 0.0)
-                    {
-                        seg = int(b.z);
-                        second = b.y > 1.0 ? int(b.w) : -1;
-                        i = int(b.x);
-                    }
-                    else i++;
-                }
+                int count = int(g.w);
+                for (int j = 0; j < count; j++) profileSeg(p, segBase + 2 * j, pos, neg);
             }
             float best = min(pos, neg);
             float sg = pos < neg ? 1.0 : -1.0;
