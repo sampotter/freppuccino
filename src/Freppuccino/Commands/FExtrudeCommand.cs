@@ -115,6 +115,9 @@ public class FExtrudeCommand : Command
         });
         if (result != Result.Success) return result;
         RhinoApp.WriteLine($"FExtrude: {built.Profile.SegmentCount} line/arc segments in {built.Profile.Loops.Count} loop(s), deviation bound {built.MaxDeviation:G3} (tolerance {tol:G3}).");
+        if (built.ChordRetry != null) RhinoApp.WriteLine($"FExtrude: arc fitting was not used ({built.ChordRetry}); the free-form curves were converted to lines.");
+        else if (built.FallbackPieces > 0) RhinoApp.WriteLine($"FExtrude: {built.FallbackPieces} free-form piece(s) were converted to lines instead of arcs; they can show facets.");
+        if (built.JointResidual > 0) RhinoApp.WriteLine($"FExtrude: largest tangent mismatch between fitted arcs {built.JointResidual:G2} rad.");
         var size = built.Profile.Bounds2d().Diagonal;
         if (Math.Max(size.X, size.Y) * 1e-6 > tol)
             RhinoApp.WriteLine($"FExtrude: the tolerance is finer than the viewport can show for a profile this size (about {Math.Max(size.X, size.Y) * 1e-6:G2}); meshing stays exact.");

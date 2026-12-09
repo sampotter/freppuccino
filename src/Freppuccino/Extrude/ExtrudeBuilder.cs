@@ -4,7 +4,8 @@ using Rhino.Geometry.Intersect;
 
 namespace Freppuccino.Extrude;
 
-public sealed record ExtrudeInput(Plane Frame, double HalfHeight, ExtrudeProfile Profile, double MaxDeviation, double Tolerance, IReadOnlyList<Curve> Loops);
+public sealed record ExtrudeInput(Plane Frame, double HalfHeight, ExtrudeProfile Profile, double MaxDeviation, double Tolerance, IReadOnlyList<Curve> Loops,
+    int FallbackPieces = 0, double JointResidual = 0, string? ChordRetry = null);
 
 public sealed class ExtrudeBuildException(string message) : Exception(message);
 
@@ -246,17 +247,31 @@ public static class ExtrudeBuilder
         var yAxis = height < 0 ? -plane.YAxis : plane.YAxis;
         var frame = new Plane(origin, plane.XAxis, yAxis);
 
+        try
+        {
+            return Convert(regions, plane, frame, half, planeDev, gap, tol, new ArcFitStats());
+        }
+        catch (Exception ex) when (ex is ArcFitBudgetException or ExtrudeBuildException)
+        {
+            return Convert(regions, plane, frame, half, planeDev, gap, tol, null) with { ChordRetry = ex.Message };
+        }
+    }
+
+    static ExtrudeInput Convert(List<(Curve Curve, bool Hole)> regions, Plane plane, Plane frame, double half, double planeDev, double gap, double tol, ArcFitStats? fit)
+    {
         var profileLoops = new List<IReadOnlyList<ProfileSeg>>();
         var worldLoops = new List<Curve>();
-        double maxDev = 0;
+        double maxDev = 0, residual = 0;
         foreach (var (curve, hole) in regions)
         {
             var c = curve.DuplicateCurve();
             var orient = c.ClosedCurveOrientation(frame);
             bool wantCcw = !hole;
             if ((orient == CurveOrientation.Clockwise && wantCcw) || (orient == CurveOrientation.CounterClockwise && !wantCcw)) c.Reverse();
-            var segs = ToSegments(c, frame, tol, out var dev);
+            var segs = ToSegments(c, frame, tol, fit, out var dev, out var res);
             maxDev = Math.Max(maxDev, dev);
+            residual = Math.Max(residual, res);
+            if (fit != null && fit.Segments > ExtrudeProfile.MaxSegments) throw new ArcFitBudgetException("the profile needs too many segments at this tolerance");
             profileLoops.Add(segs);
             worldLoops.Add(ProfileGeometry.LoopCurve(segs, frame));
         }
@@ -265,7 +280,7 @@ public static class ExtrudeBuilder
         var basePlane = new Plane(plane.ClosestPoint(frame.Origin), frame.XAxis, frame.YAxis);
         CheckTopology(regions.Select(r => r.Curve).ToList(), profileLoops.Select(l => (Curve)ProfileGeometry.LoopCurve(l, basePlane)).ToList(), basePlane, tol);
         var profile = new ExtrudeProfile(profileLoops);
-        return new ExtrudeInput(frame, half, profile, bound, tol, worldLoops);
+        return new ExtrudeInput(frame, half, profile, bound, tol, worldLoops, fit?.Fallbacks ?? 0, residual);
     }
 
     static void CheckTopology(List<Curve> source, List<Curve> fitted, Plane frame, double tol)
@@ -298,59 +313,125 @@ public static class ExtrudeBuilder
         }
     }
 
-    static List<ProfileSeg> ToSegments(Curve c, Plane frame, double tol, out double deviation)
+    sealed class Joints
     {
-        var segs = new List<ProfileSeg>();
+        public (double X, double Y)? PrevEnd, FirstStart;
+    }
+
+    static (double X, double Y)? Dir(Plane frame, Vector3d v)
+    {
+        double x = v * frame.XAxis, y = v * frame.YAxis, l = Math.Sqrt(x * x + y * y);
+        return l > 0 && double.IsFinite(l) ? (x / l, y / l) : null;
+    }
+
+    static void Mark(List<FitSeg> segs, int index, (double X, double Y)? start, Joints joints)
+    {
+        if (index == 0) joints.FirstStart = start;
+        else if (index < segs.Count && !segs[index - 1].Facet && !segs[index].Facet && ArcFit.Smooth(joints.PrevEnd, start))
+            segs[index] = segs[index] with { SmoothStart = true };
+    }
+
+    static List<ProfileSeg> ToSegments(Curve c, Plane frame, double tol, ArcFitStats? fit, out double deviation, out double residual)
+    {
+        var segs = new List<FitSeg>();
         double exact = tol * 1e-3;
         double err = 0;
-        foreach (var piece in Explode(c)) err = Math.Max(err, AddPiece(piece, frame, tol, segs));
+        var pieces = Explode(c).ToList();
+        var joints = new Joints();
+        for (int i = 0; i < pieces.Count; i++) err = Math.Max(err, AddPiece(pieces[i], frame, tol, segs, fit, i == pieces.Count - 1, joints));
         if (segs.Count == 0) throw new ExtrudeBuildException($"curve at {Fmt(c.PointAtStart)} is too small");
+        if (fit != null && segs.Count > 1 && !segs[^1].Facet && !segs[0].Facet && ArcFit.Smooth(joints.PrevEnd, joints.FirstStart))
+            segs[0] = segs[0] with { SmoothStart = true };
         double snap = 0;
         for (int i = 0; i < segs.Count; i++)
         {
             var next = segs[(i + 1) % segs.Count];
-            snap = Math.Max(snap, (segs[i].B - next.A).Length);
-            segs[i] = segs[i] with { B = next.A };
+            if (segs[i].Bx == next.Ax && segs[i].By == next.Ay) continue;
+            snap = Math.Max(snap, Math.Sqrt((segs[i].Bx - next.Ax) * (segs[i].Bx - next.Ax) + (segs[i].By - next.Ay) * (segs[i].By - next.Ay)));
+            segs[i] = segs[i] with { Bx = next.Ax, By = next.Ay };
+            if (segs[i].Source != null && fit != null)
+            {
+                double b = ArcFit.Recertify(segs[i], tol * ChordShare, fit);
+                if (!(b <= tol * ChordShare)) throw new ArcFitBudgetException("a fitted segment could not be certified after joining");
+                err = Math.Max(err, b);
+            }
         }
+        residual = 0;
+        if (fit != null)
+            for (int i = 0; i < segs.Count; i++)
+                if (segs[i].SmoothStart) residual = Math.Max(residual, ArcFit.JointResidual(segs[(i + segs.Count - 1) % segs.Count], segs[i]));
         deviation = err + snap + exact;
-        return segs;
+        return segs.Select(s => new ProfileSeg(new Point2d(s.Ax, s.Ay), new Point2d(s.Bx, s.By), s.Bulge)).ToList();
     }
 
-    static double AddPiece(Curve piece, Plane frame, double tol, List<ProfileSeg> segs)
+    static void Add(List<FitSeg> segs, Point2d a, Point2d b, double bulge, ArcFitStats? fit)
+    {
+        if (fit != null && ++fit.Segments > fit.MaxSegments) throw new ArcFitBudgetException("the profile needs too many segments at this tolerance");
+        segs.Add(new FitSeg(a.X, a.Y, b.X, b.Y, bulge, false));
+    }
+
+    static double AddPiece(Curve piece, Plane frame, double tol, List<FitSeg> segs, ArcFitStats? fit, bool lastPiece, Joints joints)
     {
         double exact = tol * 1e-3;
+        int begin = segs.Count;
         if (piece.TryGetPolyline(out var pl) && pl.Count >= 2 && !piece.TryGetArc(frame, out _, exact))
         {
             for (int i = 0; i < pl.Count - 1; i++)
-                if (pl[i].DistanceTo(pl[i + 1]) > exact) segs.Add(new ProfileSeg(Local(frame, pl[i]), Local(frame, pl[i + 1]), 0));
+                if (pl[i].DistanceTo(pl[i + 1]) > exact) Add(segs, Local(frame, pl[i]), Local(frame, pl[i + 1]), 0, fit);
+            Mark(segs, begin, Dir(frame, pl[1] - pl[0]), joints);
+            joints.PrevEnd = Dir(frame, pl[pl.Count - 1] - pl[pl.Count - 2]);
             return exact;
         }
         if (piece.TryGetArc(frame, out var arc, exact) && arc.IsValid)
         {
-            AddArc(piece, frame, Local(frame, arc.Center), exact, segs);
+            var arcs = new List<ProfileSeg>();
+            AddArc(piece, frame, Local(frame, arc.Center), exact, arcs);
+            foreach (var a in arcs) Add(segs, a.A, a.B, a.Bulge, fit);
+            Mark(segs, begin, Dir(frame, piece.TangentAtStart), joints);
+            joints.PrevEnd = Dir(frame, piece.TangentAtEnd);
             return exact;
         }
         if (piece.IsLinear(exact))
         {
             var a = Local(frame, piece.PointAtStart);
             var b = Local(frame, piece.PointAtEnd);
-            if ((b - a).Length > exact) segs.Add(new ProfileSeg(a, b, 0));
+            if ((b - a).Length > exact) Add(segs, a, b, 0, fit);
+            Mark(segs, begin, Dir(frame, piece.PointAtEnd - piece.PointAtStart), joints);
+            joints.PrevEnd = Dir(frame, piece.PointAtEnd - piece.PointAtStart);
             return exact;
         }
         double err = 0;
-        foreach (var cv in Beziers(piece))
+        var spans = Beziers(piece);
+        for (int si = 0; si < spans.Count; si++)
         {
+            var cv = spans[si];
             var span = new BezierCurve(cv.Select(p => p).ToArray());
             var spanCurve = span.ToNurbsCurve();
             if (spanCurve != null && (spanCurve.IsLinear(exact) || spanCurve.TryGetArc(frame, out _, exact)))
             {
-                err = Math.Max(err, AddPiece(spanCurve, frame, tol, segs));
+                err = Math.Max(err, AddPiece(spanCurve, frame, tol, segs, fit, false, joints));
                 continue;
             }
+            if (fit != null)
+            {
+                var h = cv.Select(p => ArcFit.Project(p.X, p.Y, p.Z, p.W, frame.OriginX, frame.OriginY, frame.OriginZ,
+                    frame.XAxis.X, frame.XAxis.Y, frame.XAxis.Z, frame.YAxis.X, frame.YAxis.Y, frame.YAxis.Z)).ToArray();
+                var s0 = Local(frame, E(cv[0]));
+                var s1 = Local(frame, E(cv[^1]));
+                (double, double) start = segs.Count > 0 ? (segs[^1].Bx, segs[^1].By) : (s0.X, s0.Y);
+                (double, double) end = lastPiece && si == spans.Count - 1 && segs.Count > 0 ? (segs[0].Ax, segs[0].Ay) : (s1.X, s1.Y);
+                int at = segs.Count;
+                err = Math.Max(err, ArcFit.FitSpan(h, start, end, tol * ChordShare, exact, segs, fit));
+                Mark(segs, at, ArcFit.SpanStart(h), joints);
+                joints.PrevEnd = ArcFit.SpanEnd(h);
+                continue;
+            }
+            int from = segs.Count;
             var pts = new List<Point2d> { Local(frame, E(cv[0])) };
             err = Math.Max(err, Flatten(cv, frame, tol * ChordShare, MaxDepth, pts));
             for (int i = 0; i < pts.Count - 1; i++)
-                if ((pts[i + 1] - pts[i]).Length > exact) segs.Add(new ProfileSeg(pts[i], pts[i + 1], 0));
+                if ((pts[i + 1] - pts[i]).Length > exact) Add(segs, pts[i], pts[i + 1], 0, fit);
+            joints.PrevEnd = null;
         }
         return err;
     }

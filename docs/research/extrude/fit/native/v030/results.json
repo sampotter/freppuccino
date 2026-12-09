@@ -1,0 +1,197 @@
+{
+  "warmup": {
+    "ran": true,
+    "ids": [
+      "c2341220-ed6c-49ee-b8a2-097baed814d4"
+    ],
+    "command_ms": 243.5986,
+    "created": 1,
+    "history": [
+      "FExtrude: 1024 line/arc segments in 1 loop(s), deviation bound 1.67E-05 (tolerance 4E-05)."
+    ],
+    "profile": {
+      "segments": 1024,
+      "arcs": 0,
+      "loops": 1,
+      "hash": "9FC4ECBCA8698AEC"
+    }
+  },
+  "blob12": {
+    "ran": true,
+    "ids": [
+      "9f486597-8b59-4cb7-92b9-858bbc73e246"
+    ],
+    "command_ms": 497.786,
+    "created": 1,
+    "history": [
+      "FExtrude: 1006 line/arc segments in 1 loop(s), deviation bound 1.4E-05 (tolerance 2E-05)."
+    ],
+    "profile": {
+      "segments": 1006,
+      "arcs": 0,
+      "loops": 1,
+      "hash": "45E0EC5B550A77CC"
+    }
+  },
+  "blob40": {
+    "ran": true,
+    "ids": [
+      "88e28ccd-1e3a-4f80-973b-940f6633172c"
+    ],
+    "command_ms": 860.218,
+    "created": 1,
+    "history": [
+      "FExtrude: 1928 line/arc segments in 1 loop(s), deviation bound 1.4E-05 (tolerance 2E-05)."
+    ],
+    "profile": {
+      "segments": 1928,
+      "arcs": 0,
+      "loops": 1,
+      "hash": "C56EC11AA1B3845D"
+    },
+    "zebra_compile": {
+      "compile_wait_s": 0.6191539,
+      "hash": "CEE096C3D0D913CE96A3C5762C14B5C557829408",
+      "error": null
+    }
+  },
+  "ring60": {
+    "ran": true,
+    "ids": [
+      "047dcb3b-ad81-4053-af27-9fec4004025e"
+    ],
+    "command_ms": 2591.2376,
+    "created": 1,
+    "history": [
+      "FExtrude: 2559 line/arc segments in 2 loop(s), deviation bound 1.4E-05 (tolerance 2E-05)."
+    ],
+    "profile": {
+      "segments": 2559,
+      "arcs": 0,
+      "loops": 2,
+      "hash": "66E0D75E46CE7DBF"
+    }
+  },
+  "ellipse": {
+    "ran": true,
+    "ids": [
+      "d89f3a39-5a97-41e7-b7de-2b176d6c33df"
+    ],
+    "command_ms": 166.1293,
+    "created": 1,
+    "history": [
+      "FExtrude: 1024 line/arc segments in 1 loop(s), deviation bound 1.67E-05 (tolerance 4E-05)."
+    ],
+    "profile": {
+      "segments": 1024,
+      "arcs": 0,
+      "loops": 1,
+      "hash": "9FC4ECBCA8698AEC"
+    }
+  },
+  "lens_corners": {
+    "ran": true,
+    "ids": [
+      "9aba3eec-5948-4b76-8b9b-48c8732935aa"
+    ],
+    "command_ms": 255.5278,
+    "created": 1,
+    "history": [
+      "FExtrude: 512 line/arc segments in 1 loop(s), deviation bound 1.3E-05 (tolerance 2E-05)."
+    ],
+    "profile": {
+      "segments": 512,
+      "arcs": 0,
+      "loops": 1,
+      "hash": "050068707EF8166B"
+    }
+  },
+  "zero_end_leg": {
+    "ran": true,
+    "ids": [
+      "275b6348-c51d-4f6f-8484-88da1647e836"
+    ],
+    "command_ms": 268.1544,
+    "created": 1,
+    "history": [
+      "FExtrude: 590 line/arc segments in 1 loop(s), deviation bound 1.4E-05 (tolerance 2E-05)."
+    ],
+    "profile": {
+      "segments": 590,
+      "arcs": 0,
+      "loops": 1,
+      "hash": "E56C3A790104975E"
+    }
+  },
+  "degree25_forces_retry": {
+    "ran": true,
+    "ids": [
+      "cca51844-1b12-4194-b7e5-107d3e9c0e41"
+    ],
+    "command_ms": 400.8114,
+    "created": 1,
+    "history": [
+      "FExtrude: 844 line/arc segments in 1 loop(s), deviation bound 1.39E-05 (tolerance 2E-05)."
+    ],
+    "profile": {
+      "segments": 844,
+      "arcs": 0,
+      "loops": 1,
+      "hash": "4EC5A8A94C1FE105"
+    }
+  },
+  "narrow_gap_0.3": {
+    "ran": false,
+    "ids": [],
+    "command_ms": 20.5356,
+    "created": 0,
+    "history": [
+      "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+    ],
+    "profile": null
+  },
+  "narrow_gap_0.6": {
+    "ran": false,
+    "ids": [],
+    "command_ms": 16.2193,
+    "created": 0,
+    "history": [
+      "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+    ],
+    "profile": null
+  },
+  "narrow_gap_1.2": {
+    "ran": true,
+    "ids": [
+      "3618bbc1-30b4-4bc5-8521-70e5358bee7e"
+    ],
+    "command_ms": 575.1813,
+    "created": 1,
+    "history": [
+      "FExtrude: 1009 line/arc segments in 2 loop(s), deviation bound 1.4E-05 (tolerance 2E-05)."
+    ],
+    "profile": {
+      "segments": 1009,
+      "arcs": 3,
+      "loops": 2,
+      "hash": "C92F45AD9C69B3BA"
+    }
+  },
+  "narrow_gap_3": {
+    "ran": true,
+    "ids": [
+      "93dab23c-12bf-4cf4-bf90-d9c947cb58fe"
+    ],
+    "command_ms": 608.9735,
+    "created": 1,
+    "history": [
+      "FExtrude: 1009 line/arc segments in 2 loop(s), deviation bound 1.4E-05 (tolerance 2E-05)."
+    ],
+    "profile": {
+      "segments": 1009,
+      "arcs": 3,
+      "loops": 2,
+      "hash": "9E2E0B8009384556"
+    }
+  }
+}

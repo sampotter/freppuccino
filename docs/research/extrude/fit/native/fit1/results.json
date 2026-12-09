@@ -1,0 +1,208 @@
+{
+  "warmup": {
+    "ran": true,
+    "ids": [
+      "17c2b678-24de-411b-b0ad-972bd847ffc4"
+    ],
+    "command_ms": 241.2844,
+    "created": 1,
+    "history": [
+      "FExtrude: 176 line/arc segments in 1 loop(s), deviation bound 1.4E-05 (tolerance 4E-05).",
+      "FExtrude: largest tangent mismatch between fitted arcs 2.4E-14 rad."
+    ],
+    "profile": {
+      "segments": 176,
+      "arcs": 176,
+      "loops": 1,
+      "hash": "D28F572DB9D81BE9"
+    }
+  },
+  "blob12": {
+    "ran": true,
+    "ids": [
+      "4d22eed1-6041-49d9-bf49-da2c7acde0cd"
+    ],
+    "command_ms": 247.2625,
+    "created": 1,
+    "history": [
+      "FExtrude: 240 line/arc segments in 1 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+      "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+    ],
+    "profile": {
+      "segments": 240,
+      "arcs": 240,
+      "loops": 1,
+      "hash": "2F49FC981C6425D4"
+    }
+  },
+  "blob40": {
+    "ran": true,
+    "ids": [
+      "1b77e0bd-3e05-4e96-bb99-6eca96283d34"
+    ],
+    "command_ms": 1039.2557,
+    "created": 1,
+    "history": [
+      "FExtrude: 642 line/arc segments in 1 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+      "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+    ],
+    "profile": {
+      "segments": 642,
+      "arcs": 642,
+      "loops": 1,
+      "hash": "DCC1488D135BCEE6"
+    },
+    "zebra_compile": {
+      "compile_wait_s": 0.5494954,
+      "hash": "C17D0DAC6FEAF2C331CE14EDE8BFA5A2BA9360E2",
+      "error": null
+    }
+  },
+  "ring60": {
+    "ran": true,
+    "ids": [
+      "b9662551-7519-4af4-b54b-e4a12432046e"
+    ],
+    "command_ms": 1621.0283,
+    "created": 1,
+    "history": [
+      "FExtrude: 998 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+      "FExtrude: largest tangent mismatch between fitted arcs 8E-14 rad."
+    ],
+    "profile": {
+      "segments": 998,
+      "arcs": 998,
+      "loops": 2,
+      "hash": "5A81DCE9575FB367"
+    }
+  },
+  "ellipse": {
+    "ran": true,
+    "ids": [
+      "92026f03-c940-471c-a2b9-d7c8b80eaf87"
+    ],
+    "command_ms": 150.236,
+    "created": 1,
+    "history": [
+      "FExtrude: 176 line/arc segments in 1 loop(s), deviation bound 1.4E-05 (tolerance 4E-05).",
+      "FExtrude: largest tangent mismatch between fitted arcs 2.4E-14 rad."
+    ],
+    "profile": {
+      "segments": 176,
+      "arcs": 176,
+      "loops": 1,
+      "hash": "D28F572DB9D81BE9"
+    }
+  },
+  "lens_corners": {
+    "ran": true,
+    "ids": [
+      "6081cf23-e9b1-4187-aa59-bc5407098066"
+    ],
+    "command_ms": 132.1871,
+    "created": 1,
+    "history": [
+      "FExtrude: 68 line/arc segments in 1 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+      "FExtrude: largest tangent mismatch between fitted arcs 6.7E-15 rad."
+    ],
+    "profile": {
+      "segments": 68,
+      "arcs": 68,
+      "loops": 1,
+      "hash": "3082A9B80B514B1A"
+    }
+  },
+  "zero_end_leg": {
+    "ran": true,
+    "ids": [
+      "b1267f52-ac26-4422-96af-e3dbf1271553"
+    ],
+    "command_ms": 614.4663,
+    "created": 1,
+    "history": [
+      "FExtrude: 421 line/arc segments in 1 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+      "FExtrude: 1 free-form piece(s) were converted to lines instead of arcs; they can show facets.",
+      "FExtrude: largest tangent mismatch between fitted arcs 3E-15 rad."
+    ],
+    "profile": {
+      "segments": 421,
+      "arcs": 32,
+      "loops": 1,
+      "hash": "8FED98981DF2AA35"
+    }
+  },
+  "degree25_forces_retry": {
+    "ran": true,
+    "ids": [
+      "9c43ee9c-a8df-430b-abc8-3af4e5f9638e"
+    ],
+    "command_ms": 645.6517,
+    "created": 1,
+    "history": [
+      "FExtrude: 844 line/arc segments in 1 loop(s), deviation bound 1.39E-05 (tolerance 2E-05).",
+      "FExtrude: arc fitting was not used (a curve has degree above 24); the free-form curves were converted to lines."
+    ],
+    "profile": {
+      "segments": 844,
+      "arcs": 0,
+      "loops": 1,
+      "hash": "4EC5A8A94C1FE105"
+    }
+  },
+  "narrow_gap_0.3": {
+    "ran": false,
+    "ids": [],
+    "command_ms": 21.3395,
+    "created": 0,
+    "history": [
+      "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+    ],
+    "profile": null
+  },
+  "narrow_gap_0.6": {
+    "ran": false,
+    "ids": [],
+    "command_ms": 15.5622,
+    "created": 0,
+    "history": [
+      "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+    ],
+    "profile": null
+  },
+  "narrow_gap_1.2": {
+    "ran": true,
+    "ids": [
+      "179ccf2d-b2f2-499c-98f0-0b467e81c2fa"
+    ],
+    "command_ms": 253.6783,
+    "created": 1,
+    "history": [
+      "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+      "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+    ],
+    "profile": {
+      "segments": 243,
+      "arcs": 243,
+      "loops": 2,
+      "hash": "38204F49B833081B"
+    }
+  },
+  "narrow_gap_3": {
+    "ran": true,
+    "ids": [
+      "962ebc83-c3e7-451d-820c-f5f0baf22447"
+    ],
+    "command_ms": 238.8965,
+    "created": 1,
+    "history": [
+      "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+      "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+    ],
+    "profile": {
+      "segments": 243,
+      "arcs": 243,
+      "loops": 2,
+      "hash": "E1629A368162B5A0"
+    }
+  }
+}

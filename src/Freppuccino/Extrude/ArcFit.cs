@@ -1,6 +1,6 @@
 namespace Freppuccino.Extrude;
 
-public readonly record struct FitSeg(double Ax, double Ay, double Bx, double By, double Bulge, bool SmoothStart);
+public readonly record struct FitSeg(double Ax, double Ay, double Bx, double By, double Bulge, bool SmoothStart, HPoint[]? Source = null, bool Facet = false);
 
 public sealed class ArcFitBudgetException(string message) : Exception(message);
 
@@ -61,6 +61,7 @@ public sealed class ArcFitStats
     public int Fallbacks;
     public int MaxCertificates = 4_000_000;
     public int MaxSegments = 200_000;
+    public int Segments;
 }
 
 public static class ArcFit
@@ -83,7 +84,7 @@ public static class ArcFit
         var t = (HPoint[])p.Clone();
         var l = new HPoint[n];
         var r = new HPoint[n];
-        Iv a = Iv.Of(1 - s), b = Iv.Of(s);
+        Iv b = Iv.Of(s), a = Iv.Of(1) - b;
         for (int k = 0; k < n; k++)
         {
             l[k] = t[0];
@@ -111,11 +112,14 @@ public static class ArcFit
         return (x[0] / w[0], y[0] / w[0]);
     }
 
+    public const int MaxDegree = 24;
+
     static double Binom(int n, int k)
     {
-        double r = 1;
+        if (n > 2 * MaxDegree) throw new ArgumentOutOfRangeException(nameof(n));
+        long r = 1;
         for (int i = 1; i <= k; i++) r = r * (n - k + i) / i;
-        return Math.Round(r);
+        return r;
     }
 
     static Iv[] Product(Iv[] f, Iv[] g)
@@ -126,7 +130,7 @@ public static class ArcFit
         {
             Iv sum = Iv.Of(0);
             for (int i = Math.Max(0, k - n); i <= Math.Min(n, k); i++)
-                sum = sum + Iv.Of(Binom(n, i) * Binom(n, k - i)) * f[i] * g[k - i];
+                sum = sum + Iv.Of(Binom(n, i)) * Iv.Of(Binom(n, k - i)) * f[i] * g[k - i];
             h[k] = sum / Iv.Of(Binom(2 * n, k));
         }
         return h;
@@ -157,6 +161,7 @@ public static class ArcFit
         Iv sg = Iv.Of(sigma);
 
         int n = piece.Length;
+        if (n - 1 > MaxDegree) return double.NaN;
         double wmax = 0;
         foreach (var p in piece) wmax = Math.Max(wmax, p.W.Hi);
         if (!(wmax > 0) || !double.IsFinite(wmax)) return double.NaN;
@@ -315,9 +320,22 @@ public static class ArcFit
         return 0.5 * (lo + hi);
     }
 
-    static double CertifyPair(HPoint[] piece, double ts, FitSeg s1, FitSeg s2, double share, ArcFitStats stats)
+    public static double Recertify(FitSeg seg, double share, ArcFitStats stats)
     {
-        var (left, right) = Split(piece, ts);
+        if (seg.Source is not { } src) return double.NaN;
+        double hc = 0.5 * Math.Sqrt((seg.Bx - seg.Ax) * (seg.Bx - seg.Ax) + (seg.By - seg.Ay) * (seg.By - seg.Ay));
+        for (double delta0 = share / 16; delta0 <= share / 2 * 1.000001; delta0 *= 2)
+        {
+            stats.Certificates++;
+            if (stats.Certificates > stats.MaxCertificates) throw new ArcFitBudgetException("the fit needs too much work at this tolerance");
+            double b = Certify(src, seg, delta0 / hc);
+            if (b <= share) return b;
+        }
+        return double.NaN;
+    }
+
+    static double CertifyPair(HPoint[] left, HPoint[] right, FitSeg s1, FitSeg s2, double share, ArcFitStats stats)
+    {
         for (double delta0 = share / 16; delta0 <= share / 2 * 1.000001; delta0 *= 2)
         {
             stats.Certificates += 2;
@@ -333,11 +351,28 @@ public static class ArcFit
         return double.NaN;
     }
 
-    public static double FitSpan(HPoint[] span, (double X, double Y) start, (double X, double Y) end, double share, double exact, List<FitSeg> output, ArcFitStats stats)
+    public static double FitSpan(HPoint[] span, (double X, double Y) start, (double X, double Y) end, double share, double exact, List<FitSeg> output, ArcFitStats stats, bool smoothStart = false)
     {
+        if (span.Length - 1 > MaxDegree) throw new ArcFitBudgetException($"a curve has degree above {MaxDegree}");
         if (!StartTangent(span, out var t0) || !EndTangent(span, out var t1))
             return Chords(span, start, end, share, MaxDepth, output, stats, false);
-        return Fit(span, start, end, t0, t1, share, exact, MaxDepth, false, output, stats);
+        return Fit(span, start, end, t0, t1, share, exact, MaxDepth, smoothStart, output, stats);
+    }
+
+    public static (double X, double Y)? SpanStart(HPoint[] span) => StartTangent(span, out var t) ? t : null;
+
+    public static (double X, double Y)? SpanEnd(HPoint[] span) => EndTangent(span, out var t) ? t : null;
+
+    public static bool Smooth((double X, double Y)? a, (double X, double Y)? b) =>
+        a is { } u && b is { } v && Math.Abs(Math.Atan2(u.X * v.Y - u.Y * v.X, u.X * v.X + u.Y * v.Y)) < 1e-9;
+
+    public static bool SmoothJoin(HPoint[] before, HPoint[] after) => Smooth(SpanEnd(before), SpanStart(after));
+
+    static void Emit(List<FitSeg> output, FitSeg seg, ArcFitStats stats)
+    {
+        if (++stats.Segments > stats.MaxSegments) throw new ArcFitBudgetException("the profile needs too many segments at this tolerance");
+        if (output.Count > 0 && output[^1].Facet) seg = seg with { SmoothStart = false };
+        output.Add(seg);
     }
 
     public static double ChordSpan(HPoint[] span, (double X, double Y) start, (double X, double Y) end, double share, List<FitSeg> output, ArcFitStats stats) =>
@@ -346,7 +381,6 @@ public static class ArcFit
     static double Fit(HPoint[] piece, (double X, double Y) p0, (double X, double Y) p1, (double X, double Y) t0, (double X, double Y) t1,
         double share, double exact, int depth, bool smoothStart, List<FitSeg> output, ArcFitStats stats)
     {
-        if (output.Count > stats.MaxSegments) throw new ArcFitBudgetException("the profile needs too many segments at this tolerance");
         if (Biarc(p0, p1, t0, t1) is { } d)
         {
             var j = (X: 0.5 * (p0.X + d * t0.X + p1.X - d * t1.X), Y: 0.5 * (p0.Y + d * t0.Y + p1.Y - d * t1.Y));
@@ -361,11 +395,12 @@ public static class ArcFit
                 double ts = PairSplit(piece, j, tj);
                 if (ts > 0 && ts < 1)
                 {
-                    double bound = CertifyPair(piece, ts, s1, s2, share, stats);
+                    var (left, right) = Split(piece, ts);
+                    double bound = CertifyPair(left, right, s1, s2, share, stats);
                     if (double.IsFinite(bound))
                     {
-                        output.Add(s1);
-                        output.Add(s2);
+                        Emit(output, s1 with { Source = left }, stats);
+                        Emit(output, s2 with { Source = right }, stats);
                         return bound;
                     }
                 }
@@ -381,34 +416,27 @@ public static class ArcFit
         return Math.Max(e1, e2);
     }
 
-    static double SegmentDistance((double X, double Y) p, (double X, double Y) a, (double X, double Y) b)
-    {
-        double ex = b.X - a.X, ey = b.Y - a.Y;
-        double len2 = ex * ex + ey * ey;
-        double t = len2 > 0 ? Math.Clamp(((p.X - a.X) * ex + (p.Y - a.Y) * ey) / len2, 0, 1) : 0;
-        double dx = p.X - (a.X + ex * t), dy = p.Y - (a.Y + ey * t);
-        return Math.Sqrt(dx * dx + dy * dy);
-    }
-
     static double Chords(HPoint[] piece, (double X, double Y) p0, (double X, double Y) p1, double share, int depth, List<FitSeg> output, ArcFitStats stats, bool smoothStart)
     {
         if (depth == MaxDepth) stats.Fallbacks++;
-        var first = Euclid(piece[0]);
-        var last = Euclid(piece[^1]);
-        double ends = Math.Max(Math.Sqrt((first.X - p0.X) * (first.X - p0.X) + (first.Y - p0.Y) * (first.Y - p0.Y)),
-            Math.Sqrt((last.X - p1.X) * (last.X - p1.X) + (last.Y - p1.Y) * (last.Y - p1.Y)));
-        double hull = 0;
-        foreach (var p in piece) hull = Math.Max(hull, SegmentDistance(Euclid(p), p0, p1));
-        double bound = hull + ends;
-        if (bound <= share)
-        {
-            output.Add(new FitSeg(p0.X, p0.Y, p1.X, p1.Y, 0, false));
-            return bound;
-        }
+        var seg = new FitSeg(p0.X, p0.Y, p1.X, p1.Y, 0, false, piece, true);
+        double hc = 0.5 * Math.Sqrt((p1.X - p0.X) * (p1.X - p0.X) + (p1.Y - p0.Y) * (p1.Y - p0.Y));
+        if (hc > 0)
+            for (double delta0 = share / 16; delta0 <= share / 2 * 1.000001; delta0 *= 2)
+            {
+                stats.Certificates++;
+                if (stats.Certificates > stats.MaxCertificates) throw new ArcFitBudgetException("the fit needs too much work at this tolerance");
+                double b = Certify(piece, seg, delta0 / hc);
+                if (b <= share)
+                {
+                    Emit(output, seg, stats);
+                    return b;
+                }
+            }
         if (depth == 0) throw new ArcFitBudgetException("a curve could not be flattened within tolerance");
-        if (output.Count > stats.MaxSegments) throw new ArcFitBudgetException("the profile needs too many segments at this tolerance");
         var (l, r) = Split(piece, 0.5);
         var ps = Euclid(l[^1]);
+        if (!double.IsFinite(ps.X) || !double.IsFinite(ps.Y)) throw new ArcFitBudgetException("a curve could not be flattened within tolerance");
         return Math.Max(Chords(l, p0, ps, share, depth - 1, output, stats, false), Chords(r, ps, p1, share, depth - 1, output, stats, false));
     }
 

@@ -67,6 +67,8 @@ public static partial class AiTools
             ["loops"] = built.Profile.Loops.Count,
             ["segments"] = built.Profile.SegmentCount,
             ["max_deviation"] = Math.Round(built.MaxDeviation, 6),
+            ["line_fallback_pieces"] = built.FallbackPieces,
+            ["arc_fit_skipped"] = built.ChordRetry,
         };
     }
 

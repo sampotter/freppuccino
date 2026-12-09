@@ -14,9 +14,16 @@ fixtures.Add(("inflection", [[H((0, 0, 1), (1, 1, 1), (2, -1, 1), (3, 0, 1))]], 
 fixtures.Add(("zero_end_leg", [[H((0, 0, 1), (0, 0, 1), (1, 1, 1), (2, 0, 1))]], false));
 fixtures.Add(("cusp", [[H((0, 0, 1), (1, 1, 1), (0, 1, 1), (1, 0, 1))]], false));
 fixtures.Add(("degree6", [[H((0, 0, 1), (0.5, 1.2, 1), (1.4, -0.3, 2), (2, 1.5, 1), (2.6, -1, 0.7), (3.3, 0.8, 1), (4, 0, 1))]], false));
+fixtures.Add(("weights_1e-3_1e3", [[H((0, 0, 1), (1, 2, 1e3), (2, -1, 1e-3), (3, 1, 50), (4, 0, 1))]], false));
+fixtures.Add(("weights_1e-3_1e3_x1e6", [[HScaled(1e6, (0, 0, 1), (1, 2, 1e3), (2, -1, 1e-3), (3, 1, 50), (4, 0, 1))]], false));
+fixtures.Add(("weights_1e-3_1e3_x1e-6", [[HScaled(1e-6, (0, 0, 1), (1, 2, 1e3), (2, -1, 1e-3), (3, 1, 50), (4, 0, 1))]], false));
+fixtures.Add(("near_line", [[H((0, 0, 1), (1, 1e-7, 1), (2, -1e-7, 1), (3, 0, 1))]], false));
+fixtures.Add(("near_flat_arc", [[H((0, 0, 1), (1, 2e-4, 1), (2, 2e-4, 1), (3, 0, 1))]], false));
+fixtures.Add(("line_then_arc", [[H((0, 0, 1), (1, 0, 1), (2, 0, 1), (3, 0, 1)), H((3, 0, 1), (4, 0, Math.Sqrt(0.5)), (4, 1, 1))]], false));
+fixtures.Add(("degree24", [[H(Enumerable.Range(0, 25).Select(i => ((double)i, Math.Sin(i * 0.7) * 2, 1.0 + (i % 3))).ToArray())]], false));
 fixtures.Add(("corner", [[H((0, 0, 1), (1, 1, 1), (2, 1, 1), (3, 0, 1)), H((3, 0, 1), (3.2, -1, 1), (4, -1.5, 1), (5, -0.5, 1))]], false));
 
-Console.WriteLine("fixture tolRel spans segs chordSegs ratio fallbacks bound/share maxResidual sampledSrcToFit sampledFitToSrc sampled/bound certs ms");
+Console.WriteLine("fixture tolRel spans segs chordSegs ratio fallbacks bound/share maxResidual/smoothJoints sampledSrcToFit sampledFitToSrc sampled/bound certs ms");
 bool allOk = true;
 foreach (var (name, loops, closed) in fixtures)
 {
@@ -39,21 +46,27 @@ foreach (var (name, loops, closed) in fixtures)
             var start = li > 0 ? (segs[^1].Bx, segs[^1].By) : (sp[0].Ex, sp[0].Ey);
             var end = closed && li == loop.Count - 1 ? (segs.Count > 0 && li > 0 ? FirstOf(segs, owner, s - li) : (sp[^1].Ex, sp[^1].Ey)) : (sp[^1].Ex, sp[^1].Ey);
             int before = segs.Count;
-            bound = Math.Max(bound, ArcFit.FitSpan(sp, start, end, share, exact, segs, stats));
+            bool smooth = li > 0 && ArcFit.SmoothJoin(loop[li - 1], sp);
+            bound = Math.Max(bound, ArcFit.FitSpan(sp, start, end, share, exact, segs, stats, smooth));
+            if (closed && li == loop.Count - 1 && ArcFit.SmoothJoin(sp, loop[0]))
+            {
+                int f = owner.IndexOf(s - li);
+                segs[f] = segs[f] with { SmoothStart = true };
+            }
             for (int i = before; i < segs.Count; i++) owner.Add(s);
         }
         sw.Stop();
-        var chords = new List<FitSeg>();
-        var cstats = new ArcFitStats();
-        for (int c = 0; c < spans.Count; c++)
-        {
-            var sp = spans[c];
-            var start = (sp[0].Ex, sp[0].Ey);
-            ArcFit.ChordSpan(sp, start, (sp[^1].Ex, sp[^1].Ey), share, chords, cstats);
-        }
+        int chordCount = spans.Sum(sp => Flatten(sp, share, 24));
         double residual = 0;
-        for (int i = 1; i < segs.Count; i++)
-            if (segs[i].SmoothStart) residual = Math.Max(residual, ArcFit.JointResidual(segs[i - 1], segs[i]));
+        int joints = 0;
+        for (int i = 0; i < segs.Count; i++)
+        {
+            if (!segs[i].SmoothStart) continue;
+            int prev = i - 1;
+            if (prev < 0 || owner[prev] < LoopStart(loops, owner[i])) prev = LoopEnd(owner, loops, owner[i]);
+            residual = Math.Max(residual, ArcFit.JointResidual(segs[prev], segs[i]));
+            joints++;
+        }
         double fwd = 0, back = 0;
         for (s = 0; s < spans.Count; s++)
         {
@@ -70,10 +83,44 @@ foreach (var (name, loops, closed) in fixtures)
         double sampled = Math.Max(fwd, back);
         bool ok = sampled <= bound && bound <= share;
         allOk &= ok;
-        Console.WriteLine($"{name} {rel:0e0} {spans.Count} {segs.Count} {chords.Count} {(double)segs.Count / chords.Count:0.000} {stats.Fallbacks} {bound / share:0.000} {residual:0.0e0} {fwd / share:0.000e0} {back / share:0.000e0} {sampled / bound:0.000} {stats.Certificates} {sw.Elapsed.TotalMilliseconds:0} {(ok ? "OK" : "VIOLATION")}");
+        Console.WriteLine($"{name} {rel:0e0} {spans.Count} {segs.Count} {chordCount} {(double)segs.Count / chordCount:0.000} {stats.Fallbacks} {bound / share:0.000} {residual:0.0e0}/{joints} {fwd / share:0.000e0} {back / share:0.000e0} {sampled / bound:0.000} {stats.Certificates} {sw.Elapsed.TotalMilliseconds:0} {(ok ? "OK" : "VIOLATION")}");
     }
 }
 Console.WriteLine(allOk ? "ALL OK" : "VIOLATIONS");
+
+static int Flatten(HPoint[] p, double eps, int depth)
+{
+    var a = (p[0].Ex, p[0].Ey); var b = (p[^1].Ex, p[^1].Ey);
+    double d = 0;
+    foreach (var q in p) d = Math.Max(d, LineDist((q.Ex, q.Ey), a, b));
+    if (d <= eps || depth == 0) return 1;
+    var (l, r) = ArcFit.Split(p, 0.5);
+    return Flatten(l, eps, depth - 1) + Flatten(r, eps, depth - 1);
+}
+
+static double LineDist((double X, double Y) p, (double X, double Y) a, (double X, double Y) b)
+{
+    double ex = b.X - a.X, ey = b.Y - a.Y, l2 = ex * ex + ey * ey;
+    double t = l2 > 0 ? Math.Clamp(((p.X - a.X) * ex + (p.Y - a.Y) * ey) / l2, 0, 1) : 0;
+    return Math.Sqrt(Math.Pow(p.X - a.X - ex * t, 2) + Math.Pow(p.Y - a.Y - ey * t, 2));
+}
+
+static int LoopStart(List<List<HPoint[]>> loops, int span)
+{
+    int s = 0;
+    foreach (var l in loops) { if (span < s + l.Count) return s; s += l.Count; }
+    return s;
+}
+
+static int LoopEnd(List<int> owner, List<List<HPoint[]>> loops, int span)
+{
+    int s = 0;
+    foreach (var l in loops) { if (span < s + l.Count) return owner.LastIndexOf(s + l.Count - 1); s += l.Count; }
+    return owner.Count - 1;
+}
+
+static HPoint[] HScaled(double k, params (double X, double Y, double W)[] p) =>
+    p.Select(q => new HPoint(Iv.Of(q.X * q.W * k), Iv.Of(q.Y * q.W * k), Iv.Of(q.W * k))).ToArray();
 
 static (double, double) FirstOf(List<FitSeg> segs, List<int> owner, int span)
 {
