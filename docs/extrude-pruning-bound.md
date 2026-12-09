@@ -23,7 +23,7 @@ Proof. The segment attaining `best` has `v = best <= U(best)`, so it is evaluate
 
 So a skipped opposite-side candidate that would have triggered parity has `v <= U(best)` and is never skipped. The traversal holds the running minimum `cur >= best`, and `U` is increasing, so it is enough to skip a node only when a lower bound on every `v` in it exceeds `U(cur)`.
 
-Lemma 1 compares values that the two paths compute for the same segment, so both paths must compute `profileSeg` identically. On the CPU, `SegDist2` is one method, and .NET neither contracts nor reassociates. On the GPU, the far branch has a single `profileSeg` call site, shared by the full loop and the traversal (section 7).
+Lemma 1 compares values that the two paths compute for the same segment, so both paths must compute `profileSeg` identically. On the CPU, `SegDist2` is one method, and .NET neither contracts nor reassociates. On the GPU, the far branch has a single `profileSeg` call site, shared by the full loop and the traversal, and its arithmetic is marked `precise` (section 7).
 
 ## 2. Reference geometry of a stored segment
 
@@ -46,7 +46,7 @@ because `E+-` lies on a radial line of `C`, and the curvature-form distance `|st
 
 ## 3. Lower bound on a computed `d2`
 
-**Arithmetic model.** Each `+`, `-` and `*` is correctly rounded, possibly contracted into an FMA. A sum of `n` product terms may be evaluated in any order: its error is at most `(n - 1) u` times the sum of the terms' magnitudes, plus each product's own error. Division and square root are within `10 u` (D3D11 allows 2.5 ulp for division, and Metal's fast math is of the same order). Other algebraic rewrites, such as distributing a product over a sum, are not covered (section 7). Every bound below holds under this model, so it does not depend on a backend keeping the source's evaluation order.
+**Arithmetic model.** Each `+`, `-` and `*` is correctly rounded, possibly contracted into an FMA. A sum of `n` product terms may be evaluated in any order: its error is at most `(n - 1) u` times the sum of the terms' magnitudes, plus each product's own error. Division and square root are within `10 u` (D3D11 allows 2.5 ulp for division, and Metal's fast math is of the same order). Other algebraic rewrites, such as distributing a product over a sum, are not covered (section 7). Every bound below holds under this model. The shader enforces a stricter one: the arithmetic of `profileSeg` and of the box test is `precise`, so it is neither contracted nor reordered (section 7).
 
 Let `D = dist(p, Γ)`, where `p` is the query as computed (the same in both paths). Assume the domain of section 5 and the conditions of section 6, which give:
 
@@ -91,10 +91,10 @@ So in the arc branch `sqrt(v) >= s (1 - 4.36 sqrt(u) - 350 u)`.
 
 | | `u` | `rho` allowed | `4.36 sqrt(u)` | rest | `ε0` | `ε` used |
 |---|---|---|---:|---:|---:|---:|
-| GPU | `2^-24` | `2^-18 hc` | `1.064e-3` | `5.1e-5` | `1.12e-3` | `2^-9 = 1.953e-3` |
+| GPU | `2^-24` | `2^-18 hc` | `1.064e-3` | `5.7e-5` | `1.13e-3` | `2^-9 = 1.953e-3` |
 | CPU | `2^-53` | `2^-30 hc` | `4.8e-8` | `2.8e-9` | `5.1e-8` | `2^-22 = 2.38e-7` |
 
-The `rho` term uses D3: `rho / (m S) <= rho / hc · 0.71 / 0.24 <= 3 rho / hc`. Double data from `Encode` has `rho` of a few `1e-16 hc`. Its `float` rounding perturbs `rho` by at most about `7 u hc = 2^-21.2 hc`, below the `2^-18` limit. The underflow terms of D4 are below `2^-30` relative to `D` (section 6), and the margin `ε / ε0 = 1.74` covers them.
+The `rho` term uses D3: `rho / (m S) <= rho / hc · 0.71 / 0.24 <= 3 rho / hc`. Double data from `Encode` has `rho` of a few `1e-16 hc`. Its `float` rounding perturbs `rho` by at most about `7 u hc = 2^-21.2 hc`, below the `2^-18` limit. The GPU column's rest includes the underflow charge of D4: `k k` flushed to zero adds at most `2^-35` to `A`, and the square root turns that into at most `sqrt(2^-35) = 2^-17.5 = 5.4e-6` in the denominator, which is at least 1 (section 6). The margin is `ε / ε0 = 1.73`.
 
 So for every segment in the node, `v >= (1 - ε)^2 D^2`.
 
@@ -136,7 +136,7 @@ A profile gets `nodeCount > 0` only if all of these hold, checked in double in t
   - `0.99 <= G <= 1.01`;
   - `rho <= 2^-18 hc` (GPU), `rho <= 2^-30 hc` (CPU).
 
-Magnitudes, for D4. In the domain `|w|, |x|, |y| <= 2^13 S`, so `r2 <= 2^27 S^2`, `|k| r2 <= 2^51 S`, `k k <= 2^48 / S^2` and `k^2 r2 <= 2^75`. With `S ∈ [2^-32, 2^32]` every intermediate is below `2^112`. Also `v <= 2^90`, far below the `1e30` sentinel (`2^99.7`). Underflow: in `float`, a product below `2^-126` loses at most `2^-126` absolute. In `A`, `k k` is multiplied by at most `2^27 S^2 <= 2^91`, which gives an absolute error below `2^-35` against a denominator of at least 1. In `st`, it is below `2^-126` against `|st| >= s >= 0.24 S >= 2^-35`. In the box test it is below `2^-148` (section 4).
+Magnitudes, for D4. In the domain `|w|, |x|, |y| <= 2^13 S`, so `r2 <= 2^27 S^2`, `|k| r2 <= 2^51 S`, `k k <= 2^48 / S^2` and `k^2 r2 <= 2^75`. With `S ∈ [2^-32, 2^32]` every intermediate is below `2^112`. Also `v <= 2^90`, far below the `1e30` sentinel (`2^99.7`). Underflow: in `float`, a product below `2^-126` loses at most `2^-126` absolute. In `A`, `k k` is multiplied by at most `2^27 S^2 <= 2^91`, which gives an absolute error below `2^-35` in `A`. Through the square root, this is at most `2^-17.5 = 5.4e-6` in the denominator, which is at least 1. That is charged in `ε0` (section 3). In `st`, it is below `2^-126` against `|st| >= s >= 0.24 S >= 2^-35`. In the box test it is below `2^-148` (section 4).
 
 Segment box. Take the box of `E+-`, `Ê+-` and the axis extrema of `Γ`. These are computed in double in the local frame, as `P(θ) = M + (sin θ / |k|) T^ + sgn(k) (2 sin^2(θ/2) / |k|) N^`, for `θ = +-H` and for each axis's extremum angle when it lies in `(-H, H)`, with `H = atan2(sinH^, cosH^)`. These are points of `C`, computed without cancellation as `k -> 0`. The box is widened by `w = 2^-40 (|Mx| + |My| + hc)`, which covers the double arithmetic:
 
@@ -146,14 +146,18 @@ Segment box. Take the box of `E+-`, `Ê+-` and the axis extrema of `Γ`. These a
 
 For the GPU the widened box is then rounded outward to `float`. Node boxes are unions of these. Nothing here uses the centre and radius as stored numbers, so near-flat arcs (tiny `k`) lose no precision.
 
-## 7. Assumptions and limits
+## 7. Enforcement on each backend, and limits
 
-- The arithmetic model of section 3: correct rounding with optional contraction and any summation order, and division and square root within `10 u`. A compiler that applies other algebraic rewrites to `profileSeg`, such as distributing products over sums, is not covered.
-- The far branch has one `profileSeg` call site. The full loop (`nodeCount = 0`, or a query outside the domain) and the traversal run through the same loop body, so they share compiled code. The in-grid branch has its own call site, but it never mixes with the far branch for one query. Equality with the 0.3.0 shader binary cannot be guaranteed on any backend, because the program text changed and the driver may compile it differently. Spec 6.4's native value comparison checks that.
+- In `profileSeg` and in the far loop's box test, every `+`, `-` and `*` is in a `precise` declaration. `dot` is written out as products, because SPIR-V `OpDot` does not carry the qualifier. shaderc turns `precise` into SPIR-V `NoContraction`, and SPIRV-Cross keeps it on every backend. The HLSL output declares each such operation as a `precise` temporary, which FXC must not reorder or contract ([HLSL variable syntax](https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-variable-syntax)). The GLSL 4.1 output does the same with GLSL `precise`. The MSL output calls `spvFAdd`, `spvFSub` and `spvFMul`, which are `[[clang::optnone]]` wrappers around `fma(a, b, 0)` and similar, so each operation is rounded on its own. `docs/research/extrude/bvh/shader` checks this on the real library: 39 `precise` statements in HLSL and GLSL, 41 wrapper calls in MSL, and no `dot` left in `profileSeg` or the box test.
+- Division and square root are not covered by `precise`. D3D11 and GLSL 4.x bound them at a few ulp, inside the `10 u` of section 3. Metal compiles the library with fast math by default (`newLibraryWithSource:options:` gets no options), and its fast `sqrt` and division accuracy is not something this derivation can rely on. **So on macOS the hierarchy is disabled: `nodeCount = 0` in the uniform row, and the full loop runs as today.** Enabling it on Metal needs either safe math for the library or `precise::sqrt` and `precise::divide` in the translated source. That is a separate, measured change.
+- The far branch has one `profileSeg` call site. The full loop (`nodeCount = 0`, or a query outside the domain) and the traversal run through the same loop body, so they share compiled code. The in-grid branch has its own call site, but it never mixes with the far branch for one query.
+- The `precise` qualifiers can change `profileSeg`'s results by an ulp compared with 0.3.0's compiled code, which may have contracted. This applies in the grid as well. Equality with the 0.3.0 binary was never guaranteed, because a changed program can compile differently. Spec 6.4's native value comparison measures it.
 - `cosH^ >= 1/8` excludes arcs above about 0.92 pi, which the shipped builder never makes. A stored profile with such arcs gets no hierarchy.
 - Flushing denormals to zero can only lower `tau` in the tie test, which keeps Lemma 1's `U` an upper bound. In the domain every `d2 >= (0.24 · 2^-32)^2 > 2^-69`, a normal `float`, so `cur` and `v` are never flushed.
 
 ## 8. Empirical checks (not a proof)
 
-- Float32 emulation of `profileSeg` on 32 fixtures: the three B-spline profiles as shipped chords and as bisection biarcs at 1e-4 and 1e-5, the `profile.mjs` set, the 0.3.0 numeric cases, a profile 1000 units from the origin, and one 1e-4 in size. Half the queries are near arc centres. The largest relative deficit of `sqrt(v)` against the double-precision distance to `Γ` is `3.45e-4`, near the centre of an arc on `blob40` biarcs. That is the `sqrt(u)` term of section 3 at `1.4 sqrt(u)`, below `ε0 = 1.12e-3`.
-- Hierarchy against the full loop, 110,000 points per fixture, about 42% outside the grid. The points include grid borders, node box faces, axis lines out to 100 `S`, and a radial spread out to 30 `S`. There are zero bitwise differences on the CPU (`double`). There are zero differences in value or sign decision in a float32 emulation of the shader's single-call-site far loop.
+Reproduce with `bash docs/research/extrude/bvh/run.sh` (Node 22 and a .NET 10 SDK; set `DOTNET` if it is not on the path). It writes `fixtures.json` from the research curve generators, then `equality_results.txt`, `epsilon_results.txt` and `shader_results.txt` next to the script. The translated shaders are in `shader_out/`.
+
+- Float32 emulation of `profileSeg` (`epsilon/`) on 32 fixtures: the three B-spline profiles as shipped chords and as bisection biarcs at 1e-4 and 1e-5, the `profile.mjs` set, the 0.3.0 numeric cases, a profile 1000 units from the origin, and one 1e-4 in size. Half the queries are near arc centres. The largest relative deficit of `sqrt(v)` against the double-precision distance to `Γ` is `3.45e-4`, near the centre of an arc on `blob40` biarcs. That is the `sqrt(u)` term of section 3 at `1.4 sqrt(u)`, below `ε0 = 1.13e-3`.
+- Hierarchy against the full loop (`equality/`): 110,000 points per fixture, 55% to 56% outside the grid. The points include grid borders, node box faces, axis lines out to 100 `S`, and a radial spread out to 30 `S`. There are zero bitwise differences on the CPU (`double`), using `ProfileField.Distance` itself. There are zero differences in value or sign decision in a float32 emulation of the shader's single-call-site far loop, reading the texels `WriteTexels` produces.

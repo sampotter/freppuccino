@@ -1,0 +1,4 @@
+SPIR-V 20948 bytes
+HLSL 10739 chars, precise statements 39
+MSL 12183 chars, spvFAdd/spvFSub/spvFMul calls 41
+GLSL410 10180 chars, precise statements 39

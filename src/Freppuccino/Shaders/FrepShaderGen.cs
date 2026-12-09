@@ -712,24 +712,26 @@ public static class FrepShaderGen
         void profileSeg(vec2 p, int t, inout float pos, inout float neg)
         {
             vec4 a = sceneTexel(t), b = sceneTexel(t + 1);
-            vec2 w = p - a.xy;
-            float x = dot(w, a.zw), y = a.z * w.y - a.w * w.x;
+            precise vec2 w = p - a.xy;
+            precise float x = w.x * a.z + w.y * a.w, y = a.z * w.y - a.w * w.x;
             float k = b.x, hc = b.y, ye = b.z;
-            float cosH = 1.0 - k * ye;
+            precise float cosH = 1.0 - k * ye;
             float ax = abs(x);
-            float d2, sg;
-            if (cosH * ax > hc * (1.0 - k * y))
+            precise float lhs = cosH * ax, rhs = hc * (1.0 - k * y);
+            precise float d2;
+            float sg;
+            if (lhs > rhs)
             {
-                vec2 v = vec2(ax - hc, y - ye);
-                d2 = dot(v, v);
+                precise vec2 v = vec2(ax - hc, y - ye);
+                d2 = v.x * v.x + v.y * v.y;
                 float fe = floor(b.w / 3.0);
                 float f = x > 0.0 ? fe - 1.0 : b.w - 3.0 * fe - 1.0;
                 sg = f != 0.0 ? f : (cosH * v.y - k * hc * v.x > 0.0 ? -1.0 : 1.0);
             }
             else
             {
-                float r2 = x * x + y * y;
-                float sd = (k * r2 - 2.0 * y) / (1.0 + sqrt(max(0.0, 1.0 - 2.0 * k * y + k * k * r2)));
+                precise float r2 = x * x + y * y;
+                precise float sd = (k * r2 - 2.0 * y) / (1.0 + sqrt(max(0.0, 1.0 - 2.0 * k * y + k * k * r2)));
                 d2 = sd * sd;
                 sg = sd < 0.0 ? -1.0 : 1.0;
             }
@@ -791,8 +793,9 @@ public static class FrepShaderGen
                     }
                     if (!tree || i >= nodeCount) break;
                     vec4 a = sceneTexel(nodeBase + 1 + 2 * i), b = sceneTexel(nodeBase + 2 + 2 * i);
-                    vec2 e = max(max(a.xy - p, p - a.zw), 0.0);
-                    if (dot(e, e) > min(pos, neg) * h.x) { i = int(b.x); continue; }
+                    precise vec2 e = max(max(a.xy - p, p - a.zw), 0.0);
+                    precise float be = e.x * e.x + e.y * e.y, bound = min(pos, neg) * h.x;
+                    if (be > bound) { i = int(b.x); continue; }
                     if (b.y > 0.0)
                     {
                         seg = int(b.z);
@@ -894,7 +897,7 @@ public static class FrepShaderGen
         var f = profile.Field;
         u.Vec4(f.GridX, f.GridY, f.Cell, f.SegmentCount)
          .Vec4(f.Nx, f.Ny, b + f.SegmentTexel, b + f.CellTexel)
-         .Vec4(b + f.ListTexel, 1e-12 * f.Cell * f.Cell, b + f.NodeTexel, atlas.Tree ? f.NodeCount : 0);
+         .Vec4(b + f.ListTexel, 1e-12 * f.Cell * f.Cell, b + f.NodeTexel, atlas.Tree && !OperatingSystem.IsMacOS() ? f.NodeCount : 0);
     }
 
     static void WarpUniforms(Uniforms u, SdWarp w)

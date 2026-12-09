@@ -1,0 +1,1 @@
+max relative deficit 3.453E-004 (GPU bound eps0 1.13e-3, eps 1.953e-3) at blob40_biarc_0.00001 k=-0.42442217 S=2.094586237720402 D=2.356 i=104
