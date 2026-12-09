@@ -1,0 +1,329 @@
+{
+ "tolerance": 2e-05,
+ "cases": [
+  {
+   "shift": 0.0,
+   "gap": 0.05,
+   "measured_width_over_tol": 82589.89526548774,
+   "created": 1,
+   "history": [
+    "FExtrude: 2116 line/arc segments in 2 loop(s), deviation bound 1.78E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.0,
+   "gap": 0.1,
+   "measured_width_over_tol": 82589.88643882563,
+   "created": 1,
+   "history": [
+    "FExtrude: 2116 line/arc segments in 2 loop(s), deviation bound 1.78E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.0,
+   "gap": 0.2,
+   "measured_width_over_tol": 82589.86878548971,
+   "created": 1,
+   "history": [
+    "FExtrude: 2116 line/arc segments in 2 loop(s), deviation bound 1.78E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.0,
+   "gap": 0.3,
+   "measured_width_over_tol": 82589.8511321384,
+   "created": 1,
+   "history": [
+    "FExtrude: 2116 line/arc segments in 2 loop(s), deviation bound 1.78E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.0,
+   "gap": 0.4,
+   "measured_width_over_tol": 82589.8334787715,
+   "created": 1,
+   "history": [
+    "FExtrude: 2116 line/arc segments in 1 loop(s), deviation bound 1.78E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.0,
+   "gap": 0.5,
+   "measured_width_over_tol": 82589.81582538916,
+   "created": 1,
+   "history": [
+    "FExtrude: 2116 line/arc segments in 1 loop(s), deviation bound 1.78E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.0,
+   "gap": 0.6,
+   "measured_width_over_tol": 82589.79817199137,
+   "created": 1,
+   "history": [
+    "FExtrude: 2116 line/arc segments in 1 loop(s), deviation bound 1.78E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.0,
+   "gap": 0.8,
+   "measured_width_over_tol": 82589.76286514886,
+   "created": 1,
+   "history": [
+    "FExtrude: 2116 line/arc segments in 1 loop(s), deviation bound 1.78E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.0,
+   "gap": 1.2,
+   "measured_width_over_tol": 82589.69225127803,
+   "created": 1,
+   "history": [
+    "FExtrude: 2116 line/arc segments in 1 loop(s), deviation bound 1.78E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.013,
+   "gap": 0.05,
+   "measured_width_over_tol": 56885.92239088299,
+   "created": 1,
+   "history": [
+    "FExtrude: 2118 line/arc segments in 2 loop(s), deviation bound 1.8E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.013,
+   "gap": 0.1,
+   "measured_width_over_tol": 56885.92022796723,
+   "created": 1,
+   "history": [
+    "FExtrude: 2118 line/arc segments in 2 loop(s), deviation bound 1.8E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.013,
+   "gap": 0.2,
+   "measured_width_over_tol": 56885.91590213363,
+   "created": 1,
+   "history": [
+    "FExtrude: 2118 line/arc segments in 2 loop(s), deviation bound 1.8E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.013,
+   "gap": 0.3,
+   "measured_width_over_tol": 56885.91157629696,
+   "created": 1,
+   "history": [
+    "FExtrude: 2118 line/arc segments in 2 loop(s), deviation bound 1.8E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.013,
+   "gap": 0.4,
+   "measured_width_over_tol": 56885.90725045724,
+   "created": 1,
+   "history": [
+    "FExtrude: 2118 line/arc segments in 2 loop(s), deviation bound 1.8E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.013,
+   "gap": 0.5,
+   "measured_width_over_tol": 56885.902924614325,
+   "created": 1,
+   "history": [
+    "FExtrude: 2118 line/arc segments in 1 loop(s), deviation bound 1.8E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.013,
+   "gap": 0.6,
+   "measured_width_over_tol": 56885.89859876844,
+   "created": 1,
+   "history": [
+    "FExtrude: 2118 line/arc segments in 1 loop(s), deviation bound 1.8E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.013,
+   "gap": 0.8,
+   "measured_width_over_tol": 56885.88994706751,
+   "created": 1,
+   "history": [
+    "FExtrude: 2118 line/arc segments in 1 loop(s), deviation bound 1.8E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.013,
+   "gap": 1.2,
+   "measured_width_over_tol": 56885.872643628696,
+   "created": 1,
+   "history": [
+    "FExtrude: 2118 line/arc segments in 1 loop(s), deviation bound 1.8E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.031,
+   "gap": 0.05,
+   "measured_width_over_tol": 57619.770627090504,
+   "created": 1,
+   "history": [
+    "FExtrude: 2118 line/arc segments in 2 loop(s), deviation bound 1.79E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.031,
+   "gap": 0.1,
+   "measured_width_over_tol": 57619.768628006816,
+   "created": 1,
+   "history": [
+    "FExtrude: 2118 line/arc segments in 2 loop(s), deviation bound 1.79E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.031,
+   "gap": 0.2,
+   "measured_width_over_tol": 57619.764629837206,
+   "created": 1,
+   "history": [
+    "FExtrude: 2118 line/arc segments in 2 loop(s), deviation bound 1.79E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.031,
+   "gap": 0.3,
+   "measured_width_over_tol": 57619.760631664794,
+   "created": 1,
+   "history": [
+    "FExtrude: 2118 line/arc segments in 2 loop(s), deviation bound 1.79E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.031,
+   "gap": 0.4,
+   "measured_width_over_tol": 57619.756633489334,
+   "created": 1,
+   "history": [
+    "FExtrude: 2118 line/arc segments in 1 loop(s), deviation bound 1.79E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.031,
+   "gap": 0.5,
+   "measured_width_over_tol": 57619.75263531089,
+   "created": 1,
+   "history": [
+    "FExtrude: 2118 line/arc segments in 1 loop(s), deviation bound 1.79E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.031,
+   "gap": 0.6,
+   "measured_width_over_tol": 57619.748637129545,
+   "created": 1,
+   "history": [
+    "FExtrude: 2118 line/arc segments in 1 loop(s), deviation bound 1.79E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.031,
+   "gap": 0.8,
+   "measured_width_over_tol": 57619.74064075796,
+   "created": 1,
+   "history": [
+    "FExtrude: 2118 line/arc segments in 1 loop(s), deviation bound 1.79E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.031,
+   "gap": 1.2,
+   "measured_width_over_tol": 57619.724647979405,
+   "created": 1,
+   "history": [
+    "FExtrude: 2118 line/arc segments in 1 loop(s), deviation bound 1.79E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.057,
+   "gap": 0.05,
+   "measured_width_over_tol": 58654.71306977844,
+   "created": 1,
+   "history": [
+    "FExtrude: 2114 line/arc segments in 2 loop(s), deviation bound 1.8E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.057,
+   "gap": 0.1,
+   "measured_width_over_tol": 58654.711303057564,
+   "created": 1,
+   "history": [
+    "FExtrude: 2114 line/arc segments in 2 loop(s), deviation bound 1.8E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.057,
+   "gap": 0.2,
+   "measured_width_over_tol": 58654.70776961381,
+   "created": 1,
+   "history": [
+    "FExtrude: 2114 line/arc segments in 2 loop(s), deviation bound 1.8E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.057,
+   "gap": 0.3,
+   "measured_width_over_tol": 58654.70423616736,
+   "created": 1,
+   "history": [
+    "FExtrude: 2114 line/arc segments in 2 loop(s), deviation bound 1.8E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.057,
+   "gap": 0.4,
+   "measured_width_over_tol": 58654.70070271812,
+   "created": 1,
+   "history": [
+    "FExtrude: 2114 line/arc segments in 1 loop(s), deviation bound 1.8E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.057,
+   "gap": 0.5,
+   "measured_width_over_tol": 58654.69716926605,
+   "created": 1,
+   "history": [
+    "FExtrude: 2114 line/arc segments in 1 loop(s), deviation bound 1.8E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.057,
+   "gap": 0.6,
+   "measured_width_over_tol": 58654.69363581119,
+   "created": 1,
+   "history": [
+    "FExtrude: 2114 line/arc segments in 1 loop(s), deviation bound 1.8E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.057,
+   "gap": 0.8,
+   "measured_width_over_tol": 58654.68656889336,
+   "created": 1,
+   "history": [
+    "FExtrude: 2114 line/arc segments in 1 loop(s), deviation bound 1.8E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "shift": 0.057,
+   "gap": 1.2,
+   "measured_width_over_tol": 58654.67243502429,
+   "created": 1,
+   "history": [
+    "FExtrude: 2114 line/arc segments in 1 loop(s), deviation bound 1.8E-05 (tolerance 2E-05)."
+   ]
+  }
+ ]
+}

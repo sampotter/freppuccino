@@ -128,7 +128,7 @@ The chord column is a replica of the 0.3.0 `Flatten` on the same spans and toler
 Results (51 rows, all OK):
 
 - **Bounds.** No sampled deviation exceeds the reported bound. The largest ratio is 0.972 (degree 24 at 1e-6); the free-form profiles sit at 0.73 to 0.86. Every bound is within the share.
-- **Weight rescaling.** The three weight fixtures give identical segment counts and bounds, as the projective forms require.
+- **Weight rescaling.** The three weight fixtures give identical segment counts and verdicts. Their bounds agree to a relative 1.7e-10, not bit for bit: the interval widths depend on the scale of the weights.
 - **Fallbacks.** The cusp and the zero-length end leg fall back to certified lines (1 fallback each) and succeed.
 - **Corner.** The corner joint is not marked smooth.
 - **Joint residual.** At smooth joints, the wrap included, the residual is at most `1.5e-12` rad, against a target of `1e-6`.
@@ -173,7 +173,7 @@ Spec 6.2 says to report a miss and stop before tuning, so these are the counts o
 - The degree-25 curve goes through the whole-profile retry and ends with the 0.3.0 chords.
 - The command reports the line pieces, the retry, and the largest tangent mismatch, which is at most `1.5e-13` rad.
 - The command is under one second except on blob40 (1.04 s) and ring60 (1.62 s, against 2.59 s for 0.3.0).
-- A zebra capture of blob40 in a union shows no visible difference from 0.3.0 at this view: the chord facets are below the stripe detail there.
+- A zebra capture of blob40, in a union with a far sphere so that FZebra stripes it, shows no visible difference from 0.3.0 at this view: the chord facets are below the stripe detail there.
 
 ### Frame time
 
@@ -201,5 +201,10 @@ Scene a is the extrusion alone, b adds a sphere beside it, and c is the smooth u
 - native12 is unchanged: its profile and shader library are the same as 0.3.0. Its spread (−4% to +11%) is within the two 0.3.0 runs' noise: the a6224ac rerun of native12 c is 3.6.
 
 ## 8. Not covered here
+
+- No Rhino input was found that makes a fitted profile fail `CheckTopology` while the chords pass, so the topology branch of the whole-profile retry has no fixture. Its retry machinery is the one the degree-25 case runs.
+  - `topo_sweep.py` puts a circular hole beside blob12 and blob40 at 32 places and 0.6–1.25 tol (448 cases). Below about 1 tol the region step rejects the input before fitting, as in 0.3.0. Above it the fit, within 0.35 tol, cannot reach the hole.
+  - `neck_sweep.py` narrows one loop to a neck of 0.025–0.6 tol in four shapes, and runs on both builds with the same outcomes. Necks up to 0.2 tol (`JoinShare`) are split into two loops by the region step. Wider ones fit without crossing.
+  - The only window left is a source gap between 0.2 and 0.7 tol where both fitted sides lean inward by more than half the gap at the same place.
 
 - The A shader (the hierarchy outside the grid) is not part of this build: it was slower in Rhino than the shader it replaces.
