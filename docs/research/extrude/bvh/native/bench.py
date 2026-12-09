@@ -12,7 +12,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LABEL = os.environ.get("FREPPUCCINO_BENCH_LABEL", "run")
 OUT = os.path.join(HERE, "results", LABEL)
 os.makedirs(OUT, exist_ok=True)
-RUNS = 4
+RUNS = int(os.environ.get("FREPPUCCINO_BENCH_RUNS", "3"))
+W, H = 1600, 900
 
 doc = Rhino.RhinoDoc.ActiveDoc
 log = []
@@ -109,7 +110,15 @@ def union(a, b, k):
 def view():
     v = doc.Views.Find("Perspective", False) or doc.Views.ActiveView
     doc.Views.ActiveView = v
-    v.Maximized = True
+    if not v.Floating:
+        v.Floating = True
+    for _ in range(4):
+        vp = v.ActiveViewport
+        dw, dh = W - vp.Size.Width, H - vp.Size.Height
+        if dw == 0 and dh == 0:
+            break
+        v.Size = System.Drawing.Size(v.Size.Width + dw, v.Size.Height + dh)
+        Rhino.RhinoApp.Wait()
     vp = v.ActiveViewport
     mode = Rhino.Display.DisplayModeDescription.FindByName("Freppuccino")
     vp.DisplayMode = mode
@@ -117,6 +126,92 @@ def view():
     vp.Camera35mmLensLength = 50
     doc.Views.Redraw()
     return v
+
+
+def frustum(vp):
+    try:
+        r = vp.GetFrustum()
+        return [float(x) for x in r[1:]]
+    except Exception as e:
+        return str(e)
+
+
+def adapter():
+    import ctypes
+    a = asm()
+    flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static
+    gpu = a.GetType("Freppuccino.Gpu.GpuBackends").GetField("d3d11", flags).GetValue(None)
+    if gpu is None:
+        return None
+    inst = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance
+    dev = int(gpu.GetType().GetField("device", inst).GetValue(gpu).ToInt64())
+    if dev == 0:
+        return None
+
+    def method(obj, index, *argtypes):
+        vtbl = ctypes.cast(obj, ctypes.POINTER(ctypes.c_void_p))[0]
+        fn = ctypes.cast(vtbl, ctypes.POINTER(ctypes.c_void_p))[index]
+        return ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, *argtypes)(fn)
+
+    class GUID(ctypes.Structure):
+        _fields_ = [("a", ctypes.c_uint32), ("b", ctypes.c_uint16), ("c", ctypes.c_uint16), ("d", ctypes.c_ubyte * 8)]
+
+    class DESC(ctypes.Structure):
+        _fields_ = [("Description", ctypes.c_wchar * 128), ("VendorId", ctypes.c_uint), ("DeviceId", ctypes.c_uint),
+                    ("SubSysId", ctypes.c_uint), ("Revision", ctypes.c_uint), ("DedicatedVideoMemory", ctypes.c_size_t),
+                    ("DedicatedSystemMemory", ctypes.c_size_t), ("SharedSystemMemory", ctypes.c_size_t),
+                    ("LuidLow", ctypes.c_uint32), ("LuidHigh", ctypes.c_int32)]
+
+    iid = GUID(0x54ec77fa, 0x1377, 0x44e6, (ctypes.c_ubyte * 8)(0x8c, 0x32, 0x88, 0xfd, 0x5f, 0x44, 0xc8, 0x4c))
+    dxgi = ctypes.c_void_p()
+    hr = method(dev, 0, ctypes.POINTER(GUID), ctypes.POINTER(ctypes.c_void_p))(dev, ctypes.byref(iid), ctypes.byref(dxgi))
+    if hr != 0:
+        return {"error": "QueryInterface IDXGIDevice %x" % (hr & 0xffffffff)}
+    ad = ctypes.c_void_p()
+    hr = method(dxgi.value, 7, ctypes.POINTER(ctypes.c_void_p))(dxgi.value, ctypes.byref(ad))
+    method(dxgi.value, 2)(dxgi.value)
+    if hr != 0:
+        return {"error": "GetAdapter %x" % (hr & 0xffffffff)}
+    d = DESC()
+    hr = method(ad.value, 8, ctypes.POINTER(DESC))(ad.value, ctypes.byref(d))
+    method(ad.value, 2)(ad.value)
+    if hr != 0:
+        return {"error": "GetDesc %x" % (hr & 0xffffffff)}
+    return {"description": d.Description, "vendor": "%04x" % d.VendorId, "device": "%04x" % d.DeviceId,
+            "dedicated_mb": d.DedicatedVideoMemory // (1 << 20), "luid": "%08x:%08x" % (d.LuidHigh & 0xffffffff, d.LuidLow)}
+
+
+def describe(prog_only=False):
+    a = asm()
+    flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static
+    gb = a.GetType("Freppuccino.Gpu.GpuBackends")
+    backends = {n: (gb.GetField(n, flags).GetValue(None) is not None) for n in ["d3d11", "gl", "metal"]}
+    data = a.GetType("Freppuccino.Scene.FrepScene").GetMethod("Get").Invoke(None, [doc])
+    try:
+        ad = adapter()
+    except Exception as e:
+        ad = {"error": str(e)}
+    out = {"adapter": ad, "backends": backends, "program": str(data.Program.Hash) if data.Program else None, "profiles": []}
+    atlas = data.Atlas
+    if atlas is not None:
+        out["atlas_height"] = atlas.Texture.Height
+        tp = atlas.GetType().GetProperty("Tree")
+        out["atlas_tree"] = bool(tp.GetValue(atlas)) if tp else None
+    inst = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance
+    for prim in data.Primitives:
+        pr = prim.Profile
+        if pr is None:
+            continue
+        f = pr.Field
+        e = {"hash": pr.Hash, "segments": f.SegmentCount, "grid": [f.Nx, f.Ny], "max_list": f.MaxList}
+        for name in ["NodeCount"]:
+            pp = f.GetType().GetProperty(name)
+            e[name] = pp.GetValue(f) if pp else None
+        for name in ["cpuTree", "gpuTree"]:
+            ff = f.GetType().GetField(name, inst)
+            e[name] = bool(ff.GetValue(f)) if ff else None
+        out["profiles"].append(e)
+    return out
 
 
 def history_tail(n=12):
@@ -141,8 +236,8 @@ def maxspeed(v):
 
 def capture(v, name):
     vc = Rhino.Display.ViewCapture()
-    vc.Width = 1600
-    vc.Height = 900
+    vc.Width = W
+    vc.Height = H
     bmp = vc.CaptureToBitmap(v)
     path = os.path.join(OUT, name + ".png")
     bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png)
@@ -150,7 +245,7 @@ def capture(v, name):
     return path
 
 
-results = {"label": LABEL, "scenes": {}}
+results = {"label": LABEL, "scenes": {}, "plugin": [str(x.GetName().Version) + " " + x.Location for x in System.AppDomain.CurrentDomain.GetAssemblies() if x.GetName().Name == "Freppuccino"]}
 try:
     profiles = json.load(open(os.path.join(HERE, "profiles.json")))
     cases = [(k, profile_curves(v)) for k, v in profiles.items()] + [("native12", native12())]
@@ -161,6 +256,9 @@ try:
         size = max(bb.Max.X - bb.Min.X, bb.Max.Y - bb.Min.Y)
         doc.ModelAbsoluteTolerance = 1e-5 * size
         for scene in ["a", "b", "c"]:
+            only = os.environ.get("FREPPUCCINO_BENCH_ONLY")
+            if only and "%s_%s" % (name, scene) not in only.split(","):
+                continue
             clear()
             ext = extrude([c.DuplicateCurve() for c in curves], 1.0)
             if scene in ("b", "c"):
@@ -172,6 +270,13 @@ try:
             entry = {"tolerance": doc.ModelAbsoluteTolerance, "size": size, "objects": len(list(doc.Objects)),
                      "viewport_px": [vp.Size.Width, vp.Size.Height], "extrusion_ids": [str(i) for i in ext]}
             entry["compile"] = wait_compiled(v)
+            vp = v.ActiveViewport
+            entry["viewport_px"] = [vp.Size.Width, vp.Size.Height]
+            entry["camera"] = [list(vp.CameraLocation), list(vp.CameraTarget), vp.Camera35mmLensLength]
+            entry["frustum"] = frustum(vp)
+            entry["scene"] = describe()
+            if entry["viewport_px"] != [W, H]:
+                raise Exception("viewport %s, expected %dx%d" % (entry["viewport_px"], W, H))
             entry["image"] = capture(v, "%s_%s" % (name, scene))
             entry["speed"] = maxspeed(v)
             results["scenes"]["%s_%s" % (name, scene)] = entry
