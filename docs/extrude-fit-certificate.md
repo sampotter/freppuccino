@@ -197,6 +197,8 @@ Spec 6.2 says to report a miss and stop before tuning, so these are the counts o
 
 Scene a is the extrusion alone, b adds a sphere beside it, and c is the smooth union of the two.
 
+These timings predate the primitive-order fix described in [extrude-hierarchy-outcome.md](extrude-hierarchy-outcome.md). Scenes b and c may compare different primitive orders and generated programs across runs. The single-object a scenes avoid that confounder and show about 2.5 to 4.1 times faster rendering for the free-form fixtures.
+
 - Free-form profiles render 2.3 to 4.2 times faster.
 - The cell lists shrink with the segment counts: the longest list is 43 / 52 / 72 against 235 / 171 / 122.
 - native12 is unchanged: its profile and shader library are the same as 0.3.0. Its spread (−4% to +11%) is within the two 0.3.0 runs' noise: the a6224ac rerun of native12 c is 3.6.

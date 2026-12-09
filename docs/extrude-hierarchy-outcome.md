@@ -1,15 +1,15 @@
 # FExtrude hierarchy (change A): native outcome
 
-Date: 2026-12-09. This records what happened to change A of [extrude-performance-spec.md](extrude-performance-spec.md) on the plugin. **A is not shipped.** The branch renders extrusions with the 0.3.0 shader library (aa09840). The builder still constructs the hierarchy, but the shader never reads it. Change B (certified biarcs, [extrude-fit-certificate.md](extrude-fit-certificate.md)) shipped and keeps its own disclosed performance exceptions. A is an unmet part of the implementation spec, not part of an accepted A+B result.
+Date: 2026-12-09. This records what happened to change A of [extrude-performance-spec.md](extrude-performance-spec.md) on the plugin. **GPU A is disabled.** The branch renders extrusions with the 0.3.0 shader library (aa09840). The builder still constructs the hierarchy and the CPU evaluator uses it, but the shader never reads it. Change B (certified biarcs, [extrude-fit-certificate.md](extrude-fit-certificate.md)) is implemented on the local branch and keeps its own disclosed performance exceptions; it has not been published as a release. GPU A is an unmet part of the implementation spec, not part of an accepted A+B result.
 
 All timings: Rhino 9, D3D11, RTX 5070 Ti laptop GPU, 1600x900 pinned floating viewport, `TestMaxSpeed` (100 frames), one warm-up run, then the median of three timed runs, reported as ms per frame. The harness is `docs/research/extrude/bvh/native/` (`bench.py`, `diag.py`, `run_native.ps1`). Results are in `results/<label>/`, and generated shaders are in `dxbc/`.
 
 ## 1. Summary
 
 - The spec's A (binary tree, one shared far call site, `precise` far path) was 51% to 56% slower than the 0.3.0 library. Building the candidate C# with the 0.3.0 library gives the baseline time, so the regression is entirely in the shader.
-- With the PoC's loop shape, a blocked scan, explicit `fma`, and explicit `precise`, no variant was consistently faster than the shipping shader across a fixed-order bracket.
+- The PoC loop shape did not establish a native performance win. In the later fixed-order brackets, the blocked scan and its explicit `fma` / `precise` variants showed no consistent win over the branch's baseline shader.
 - Work counters show the tree does cut far-field segment evaluations by 5x to 37x. Frame time does not follow those counts.
-- In the full scene shader, the `precise` qualifier on the bound reaches every operation in the extrusion path. That removes all multiply-add contraction there, and temporaries rise from 24 to 35.
+- The inspected full-scene blocked shader has no multiply-add instructions in the extrusion path, and temporaries rise from 24 to 35. Explicit `fma` restores many multiply-add instructions; control-only precision coverage still needs a separate audit (section 6).
 - The blocked and fma variants do not meet the certification requirement of a single shared far call site (section 6). Their images are diagnostic, not certified.
 
 ## 2. Measurement hazards found during the work
@@ -17,7 +17,7 @@ All timings: Rhino 9, D3D11, RTX 5070 Ti laptop GPU, 1600x900 pinned floating vi
 - **Primitive order.** `FrepScene` collects primitives with `OrderBy(o => o.Id)` (`Scene/FrepScene.cs`), so in a scene with an extrusion and a sphere, the random object Guids decide which comes first. Different orders generate different shader programs. Single-object `_a` scenes are unaffected. Timings of `_b`/`_c` scenes taken before the fix (all of sections 3 and 4) may compare different programs across runs, and that is a likely cause of the ring60_c counter drift between `diag_v2` and `diag_t1`. The harness now rebuilds a scene until the extrusion sorts first (`Guid.CompareTo`), fails if creation fails or 64 attempts miss, resets the CSG tree on clear, and records `primitive_kinds`, `ids`, the CSG node list, and the full fragment source (`<scene>.frag`). Product behaviour is unchanged.
 - **Diagnostic capture.** The counter build writes the selector number into the bottom pixel row, and `diag.py` keeps recapturing until the row matches. The first counter run without this captured one stale frame (blob12_a parity showed the previous selector). Counters are summed only over pixels whose calibration value is exact. That excludes the viewport title block and the stamp row: 1,436,992 of 1,440,000 pixels. Totals are for those pixels, not the whole viewport.
 - **Cache key.** The shader source cache did not include the diagnostic selector, so every selector compiled the same program until `DiagCounter` was added to the key (diagnostic builds only).
-- **Drift.** Brackets of the same program in separate Rhino sessions drifted by up to 11% (ring60_c: 249.6 and 277.7 ms). Only differences outside a same-session bracket are treated as measured.
+- **Drift.** Brackets of the same program in separate Rhino sessions drifted by up to 11% (ring60_c: 249.6 and 277.7 ms). Cross-program differences within the surrounding HEAD range do not establish an improvement. The runtime on/off comparisons run within one Rhino session, but also show drift.
 
 ## 3. Timings before the order fix (not fixed-order)
 
@@ -72,11 +72,11 @@ The counters are event counts, not equal-cost work. In poc, cutting far work by 
 Two further tests were not fixed-order:
 
 - **Ablations** (`abl_*`, a different renderer because the image changes; no counters): the far field evaluates only the seed segment, and also only one segment per grid cell. They leave blob12_b at 126 ms against 236 ms for pre-A, and native12_b at 3 ms. They cannot quantify any residual cost.
-- **Doubling** (`dup_*`, shipping B profiles): the far loop or the grid loop runs a second time in reverse. Since `profileSeg` only takes minimums, the PNGs are byte-identical. Doubling the far loop adds 29% to 43% within that program, and doubling the grid loop adds nothing. That is an incremental cost inside one compiled program. It does not bound what removing or replacing the loop would save.
+- **Doubling** (`dup_*`, B profiles): the far loop or the grid loop runs a second time in reverse. Since `profileSeg` only takes minimums, the PNGs are byte-identical. Doubling the far loop adds 29% to 43% in these runs, and doubling the grid loop adds nothing. These are comparisons between different compiled programs with the primitive-order confounder above. They do not isolate the original loop's cost or bound what removing or replacing it would save.
 
-## 5. Fixed-order brackets (shipping B profiles)
+## 5. Fixed-order brackets (B profiles)
 
-HEAD is the shipping shader. In each bracket the two HEAD fragments are byte-identical, the order is Extrude then Sphere, and every variant run carries the run-time switch.
+HEAD is the branch's baseline shader. Each bracket uses consecutive fresh Rhino sessions for HEAD, the variant, and HEAD again. The two HEAD fragments are byte-identical, the order is Extrude then Sphere, and every variant run carries the run-time switch.
 
 | ms/frame | HEAD | variant: on, off, on, off | HEAD again |
 |---|---|---|---|
@@ -103,7 +103,7 @@ HEAD is the shipping shader. In each bracket the two HEAD fragments are byte-ide
 | blocks + `fma` | 35 | 1629 | 103 precise, 5 unmarked | every extrusion-path op |
 | blocks + `fma` + explicit `precise` | 35 | 1624 | 115 precise, 5 unmarked | every extrusion-path op |
 
-- **Propagation from `bound`.** `precise` on `bound = min(pos, neg) * sigma` makes glslang mark everything feeding `pos` and `neg` as NoContraction, which is all of the inlined `profileSeg`. In the library build without `fma` there is no `mad` left at all.
+- **Propagation from `bound`.** `precise` on `bound = min(pos, neg) * sigma` reaches the distance arithmetic feeding `pos` and `neg`, but does not cover every control-only intermediate (next point). In the library build without `fma` there is no `mad` left at all.
 - **What propagation misses.** It does not reach values that only steer control flow. In `lib_blkfma`, `floor(b.w / 3.0)` on the sign path is compiled as a multiply by 0.333333, tagged precise but not an exact division. Explicit `precise` declarations in `profileSeg` (`lib_blkfmap`) turn it back into `div`, and keep 33 `fma` as `mad` instead of 21.
 - **Per-site lowering.** Even with explicit `precise`, the same `fma` is lowered differently at different inlined call sites (`cosH` is `mul`+`add` at the first `profileSeg` site and `mad` at later ones). The spec's bitwise argument that the accelerated loop and the full loop agree ([extrude-pruning-bound.md](extrude-pruning-bound.md) section 7) needs both to run the same code.
   - The spec A shader had one shared far call site.
@@ -114,5 +114,5 @@ HEAD is the shipping shader. In each bracket the two HEAD fragments are byte-ide
 
 - One shared far-field `profileSeg` call site, or a direct check of per-site arithmetic plus run-time on/off equality of values and signs.
 - Explicit `precise` on every `profileSeg` intermediate, including the sign and branch values, with `fma` only where the derivation permits it.
-- Fixed-order, same-session brackets against the shipping shader. Any candidate's on/off comparison should be done inside one program with the run-time switch.
-- A design whose full program is not larger than the shipping one. In every variant tried, the gain inside its own program was offset by its base cost.
+- Fixed-order brackets against the branch's baseline shader. Any candidate's on/off comparison should be done inside one program with the run-time switch.
+- A demonstrated improvement in full-frame time against the baseline. Program size and temporary counts are diagnostic evidence, not acceptance limits: a larger program could still be faster. The tested variants did not establish that improvement.
