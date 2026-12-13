@@ -42,6 +42,7 @@ public static class ShaderCompiler
         comp =>
         {
             Xc.MslBind(comp, stage, 0, 0, Uniforms.MetalIndex);
+            Xc.MslBind(comp, stage, 0, Uniforms.RowBinding, 0, Uniforms.MetalRowTexture, Uniforms.MetalRowSampler);
             Xc.MslBind(comp, stage, 0, (uint)Uniforms.SceneDataBinding, 0, Uniforms.MetalSceneTexture, Uniforms.MetalSceneSampler);
         });
     /// Uniform block -> cbuffer register(b0) (from the binding decoration).

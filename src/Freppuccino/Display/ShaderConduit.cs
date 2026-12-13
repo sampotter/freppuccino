@@ -18,7 +18,7 @@ public sealed class ShaderConduit : DisplayConduit
     /// Rhino draws the viewport title (view name, e.g. "Perspective" or a restored named view) in the top-left corner;
     /// the badge sits just below it so long names never run into it. Logical px, y down.
     const int TitleClearance = 28;
-    bool loggedFailure, loggedCap;
+    bool loggedFailure;
     Guid? early;
     bool earlyWroteDepth, earlyOwnOutlines;
     int earlySerial = -1;
@@ -102,11 +102,6 @@ public sealed class ShaderConduit : DisplayConduit
     (bool Drew, bool WroteDepth) DrawModel(IGpuBackend gpu, DisplayPipeline dp, RhinoDoc doc, bool curves, bool depth)
     {
         var scene = FrepScene.Get(doc);
-        if (scene.Dropped > 0 && !loggedCap)
-        {
-            RhinoApp.WriteLine($"Freppuccino: uniform budget full, {scene.Dropped} primitives not drawn");
-            loggedCap = true;
-        }
         // Control outlines first, so blends drawn over them hide what they cover. Captures (AI screenshots,
         // AiCapture.CleanCapture) show just the model.
         if (!AiCapture.Active && curves)
@@ -163,8 +158,8 @@ public sealed class ShaderConduit : DisplayConduit
     static bool DrawScene(IGpuBackend gpu, DisplayPipeline dp, RhinoDoc doc, FrepSceneData scene, bool depth)
     {
         var program = scene.Program!;
-        var uniforms = FrepShaderGen.SceneUniforms(dp.Viewport, scene, Selection.FrepSelection.DrawnRoots(doc));
-        gpu.SetSceneTexture(scene.Atlas?.Texture);
+        var uniforms = FrepShaderGen.SceneUniforms(dp.Viewport, scene, out var rows, Selection.FrepSelection.DrawnRoots(doc));
+        gpu.SetSceneTexture(scene.Atlas?.Texture, rows);
         if (DrawProgram(gpu, dp, program, uniforms, depth))
         {
             lastGood[doc.RuntimeSerialNumber] = program;

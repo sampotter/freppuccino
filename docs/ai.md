@@ -145,6 +145,6 @@ works via `VITE_OPENROUTER_BASE_URL`, e.g. a local stub that replays scripted to
 
 ## Limits
 
-- ~80 non-sphere primitives fit the shader's uniform budget (fewer with many operations); `get_scene` warns when some aren't drawn.
+- Large scenes store object data in a GPU texture. Complex operation trees can still increase shader compilation time and slow the viewport.
 - Each tool call is its own undo step, so undoing a whole AI build takes several Undos.
 - The model sees only the shader render. Non-F-rep Rhino geometry is invisible to it.

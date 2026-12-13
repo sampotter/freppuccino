@@ -19,7 +19,7 @@ foreach (var arg in args)
     int b = src.IndexOf("\"\"\";", a);
     var lib = src[a..b];
     for (int i = 2; i + 1 < parts.Length; i += 2) { var n = lib.Replace(parts[i], parts[i + 1]); if (n == lib) throw new Exception("no change " + parts[i]); lib = n; }
-    var glsl = "#version 450\nlayout(set = 0, binding = 1) uniform sampler2D sceneData;\nlayout(location = 0) in vec4 vg; layout(location = 1) in vec4 vn; layout(location = 2) in vec4 vl; layout(location = 3) in vec3 vq;\nlayout(location = 0) out vec4 o;\n" + lib + "\nvoid main() { o = vec4(sdExtrude(vq, 1.0, vg, vn, vl)); }\n";
+    var glsl = "#version 450\n#extension GL_EXT_control_flow_attributes : require\nlayout(set = 0, binding = 1) uniform sampler2D sceneData;\nlayout(location = 0) in vec4 vg; layout(location = 1) in vec4 vn; layout(location = 2) in vec4 vl; layout(location = 3) in vec3 vq;\nlayout(location = 0) out vec4 o;\n" + lib + "\nvoid main() { o = vec4(sdExtrude(vq, 1.0, vg, vn, vl)); }\n";
     var hlsl = ShaderCompiler.ToHlsl(ShaderCompiler.ToSpirv(glsl, ShaderStage.Fragment));
     File.WriteAllText(parts[0] + ".glsl", glsl);
     File.WriteAllText(parts[0] + ".hlsl", hlsl);

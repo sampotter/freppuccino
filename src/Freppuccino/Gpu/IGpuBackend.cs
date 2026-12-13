@@ -20,7 +20,7 @@ public interface IGpuBackend : IDisposable
 
     bool Building(ShaderSource program) => false;
 
-    void SetSceneTexture(SceneTexture? texture) { }
+    void SetSceneTexture(SceneTexture? texture, SceneTexture? rows) { }
 }
 
 public sealed record SceneTexture(float[] Texels, int Height, long Version)

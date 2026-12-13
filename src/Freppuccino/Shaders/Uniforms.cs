@@ -12,6 +12,10 @@ public sealed class Uniforms
     public const int MetalIndex = 30;
     public const int SceneDataBinding = 1, MetalSceneTexture = 30, MetalSceneSampler = 15;
 
+    public const int RowBinding = 2, MetalRowTexture = 29, MetalRowSampler = 14;
+
+    internal ReadOnlySpan<float> Values => CollectionsMarshal.AsSpan(data);
+
     readonly List<float> data = [];
 
     public Uniforms Vec4(double x, double y = 0, double z = 0, double w = 0)

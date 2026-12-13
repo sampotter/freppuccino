@@ -1,3 +1,4 @@
+using Freppuccino.Gpu;
 using System.Drawing;
 using System.Text;
 using Freppuccino.Csg;
@@ -11,8 +12,6 @@ using Rhino.Geometry;
 namespace Freppuccino.Shaders;
 
 /// Runtime-generated SDF scene from the CSG DAG, raymarched on a fullscreen triangle.
-/// Structure (prim kinds, tree shape) is baked into the source; parameters (camera, prims, colors, warp frames, per-node blend k)
-/// are uniforms, so moving primitives/axes or editing blends/warp params/colors never recompiles.
 /// map(): emitted lazily from the roots. A value = (operand, point context): context 0 is p; each warp node opens a new context
 /// (its warped point) for its subtree, so a subtree shared by different warps is emitted once per context, else once.
 /// Root = hard min over parentless prims/nodes. Missing leaves (hidden prims or nodes/deleted/over budget) are dropped at
@@ -22,8 +21,6 @@ namespace Freppuccino.Shaders;
 /// the smin/smax weight (a smooth union's fillet fades between them); difference keeps the base's color; warps keep the child's.
 public static class FrepShaderGen
 {
-    /// Uniform header = 8 vec4 rows; the rest of Uniforms.MaxBytes is data: prim rows, prim colors packed 4 per row,
-    /// warp rows, then blend k's packed 4 per row.
     const int HeaderRows = 9; // ..., bound, zebraCfg, selColor
 
     /// Rows of root "selected" flags at the end of the data (24 exact bits per float, 96 per row), sized from the
@@ -64,14 +61,6 @@ public static class FrepShaderGen
     static int KRows(int nodes) => (nodes + 3) / 4;
     /// Rows holding the colors of <paramref name="prims"/> primitives (one packed 0xRRGGBB float each, 4 per row).
     public static int ColorRows(int prims) => (prims + 3) / 4;
-    /// Rows left for prims (geometry + color rows) once every node's k / warp rows have a slot.
-    public static int PrimRowBudget(FrepTree tree) =>
-        MaxDataRows - KRows(tree.Nodes.Count(n => !n.Op.IsWarp())) - tree.Nodes.Sum(n => n.Hidden ? 0 : WarpRows(n.Op))
-        - MatrixNodes(tree).Count() * Placement.ShaderRows
-        // Selection flags: roots are some of the nodes and prims, and there are fewer prims than data rows.
-        - SelRows(tree.Nodes.Count + Uniforms.MaxBytes / 16);
-
-    /// Nodes whose transform M gets uniform rows (P⁻¹-style, 4 rows each), in row order: visible, usable matrix.
     static IEnumerable<FrepNode> MatrixNodes(FrepTree tree) =>
         tree.Nodes.Where(n => !n.Hidden && n.HasMatrix && Placement.TryRows(n.M, out _));
 
@@ -85,16 +74,17 @@ public static class FrepShaderGen
     static readonly Dictionary<string, ShaderSource> cache = [];
 
     /// GLSL call evaluating one primitive whose rows start at <paramref name="row"/> at point <paramref name="p"/>.
-    static string Term(SdPrimitive prim, int row, string p)
+    static string Term(SdPrimitive prim, int row, string p, bool batch = false)
     {
         var kind = prim.Kind;
-        if (kind == SdKind.Sphere) return $"sdSphere({p}, u.data[{row}])";
-        string o = $"u.data[{row}]", x = $"u.data[{row + 1}]", y = $"u.data[{row + 2}]";
+        string At(int i) => batch ? $"sceneRow(baseRow + {i})" : $"sceneRow({row + i})";
+        string o = At(0), x = At(1), y = At(2);
+        if (kind == SdKind.Sphere) return $"sdSphere({p}, {o})";
         if (kind == SdKind.Ellipsoid)
             return $"sdEllipsoid(toLocal({p}, {o}, {x}, {y}), vec3({o}.w, {x}.w, {y}.w))";
         // z.xyz = third row of A⁻¹, z.w = σ_min(A). Distance times σ_min stays Lipschitz 1 in world space.
-        string z = $"u.data[{row + 3}]";
-        string q = $"toLocalAffine({p}, {o}, {x}, {y}, {z})";
+        string z = At(3);
+        string q = batch && kind == SdKind.Extrude ? "localPoint" : $"toLocalAffine({p}, {o}, {x}, {y}, {z})";
         string sd = kind switch
         {
             SdKind.Box => $"sdBox({q}, vec3({o}.w, {x}.w, {y}.w))",
@@ -103,7 +93,7 @@ public static class FrepShaderGen
             SdKind.Cone => $"sdCappedCone({q}, {o}.w, {x}.w, {y}.w)",
             SdKind.Pyramid => $"sdPyramidScaled({q}, {o}.w, {x}.w)",
             SdKind.User => UserTerm(prim, row + 4, q, $"vec3({o}.w, {x}.w, {y}.w)"),
-            SdKind.Extrude => $"sdExtrude({q}, {o}.w, u.data[{row + 4}], u.data[{row + 5}], u.data[{row + 6}])",
+            SdKind.Extrude => $"sdExtrude({q}, {o}.w, {At(4)}, {At(5)}, {At(6)})",
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
         return $"({sd}) * {z}.w";
@@ -113,7 +103,7 @@ public static class FrepShaderGen
     static string UserTerm(SdPrimitive prim, int row, string q, string b)
     {
         var program = prim.Fn?.Program ?? throw new ArgumentException("FFunction without a compiled program", nameof(prim));
-        string Slot(int i) => $"u.data[{row + i / 4}].{"xyzw"[i % 4]}";
+        string Slot(int i) => $"sceneRow({row + i / 4}).{"xyzw"[i % 4]}";
         var args = string.Concat(Enumerable.Range(1, program.Params.Length).Select(i => ", " + Slot(i)));
         return $"max({UserFnName(program)}({q}{args}) / {Slot(0)}, sdBox({q}, {b}))";
     }
@@ -136,7 +126,7 @@ public static class FrepShaderGen
         }
         """;
 
-    /// <paramref name="ids"/> parallel to <paramref name="prims"/>; prims must fit <see cref="PrimRowBudget"/>.
+    /// <paramref name="ids"/> parallel to <paramref name="prims"/>.
     /// <paramref name="liveWarps"/>: warp node ids whose reference geometry resolved. Returns Program = null if the root is empty;
     /// Ks (k slot order) and Warps (warp row order) for <see cref="SceneUniforms"/>.
     /// Roots: the non-empty roots in map() order (selection flags follow it).
@@ -194,7 +184,7 @@ public static class FrepShaderGen
         int contexts = 1;
         static string Suffix(int c) => c == 0 ? "" : $"_{c}";
         static string Point(int c) => c == 0 ? "p" : $"q{c}";
-        static string Row(int r) => $"u.data[{r}]";
+        static string Row(int r) => $"sceneRow({r})";
 
         string? Eval(FrepOperand o, int c)
         {
@@ -214,7 +204,7 @@ public static class FrepShaderGen
             var v = $"p{i}{Suffix(c)}";
             var term = Term(prims[i], primRow[i], Point(c));
             map.Append($"    float {v} = {term};\n");
-            color.Append($"    vec4 {v} = vec4(unpackColor(u.data[{cBase + i / 4}].{"xyzw"[i % 4]}), {term});\n");
+            color.Append($"    vec4 {v} = vec4(unpackColor(sceneRow({cBase + i / 4}).{"xyzw"[i % 4]}), {term});\n");
             return v;
         }
 
@@ -290,7 +280,7 @@ public static class FrepShaderGen
             {
                 if (n.Operands.Length == 0 || Eval(n.Operands[0], c) is not { } shifted) return null;
                 int off = kSlot[id];
-                var ok = $"u.data[{kBase + off / 4}].{"xyzw"[off % 4]}";
+                var ok = $"sceneRow({kBase + off / 4}).{"xyzw"[off % 4]}";
                 map.Append($"    float {v} = {shifted} - {ok};\n");
                 color.Append($"    vec4 {v} = vec4({shifted}.rgb, {shifted}.w - {ok});\n");
                 return v;
@@ -298,7 +288,7 @@ public static class FrepShaderGen
 
             var terms = n.Operands.Select(o => Eval(o, c)).ToList();
             int slot = kSlot[id];
-            var k = $"u.data[{kBase + slot / 4}].{"xyzw"[slot % 4]}";
+            var k = $"sceneRow({kBase + slot / 4}).{"xyzw"[slot % 4]}";
             bool started = false, added = false;
             for (int i = 0; i < terms.Count; i++)
             {
@@ -356,7 +346,7 @@ public static class FrepShaderGen
                 repeatFn.Add(rep.Id);
             }
             int slot = kSlot[blend.Id];
-            string k = $"u.data[{kBase + slot / 4}].{"xyzw"[slot % 4]}";
+            string k = $"sceneRow({kBase + slot / 4}).{"xyzw"[slot % 4]}";
             string rows = $"{Row(r)}, {Row(r + 1)}, {Row(r + 2)}, {Row(r + 3)}, {Row(r + 4)}";
             string p = Point(c);
             map.Append($$"""
@@ -401,50 +391,96 @@ public static class FrepShaderGen
         }
 
         var referenced = tree.Nodes.SelectMany(n => n.Operands).ToHashSet();
-        var roots = new List<string>();
+        var roots = new List<(string Name, int Flag)>();
         var rootOps = new List<FrepOperand>();
-        for (int i = 0; i < prims.Count; i++)
-            if (!referenced.Contains(FrepOperand.Object(ids[i])) && Eval(FrepOperand.Object(ids[i]), 0) is { } v)
+        int selBase = kBase + KRows(ks.Count);
+        map.Append("    s = 1e20;\n");
+        bool batchExtrude = false;
+        for (int i = 0; i < prims.Count;)
+        {
+            if (referenced.Contains(FrepOperand.Object(ids[i]))) { i++; continue; }
+            int end = i + 1;
+            var prim = prims[i];
+            if (prim.Kind != SdKind.User)
+                while (end < prims.Count && prims[end].Kind == prim.Kind && !referenced.Contains(FrepOperand.Object(ids[end]))) end++;
+            int count = end - i;
+            if (count < 6)
             {
-                roots.Add(v);
-                rootOps.Add(FrepOperand.Object(ids[i]));
+                for (; i < end; i++)
+                    if (Eval(FrepOperand.Object(ids[i]), 0) is { } v)
+                    {
+                        roots.Add((v, rootOps.Count));
+                        rootOps.Add(FrepOperand.Object(ids[i]));
+                    }
+                continue;
             }
+            batchExtrude |= prim.Kind == SdKind.Extrude;
+            string name = $"batch{i}";
+            roots.Add((name, -1));
+            map.Append($"    float {name} = 1e30;\n");
+            color.Append($"    vec4 {name} = vec4(1e30);\n");
+            Both($"    [[dont_unroll]] for (int j = 0; j < {count}; j++)\n    {{\n" +
+                 $"        int baseRow = {primRow[i]} + {Rows(prim)} * j;\n");
+            map.Append($"        int flag = {rootOps.Count} + j;\n" +
+                       $"        int bits = int(sceneRow({selBase} + flag / 96)[(flag / 24) % 4]);\n" +
+                       $"        bool chosen = (bits & (1 << (flag % 24))) != 0;\n");
+            if (prim.Kind == SdKind.Extrude)
+            {
+                Both("""
+                            vec3 localPoint = toLocalAffine(p, sceneRow(baseRow), sceneRow(baseRow + 1), sceneRow(baseRow + 2), sceneRow(baseRow + 3));
+                            vec4 grid = sceneRow(baseRow + 4);
+                            vec2 offset = localPoint.xy - grid.xy;
+                            vec2 gap = max(-offset, offset - grid.z * sceneRow(baseRow + 5).xy);
+                            float lower = max(gap.x, gap.y) * sceneRow(baseRow + 3).w;
+
+                    """);
+                map.Append($"        if (lower > {name} && (!chosen || lower > s)) continue;\n");
+                color.Append($"        if (lower > {name}.w) continue;\n");
+            }
+            Both($"        float value = {Term(prim, 0, "p", true)};\n");
+            map.Append($"        {name} = min({name}, value);\n" +
+                       $"        if (chosen) s = min(s, value);\n");
+            color.Append($"        int pi = {i} + j;\n" +
+                         $"        vec3 rgb = unpackColor(sceneRow({cBase} + pi / 4)[pi % 4]);\n" +
+                         $"        {name} = cmin({name}, vec4(rgb, value), 0.0);\n");
+            Both("    }\n");
+            for (; i < end; i++) rootOps.Add(FrepOperand.Object(ids[i]));
+        }
         foreach (var n in tree.Nodes)
             if (!referenced.Contains(FrepOperand.Node(n.Id)) && Eval(FrepOperand.Node(n.Id), 0) is { } v)
             {
-                roots.Add(v);
+                roots.Add((v, rootOps.Count));
                 rootOps.Add(FrepOperand.Node(n.Id));
             }
         if (roots.Count == 0) return (null, ks, warps, rootOps);
 
-        // Distance to the selected roots: flags are bits of the last data rows (24 per float, 96 per row), one per root.
-        int selBase = kBase + KRows(ks.Count);
-        map.Append("    s = 1e20;\n");
-        for (int i = 0; i < roots.Count; i++)
+        foreach (var (name, i) in roots)
         {
+            if (i < 0) continue;
             double scale = 1.0 / (1 << (i % 24)); // exact power of two
-            map.Append($"    if (mod(floor(u.data[{selBase + i / 96}].{"xyzw"[i / 24 % 4]} * {scale.ToString("R", System.Globalization.CultureInfo.InvariantCulture)}), 2.0) > 0.5) s = min(s, {roots[i]});\n");
+            map.Append($"    if (mod(floor(sceneRow({selBase + i / 96}).{"xyzw"[i / 24 % 4]} * {scale.ToString("R", System.Globalization.CultureInfo.InvariantCulture)}), 2.0) > 0.5) s = min(s, {name});\n");
         }
 
-        map.Append($"    float d = {roots[0]};\n");
-        color.Append($"    vec4 c = {roots[0]};\n");
-        foreach (var r in roots.Skip(1))
+        map.Append($"    float d = {roots[0].Name};\n");
+        color.Append($"    vec4 c = {roots[0].Name};\n");
+        foreach (var (r, _) in roots.Skip(1))
         {
             map.Append($"    d = min(d, {r});\n");
             color.Append($"    c = cmin(c, {r}, 0.0);\n");
         }
 
-        int dataRows = selBase + SelRows(roots.Count);
-        bool extrude = memo.Keys.Any(k => !k.Item1.IsNode && index.TryGetValue(k.Item1.ObjectId, out var pi) && prims[pi].Kind == SdKind.Extrude);
+        int dataRows = selBase + SelRows(rootOps.Count);
+        bool extrude = batchExtrude || memo.Keys.Any(k => !k.Item1.IsNode && index.TryGetValue(k.Item1.ObjectId, out var pi) && prims[pi].Kind == SdKind.Extrude);
         var key = dataRows + "\n" + extrude + "\n" + string.Join(",", fns.Keys) + "\n" + helpers + "\n" + map + "\n" + color;
         if (!cache.TryGetValue(key, out var src))
         {
             var userFns = string.Concat(fns.Values.Select(f => f.Glsl(UserFnName(f)).TrimEnd() + "\n"));
             cache[key] = src = new ShaderSource(Vertex, Fragment(dataRows, userFns, helpers.ToString(), map.ToString(), color.ToString(), extrude))
             {
-                Layout = Layout(prims, warps.Select(id => tree.Find(id)!.Op), ks.Count, mRow.Count, roots.Count),
+                Layout = Layout(prims, warps.Select(id => tree.Find(id)!.Op), ks.Count, mRow.Count, rootOps.Count),
                 Background = true,
                 SceneData = extrude,
+                RowTexture = dataRows > MaxDataRows,
             };
         }
         return (src, ks, warps, rootOps);
@@ -475,15 +511,9 @@ public static class FrepShaderGen
             vec4 bound;      // xyz center, w radius: sphere enclosing the (warped) scene + smooth-union growth; w <= 0 = empty
             vec4 zebraCfg;   // FZebra on unions: x = stripe count (0 = off), y = 1 vertical / 0 horizontal, z/w = colors (0xRRGGBB)
             vec4 selColor;   // rgb selection color, w = selection band width (screen px)
-            // prims, then prim colors (packed 0xRRGGBB floats, 4 per row), then warp rows (see opTwist/opBend/opRepeat),
-            // then node blend k's (4 per row)
-            // sphere: 1 row  (xyz center, w radius s)
-            // ellipsoid: 3 rows (xyz origin, w r.x), (xyz unit X axis, w r.y), (xyz unit Y axis, w r.z); Z = X × Y
-            // others: 4 rows (xyz origin, w P.x), (xyz A⁻¹ row 0, w P.y), (xyz A⁻¹ row 1, w P.z), (xyz A⁻¹ row 2, w σ_min(A))
-            //   box b = P; torus t = P.xy; cylinder h, r; cone h, r1, r2; pyramid h, s; function b = P (clip box)
-            // function: + ceil((1 + params) / 4) rows: L, then param values (declaration order), packed xyzw
-            vec4 data[{{dataRows}}];
+            {{(dataRows <= MaxDataRows ? $"vec4 data[{dataRows}];" : "")}}
         } u;
+        {{(dataRows <= MaxDataRows ? "#define sceneRow(i) u.data[i]" : RowTextureDecl)}}
 
         const vec3 GREY = vec3(0.78);
 
@@ -705,6 +735,11 @@ public static class FrepShaderGen
         }
         """;
 
+    const string RowTextureDecl = """
+        layout(set = 0, binding = 2) uniform sampler2D sceneRows;
+        vec4 sceneRow(int i) { return texelFetch(sceneRows, ivec2(i & 1023, i >> 10), 0); }
+        """;
+
     const string ExtrudeDecl = "layout(set = 0, binding = 1) uniform sampler2D sceneData;";
 
     const string ExtrudeLib = """
@@ -758,28 +793,40 @@ public static class FrepShaderGen
         {
             float pos = 1e30, neg = 1e30;
             int segBase = int(n.z);
-            vec2 c = floor((p - g.xy) / g.z);
-            if (c.x >= 0.0 && c.y >= 0.0 && c.x < n.x && c.y < n.y)
+            vec2 uv = (p - g.xy) / g.z;
+            vec2 c = floor(uv);
+            vec4 cell = vec4(0.0, g.w, 0.0, 0.0);
+            bool exterior = any(lessThan(c, vec2(0.0))) || any(greaterThanEqual(c, n.xy));
+            if (!exterior)
+                cell = sceneTexel(int(n.w) + int(c.y) * int(n.x) + int(c.x));
+            else if (l.z > 0.0)
             {
-                vec4 cell = sceneTexel(int(n.w) + int(c.y) * int(n.x) + int(c.x));
-                int start = int(cell.x), count = int(cell.y), listBase = int(l.x);
-                for (int j = 0; j < count; j++)
+                vec2 q = uv * (2.0 / n.xy) - 1.0;
+                bool horizontal = abs(q.x) >= abs(q.y);
+                float major = horizontal ? q.x : q.y;
+                float inv = 1.0 / abs(major);
+                float u = (horizontal ? q.y : q.x) * inv * 0.5 + 0.5;
+                int side = (horizontal ? 0 : 2) + (major < 0.0 ? 1 : 0);
+                int band = min(int(inv * l.w), int(l.w) - 1);
+                int sector = int(clamp(u * l.z, 0.0, l.z - 1.0));
+                cell = sceneTexel(int(n.w) + int(n.x) * int(n.y) + (side * int(l.w) + band) * int(l.z) + sector);
+            }
+            int start = int(cell.x), count = int(cell.y);
+            for (int j = 0; j < count; j++)
+            {
+                int idx = int(cell.w) + j;
+                if (cell.w < 0.0)
                 {
                     int e = start + j;
-                    vec4 q = sceneTexel(listBase + (e >> 2));
-                    int m = e & 3;
-                    float idx = m == 0 ? q.x : m == 1 ? q.y : m == 2 ? q.z : q.w;
-                    profileSeg(p, segBase + 2 * int(idx), pos, neg);
+                    vec4 q = sceneTexel(int(l.x) + (e >> 2));
+                    idx = int(q[e & 3]);
                 }
-            }
-            else
-            {
-                int count = int(g.w);
-                for (int j = 0; j < count; j++) profileSeg(p, segBase + 2 * j, pos, neg);
+                profileSeg(p, segBase + 2 * idx, pos, neg);
             }
             float best = min(pos, neg);
             float sg = pos < neg ? 1.0 : -1.0;
-            if (abs(pos - neg) <= 2e-5 * best + l.y) sg = profileInside(p, segBase, int(g.w)) ? -1.0 : 1.0;
+            if (exterior && l.z > 0.0) return sqrt(best);
+            [[branch]] if (abs(pos - neg) <= 2e-5 * best + l.y) sg = profileInside(p, segBase, int(g.w)) ? -1.0 : 1.0;
             return sg * sqrt(best);
         }
         float sdExtrude(vec3 q, float h, vec4 g, vec4 n, vec4 l)
@@ -790,8 +837,28 @@ public static class FrepShaderGen
         }
     """;
 
-    /// <paramref name="selectedRoots"/>: roots drawn with the selection band.
-    public static byte[] SceneUniforms(RhinoViewport vp, FrepSceneData scene, IReadOnlyCollection<FrepOperand>? selectedRoots = null)
+    sealed record RowCache(FrepSceneData Scene, double[] Mask, SceneTexture Texture);
+    static RowCache? lastRows;
+    static long rowVersion;
+
+    static SceneTexture PackRows(FrepSceneData scene, double[] mask)
+    {
+        if (lastRows is { } last && ReferenceEquals(scene, last.Scene) && mask.AsSpan().SequenceEqual(last.Mask))
+            return last.Texture;
+        var u = new Uniforms();
+        WriteRows(u, scene, mask);
+        var rows = u.Values;
+        const int stride = SceneTexture.Width * 4;
+        int height = (rows.Length + stride - 1) / stride;
+        if (height > SceneTexture.MaxHeight) throw new InvalidOperationException("Scene exceeds the GPU texture size limit");
+        var data = new float[height * stride];
+        rows.CopyTo(data);
+        var texture = new SceneTexture(data, height, Interlocked.Increment(ref rowVersion));
+        lastRows = new RowCache(scene, mask, texture);
+        return texture;
+    }
+
+    public static byte[] SceneUniforms(RhinoViewport vp, FrepSceneData scene, out SceneTexture? rows, IReadOnlyCollection<FrepOperand>? selectedRoots = null)
     {
         vp.GetFrustum(out var l, out var r, out var b, out var t, out var near, out var far);
         var persp = vp.IsPerspectiveProjection;
@@ -812,6 +879,21 @@ public static class FrepShaderGen
             PackColor(Display.FrepSettings.ZebraColor1), PackColor(Display.FrepSettings.ZebraColor2));
         var sc = Rhino.ApplicationSettings.AppearanceSettings.SelectedObjectColor;
         u.Vec4(sc.R / 255.0, sc.G / 255.0, sc.B / 255.0, SelectionBandPx);
+        var mask = new double[4 * SelRows(scene.Roots.Count)];
+        if (selectedRoots is { Count: > 0 })
+        {
+            if (selectedRoots.Count > 8 && selectedRoots is not IReadOnlySet<FrepOperand>)
+                selectedRoots = selectedRoots.ToHashSet();
+            for (int i = 0; i < scene.Roots.Count; i++)
+                if (selectedRoots.Contains(scene.Roots[i])) mask[i / 24] += 1 << (i % 24);
+        }
+        rows = scene.Program?.RowTexture == true ? PackRows(scene, mask) : null;
+        if (rows == null) WriteRows(u, scene, mask);
+        return u.ToBytes();
+    }
+
+    static void WriteRows(Uniforms u, FrepSceneData scene, double[] mask)
+    {
         // Same order as Compile(): prim rows, colors, warp rows, node transforms, k's, then root selection flags.
         foreach (var prim in scene.Primitives)
         {
@@ -851,12 +933,7 @@ public static class FrepShaderGen
         var ks = scene.Ks;
         for (int i = 0; i < ks.Count; i += 4)
             u.Vec4(ks[i], i + 1 < ks.Count ? ks[i + 1] : 0, i + 2 < ks.Count ? ks[i + 2] : 0, i + 3 < ks.Count ? ks[i + 3] : 0);
-        var mask = new double[4 * SelRows(scene.Roots.Count)];
-        if (selectedRoots is { Count: > 0 })
-            for (int i = 0; i < scene.Roots.Count; i++)
-                if (selectedRoots.Contains(scene.Roots[i])) mask[i / 24] += 1 << (i % 24);
         for (int i = 0; i < mask.Length; i += 4) u.Vec4(mask[i], mask[i + 1], mask[i + 2], mask[i + 3]);
-        return u.ToBytes();
     }
 
     static void ExtrudeRows(Uniforms u, SdPrimitive prim, ProfileAtlas? atlas)
@@ -869,7 +946,7 @@ public static class FrepShaderGen
         var f = profile.Field;
         u.Vec4(f.GridX, f.GridY, f.Cell, f.SegmentCount)
          .Vec4(f.Nx, f.Ny, b + f.SegmentTexel, b + f.CellTexel)
-         .Vec4(b + f.ListTexel, 1e-12 * f.Cell * f.Cell, b + f.NodeTexel, atlas.Tree && !OperatingSystem.IsMacOS() ? f.NodeCount : 0);
+         .Vec4(b + f.ListTexel, 1e-12 * f.Cell * f.Cell, f.Sectors, ProfileField.Bands);
     }
 
     static void WarpUniforms(Uniforms u, SdWarp w)

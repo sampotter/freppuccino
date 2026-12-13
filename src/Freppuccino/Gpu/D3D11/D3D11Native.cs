@@ -158,9 +158,9 @@ static unsafe class D3D11Native
         ((delegate* unmanaged<IntPtr, IntPtr, float*, void>)Vt(c)[Ctx_ClearRenderTargetView])(c, rtv, col);
     }
 
-    public static void UpdateSubresource(IntPtr c, IntPtr res, ReadOnlySpan<byte> data)
+    public static void UpdateSubresource(IntPtr c, IntPtr res, ReadOnlySpan<byte> data, uint pitch = 0)
     {
-        fixed (byte* p = data) ((delegate* unmanaged<IntPtr, IntPtr, uint, void*, void*, uint, uint, void>)Vt(c)[Ctx_UpdateSubresource])(c, res, 0, null, p, 0, 0);
+        fixed (byte* p = data) ((delegate* unmanaged<IntPtr, IntPtr, uint, void*, void*, uint, uint, void>)Vt(c)[Ctx_UpdateSubresource])(c, res, 0, null, p, pitch, 0);
     }
 
     public static void VSSetConstantBuffer(IntPtr c, uint slot, IntPtr b) => ((delegate* unmanaged<IntPtr, uint, uint, IntPtr*, void>)Vt(c)[Ctx_VSSetConstantBuffers])(c, slot, 1, &b);

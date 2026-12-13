@@ -10,10 +10,16 @@ public sealed unsafe class GlBackend : IGpuBackend
 {
     const uint PreferredBinding = 30;
 
+    sealed class TextureSlot
+    {
+        public uint DataTex;
+        public long DataVersion = -1;
+    }
+
     sealed class Context
     {
-        public uint Vao, Ubo, DataTex;
-        public long DataVersion = -1;
+        public uint Vao, Ubo;
+        public readonly TextureSlot Profiles = new(), Rows = new();
         public readonly Dictionary<string, uint> Programs = [];
     }
 
@@ -23,13 +29,17 @@ public sealed unsafe class GlBackend : IGpuBackend
     readonly HashSet<string> logged = [];
     uint binding = uint.MaxValue;
     uint unit = uint.MaxValue;
-    SceneTexture? sceneTexture;
+    SceneTexture? sceneTexture, sceneRows;
 
-    public void SetSceneTexture(SceneTexture? texture) => sceneTexture = texture;
-
-    bool UploadData(Context ctx)
+    public void SetSceneTexture(SceneTexture? texture, SceneTexture? rows)
     {
-        if (sceneTexture is not { } t) return false;
+        sceneTexture = texture;
+        sceneRows = rows;
+    }
+
+    bool UploadData(TextureSlot ctx, SceneTexture? source)
+    {
+        if (source is not { } t) return false;
         if (ctx.DataVersion == t.Version && ctx.DataTex != 0) return true;
         if (t.Height > GetInteger(MAX_TEXTURE_SIZE))
         {
@@ -102,15 +112,29 @@ public sealed unsafe class GlBackend : IGpuBackend
         bool depth = glIsEnabled(DEPTH_TEST) != 0, blend = glIsEnabled(BLEND) != 0, cull = glIsEnabled(CULL_FACE) != 0, stencil = glIsEnabled(STENCIL_TEST) != 0;
         bool depthMask = GetInteger(DEPTH_WRITEMASK) != 0;
         int polygonMode = GetInteger(POLYGON_MODE);
-        bool data = program.SceneData;
-        int oldActive = 0, oldTex = 0, oldSampler = 0;
-        if (data)
+        bool data = program.SceneData || program.RowTexture;
+        int oldActive = data ? GetInteger(ACTIVE_TEXTURE) : 0;
+        (uint Texture, uint Sampler) Save(uint slot)
         {
-            oldActive = GetInteger(ACTIVE_TEXTURE);
-            glActiveTexture(TEXTURE0 + unit);
-            oldTex = GetInteger(TEXTURE_BINDING_2D);
-            oldSampler = GetInteger(SAMPLER_BINDING);
+            glActiveTexture(TEXTURE0 + slot);
+            return ((uint)GetInteger(TEXTURE_BINDING_2D), (uint)GetInteger(SAMPLER_BINDING));
         }
+        void Restore(uint slot, (uint Texture, uint Sampler) state)
+        {
+            glActiveTexture(TEXTURE0 + slot);
+            glBindTexture(TEXTURE_2D, state.Texture);
+            glBindSampler(slot, state.Sampler);
+        }
+        bool Bind(uint slot, TextureSlot target, SceneTexture? texture)
+        {
+            glActiveTexture(TEXTURE0 + slot);
+            if (!UploadData(target, texture)) return false;
+            glBindSampler(slot, 0);
+            glBindTexture(TEXTURE_2D, target.DataTex);
+            return true;
+        }
+        var oldProfiles = program.SceneData ? Save(unit) : default;
+        var oldRows = program.RowTexture ? Save(unit - 1) : default;
         glGetError();
 
         try
@@ -124,12 +148,8 @@ public sealed unsafe class GlBackend : IGpuBackend
                 fixed (byte* p = full) glBufferData(UNIFORM_BUFFER, Uniforms.MaxBytes, p, DYNAMIC_DRAW);
                 glBindBufferBase(UNIFORM_BUFFER, binding, ctx.Ubo);
             }
-            if (data)
-            {
-                if (!UploadData(ctx)) return false;
-                glBindSampler(unit, 0);
-                glBindTexture(TEXTURE_2D, ctx.DataTex);
-            }
+            if (program.SceneData && !Bind(unit, ctx.Profiles, sceneTexture)) return false;
+            if (program.RowTexture && !Bind(unit - 1, ctx.Rows, sceneRows)) return false;
             glUseProgram(prog);
             glBindVertexArray(ctx.Vao);
             glDisable(DEPTH_TEST);
@@ -153,13 +173,9 @@ public sealed unsafe class GlBackend : IGpuBackend
             Set(STENCIL_TEST, stencil);
             glDepthMask(depthMask ? (byte)1 : (byte)0);
             if (polygonMode != 0) glPolygonMode(FRONT_AND_BACK, (uint)polygonMode);
-            if (data)
-            {
-                glActiveTexture(TEXTURE0 + unit);
-                glBindTexture(TEXTURE_2D, (uint)oldTex);
-                glBindSampler(unit, (uint)oldSampler);
-                glActiveTexture((uint)oldActive);
-            }
+            if (program.SceneData) Restore(unit, oldProfiles);
+            if (program.RowTexture) Restore(unit - 1, oldRows);
+            if (data) glActiveTexture((uint)oldActive);
         }
         if (glGetError() is var err and not 0) LogOnce("glerr:" + err, $"Freppuccino OpenGL: GL error 0x{err:X4} during draw");
         return true;
@@ -205,13 +221,15 @@ public sealed unsafe class GlBackend : IGpuBackend
             int blocks = 0;
             glGetProgramiv(prog, ACTIVE_UNIFORM_BLOCKS, &blocks);
             for (uint i = 0; i < blocks; i++) glUniformBlockBinding(prog, i, binding);
-            if (src.SceneData)
+            void SetSampler(string sampler, uint slot)
             {
-                var name = Encoding.ASCII.GetBytes("sceneData\0");
+                var name = Encoding.ASCII.GetBytes(sampler + "\0");
                 int loc;
                 fixed (byte* n = name) loc = glGetUniformLocation(prog, n);
-                if (loc >= 0) glProgramUniform1i(prog, loc, (int)unit);
+                if (loc >= 0) glProgramUniform1i(prog, loc, (int)slot);
             }
+            if (src.SceneData) SetSampler("sceneData", unit);
+            if (src.RowTexture) SetSampler("sceneRows", unit - 1);
             ctx.Programs[src.Hash] = prog;
             prog = 0;
             return ctx.Programs[src.Hash];

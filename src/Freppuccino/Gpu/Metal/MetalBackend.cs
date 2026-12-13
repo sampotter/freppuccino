@@ -31,15 +31,21 @@ public sealed unsafe class MetalBackend : IGpuBackend
         selSetFragmentTexture = Sel("setFragmentTexture:atIndex:"), selSetFragmentSampler = Sel("setFragmentSamplerState:atIndex:");
     const nuint PixelFormatRgba32Float = 125;
 
-    SceneTexture? sceneTexture;
+    SceneTexture? sceneTexture, sceneRows;
+    IntPtr rowTex;
+    long rowVersion = -1;
     IntPtr dataTex, sampler;
     long dataVersion = -1;
 
-    public void SetSceneTexture(SceneTexture? texture) => sceneTexture = texture;
-
-    bool BindData(IntPtr enc)
+    public void SetSceneTexture(SceneTexture? texture, SceneTexture? rows)
     {
-        if (sceneTexture is not { } t) return false;
+        sceneTexture = texture;
+        sceneRows = rows;
+    }
+
+    bool BindData(IntPtr enc, SceneTexture? source, ref IntPtr texture, ref long version, nuint index, nuint samplerIndex)
+    {
+        if (source is not { } t) return false;
         if (t.Height > SceneTexture.MaxHeight) { Log("scene data texture is too tall"); return false; }
         if (sampler == IntPtr.Zero)
         {
@@ -48,24 +54,24 @@ public sealed unsafe class MetalBackend : IGpuBackend
             finally { Release(ref sd); }
             if (sampler == IntPtr.Zero) { Log("scene data sampler allocation failed"); return false; }
         }
-        if (dataVersion != t.Version || dataTex == IntPtr.Zero)
+        if (version != t.Version || texture == IntPtr.Zero)
         {
-            Release(ref dataTex);
-            dataVersion = -1;
+            Release(ref texture);
+            version = -1;
             var pool = objc_autoreleasePoolPush();
             try
             {
                 var desc = Send(Class("MTLTextureDescriptor"), selTexDesc, PixelFormatRgba32Float, (nuint)SceneTexture.Width, (nuint)t.Height, (byte)0);
-                dataTex = Send(device, selNewTexture, desc);
+                texture = Send(device, selNewTexture, desc);
             }
             finally { objc_autoreleasePoolPop(pool); }
-            if (dataTex == IntPtr.Zero) { Log("scene data texture allocation failed"); return false; }
+            if (texture == IntPtr.Zero) { Log("scene data texture allocation failed"); return false; }
             fixed (float* p = t.Texels)
-                Send(dataTex, selReplaceRegion, new MtlRegion { Width = SceneTexture.Width, Height = (nuint)t.Height, Depth = 1 }, 0, p, (nuint)(SceneTexture.Width * 16));
-            dataVersion = t.Version;
+                Send(texture, selReplaceRegion, new MtlRegion { Width = SceneTexture.Width, Height = (nuint)t.Height, Depth = 1 }, 0, p, (nuint)(SceneTexture.Width * 16));
+            version = t.Version;
         }
-        Send(enc, selSetFragmentTexture, dataTex, (nuint)SceneTexture.MetalTexture);
-        Send(enc, selSetFragmentSampler, sampler, (nuint)SceneTexture.MetalSampler);
+        Send(enc, selSetFragmentTexture, texture, index);
+        Send(enc, selSetFragmentSampler, sampler, samplerIndex);
         return true;
     }
 
@@ -88,7 +94,8 @@ public sealed unsafe class MetalBackend : IGpuBackend
             var pso = Pipeline(program, MetalPassFormat.Default);
             if (pso == IntPtr.Zero) return false;
             if (dss == IntPtr.Zero && (dss = BuildDepthStencil()) == IntPtr.Zero) return false;
-            if (program.SceneData && !BindData(enc)) return false;
+            if (program.SceneData && !BindData(enc, sceneTexture, ref dataTex, ref dataVersion, SceneTexture.MetalTexture, SceneTexture.MetalSampler)) return false;
+            if (program.RowTexture && !BindData(enc, sceneRows, ref rowTex, ref rowVersion, Uniforms.MetalRowTexture, Uniforms.MetalRowSampler)) return false;
 
             Send(enc, selSetPso, pso);
             Send(enc, selSetDss, dss);
@@ -209,6 +216,8 @@ public sealed unsafe class MetalBackend : IGpuBackend
         psos.Clear(); functions.Clear(); errors.Clear(); psoErrors.Clear();
         Release(ref dss);
         Release(ref dataTex);
+        Release(ref rowTex);
+        rowVersion = -1;
         Release(ref sampler);
         dataVersion = -1;
         device = IntPtr.Zero;

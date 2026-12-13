@@ -51,6 +51,8 @@ public sealed class ProfileField
     public int Nx { get; }
     public int Ny { get; }
     public int MaxList { get; }
+    public int Sectors { get; }
+    public const int Bands = 16;
 
     public ProfileField(IReadOnlyList<IReadOnlyList<ProfileArc>> loops, double pad = 0.25)
     {
@@ -91,15 +93,20 @@ public sealed class ProfileField
             Ny = Math.Max(1, (int)Math.Ceiling(h / Cell));
             GridX = minX - p - (Nx * Cell - w) / 2;
             GridY = minY - p - (Ny * Cell - h) / 2;
-            listBudget = 4 * (MaxTexels - 2 * segs.Length - Nx * Ny);
+            Sectors = segs.Length >= 12 && res >= 16 && pad >= 0.125 ? Pow2(res) : 0;
+            int cells = Nx * Ny + 4 * Sectors * Bands;
+            listBudget = 4 * (MaxTexels - 2 * segs.Length - cells);
             if (listBudget < segs.Length) throw new ArgumentException("profile exceeds the scene texture budget", nameof(loops));
-            cellStart = new int[Nx * Ny];
-            cellCount = new int[Nx * Ny];
-            cellSeed = new int[Nx * Ny];
+            cellStart = new int[cells];
+            cellCount = new int[cells];
+            cellSeed = new int[cells];
             var flat = new List<int>();
             try
             {
                 Build(0, 0, Pow2(Math.Max(Nx, Ny)), all, flat);
+                if (Sectors > 0)
+                    for (int side = 0; side < 4; side++)
+                        BuildExterior(side, 0, Sectors, 0, Bands, all, flat);
             }
             catch (OverBudget) when (res > 1)
             {
@@ -253,25 +260,9 @@ public sealed class ProfileField
         if (ix >= Nx || iy >= Ny) return;
         if (span == 1)
         {
-            var survivors = new HashSet<int>();
-            const int sub = 4;
-            double sc = Cell / sub;
-            for (int sy = 0; sy < sub; sy++)
-                for (int sx = 0; sx < sub; sx++)
-                    foreach (var i in Candidates(GridX + ix * Cell + (sx + 0.5) * sc, GridY + iy * Cell + (sy + 0.5) * sc, sc * Math.Sqrt(0.5), parent))
-                        survivors.Add(i);
-            int c = iy * Nx + ix;
-            cellStart[c] = flat.Count;
-            cellCount[c] = survivors.Count;
-            var ordered = survivors.OrderBy(i => i).ToArray();
-            double cx = GridX + (ix + 0.5) * Cell, cy = GridY + (iy + 0.5) * Cell, near = double.MaxValue;
-            foreach (var i in ordered)
-            {
-                double d2 = SegDist2(segs[i], cx, cy, out _);
-                if (d2 < near) { near = d2; cellSeed[c] = i; }
-            }
-            flat.AddRange(ordered);
-            if (flat.Count > listBudget) throw new OverBudget();
+            double x = GridX + ix * Cell, y = GridY + iy * Cell;
+            StoreCell(iy * Nx + ix, new(x + Cell / 2, y + Cell / 2), parent, flat,
+                new(x, y), new(x + Cell, y), new(x, y + Cell), new(x + Cell, y + Cell));
             return;
         }
         double size = span * Cell;
@@ -281,6 +272,89 @@ public sealed class ProfileField
         Build(ix + half, iy, half, mine, flat);
         Build(ix, iy + half, half, mine, flat);
         Build(ix + half, iy + half, half, mine, flat);
+    }
+
+    void BuildExterior(int side, int u, int width, int v, int height, int[] parent, List<int> flat)
+    {
+        double cx = GridX + Nx * Cell / 2, cy = GridY + Ny * Cell / 2;
+        Corner Point(double i, double j)
+        {
+            double a = i * (2.0 / Sectors) - 1, b = (side & 1) == 0 ? 1 : -1;
+            double dx = (side < 2 ? b : a) * Nx * Cell / 2;
+            double dy = (side < 2 ? a : b) * Ny * Cell / 2;
+            return j == 0 ? new(dx, dy, true) : new(cx + dx * (Bands / j), cy + dy * (Bands / j));
+        }
+        int index = Nx * Ny + (side * Bands + v) * Sectors + u;
+        bool leaf = width == 1 && height == 1;
+        var mine = StoreCell(leaf ? index : -1, Point(u + width * 0.5, v + height * 0.5), parent, flat,
+            Point(u, v), Point(u + width, v), Point(u, v + height), Point(u + width, v + height));
+        if (leaf) return;
+        int w = Math.Max(1, width / 2), h = Math.Max(1, height / 2);
+        for (int j = v; j < v + height; j += h)
+            for (int i = u; i < u + width; i += w)
+                BuildExterior(side, i, w, j, h, mine, flat);
+    }
+
+    readonly record struct Corner(double X, double Y, bool Direction = false);
+
+    int[] StoreCell(int cell, Corner center, int[] parent, List<int> flat, Corner a, Corner b, Corner c, Corner d)
+    {
+        int seed = parent[0];
+        double best = double.PositiveInfinity;
+        foreach (var i in parent)
+        {
+            double dist = SegDist2(segs[i], center.X, center.Y, out _);
+            if (dist < best) { best = dist; seed = i; }
+        }
+        var (px, py) = ClosestPoint(segs[seed], center);
+        double size = Cell * Math.Max(Nx, Ny);
+        double slack = 2e-6 * size * size;
+        bool Possible(in Seg t, Corner q)
+        {
+            if (q.Direction)
+            {
+                double along = q.X * t.Tx + q.Y * t.Ty, across = q.Y * t.Tx - q.X * t.Ty;
+                return (t.Mx - px) * q.X + (t.My - py) * q.Y + Math.Abs(along) * t.Hc + Math.Max(0, across * t.Ye) >= -slack;
+            }
+            double ex = q.X - px, ey = q.Y - py;
+            return SegDist2(t, q.X, q.Y, out _) <= (ex * ex + ey * ey) * 1.00003 + slack;
+        }
+        int start = flat.Count;
+        foreach (var i in parent)
+            if (i == seed || Possible(segs[i], a) || Possible(segs[i], b) || Possible(segs[i], c) || Possible(segs[i], d))
+                flat.Add(i);
+        if (cell < 0)
+        {
+            var result = new int[flat.Count - start];
+            flat.CopyTo(start, result, 0, result.Length);
+            flat.RemoveRange(start, flat.Count - start);
+            return result;
+        }
+        if (flat.Count > listBudget) throw new OverBudget();
+        cellStart[cell] = start;
+        cellCount[cell] = flat.Count - start;
+        cellSeed[cell] = seed;
+        return [];
+    }
+
+    static Vec ClosestPoint(in Seg s, Corner center)
+    {
+        double dx = center.X - s.Mx, dy = center.Y - s.My;
+        double x = dx * s.Tx + dy * s.Ty, y = s.Tx * dy - s.Ty * dx;
+        double r = 1 - s.K * y;
+        double wx, wy;
+        if ((1 - s.K * s.Ye) * Math.Abs(x) > s.Hc * r)
+        {
+            wx = Math.CopySign(s.Hc, x);
+            wy = s.Ye;
+        }
+        else
+        {
+            double kx = s.K * x, len = Math.Sqrt(r * r + kx * kx);
+            wx = len > 0 ? x / len : 0;
+            wy = len + r > 0 ? wx * kx / (len + r) : 0;
+        }
+        return new(s.Mx + s.Tx * wx - s.Ty * wy, s.My + s.Ty * wx + s.Tx * wy);
     }
 
     int[] Candidates(double cx, double cy, double rho, int[] parent)
@@ -443,14 +517,14 @@ public sealed class ProfileField
         return inside;
     }
 
-    int BaseTexels => 2 * segs.Length + Nx * Ny + (lists.Length + 3) / 4;
+    int BaseTexels => 2 * segs.Length + cellStart.Length + (lists.Length + 3) / 4;
     public int NodeCount => gpuTree ? nodeSkip.Length : 0;
     public int TexelCount(bool tree) => BaseTexels + (tree && gpuTree ? 1 + 2 * nodeSkip.Length : 0);
     public int NodeTexel => BaseTexels;
 
     public int SegmentTexel => 0;
     public int CellTexel => 2 * segs.Length;
-    public int ListTexel => CellTexel + Nx * Ny;
+    public int ListTexel => CellTexel + cellStart.Length;
 
     public void WriteTexels(float[] dst, int baseTexel, bool tree)
     {
@@ -462,7 +536,9 @@ public sealed class ProfileField
         }
         for (int c = 0; c < cellStart.Length; c++)
         {
-            dst[o++] = cellStart[c]; dst[o++] = cellCount[c]; dst[o++] = cellSeed[c]; dst[o++] = 0;
+            int start = cellStart[c], count = cellCount[c], first = lists[start];
+            dst[o++] = start; dst[o++] = count; dst[o++] = cellSeed[c];
+            dst[o++] = lists[start + count - 1] == first + count - 1 ? first : -1;
         }
         for (int j = 0; j < lists.Length; j++) dst[o + j] = lists[j];
         if (!tree || !gpuTree) return;

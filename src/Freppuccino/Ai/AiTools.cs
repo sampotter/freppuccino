@@ -120,8 +120,6 @@ public static partial class AiTools
         if (Display.FrepSettings.Zebra) result["zebra"] = true;
         var drawn = FrepScene.Get(doc);
         var warnings = new List<string>();
-        if (drawn.Dropped is > 0 and var dropped)
-            warnings.Add($"{dropped} primitives are not drawn: the viewport shader is full. Use fewer primitives.");
         if (drawn.FailedFunctions > 0)
             warnings.Add($"{drawn.FailedFunctions} functions are not drawn: their code has errors (ok: false; see get_function).");
         if (Display.ShaderConduit.ShaderError(doc) != null)
