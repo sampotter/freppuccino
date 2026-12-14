@@ -30,8 +30,6 @@ function modeRows(scene: SceneNode[], selection: Set<Id>, clicked: ModeRow): Mod
 }
 
 /**
- * Browser tree (Fusion 360 browser / CATIA spec tree). Primitives are leaves; operation nodes
- * nest their operands. Click selects, Ctrl/Cmd+click toggles, Shift+click adds.
  * Shared operands (DAG) show under each parent and expand/collapse together.
  */
 export function SceneTree(props: {
@@ -43,6 +41,29 @@ export function SceneTree(props: {
 }) {
   // Collapsed rather than expanded, so new operation nodes start open.
   const [collapsed, setCollapsed] = useState<Set<Id>>(new Set())
+  const anchor = useRef<string | null>(null)
+  const selectRow = (id: Id, path: string, event?: MouseEvent) => {
+    const toggle = event?.ctrlKey || event?.metaKey
+    if (event?.shiftKey && props.selection.size) {
+      const rows: { id: Id; path: string }[] = []
+      const visit = (node: SceneNode, path: string) => {
+        if (!node.missing) rows.push({ id: node.id, path })
+        if (!collapsed.has(node.id)) node.children?.forEach((child, i) => visit(child, childPath(path, i, child)))
+      }
+      props.nodes.forEach((node) => visit(node, node.id))
+      let start = rows.findIndex((row) => row.path === anchor.current && props.selection.has(row.id))
+      if (start < 0) start = rows.findIndex((row) => props.selection.has(row.id))
+      const end = rows.findIndex((row) => row.path === path)
+      if (start >= 0 && end >= 0) {
+        anchor.current = rows[start].path
+        const range = rows.slice(Math.min(start, end), Math.max(start, end) + 1)
+        props.onSelect([...new Set(range.map((row) => row.id))], toggle ? 'add' : 'replace')
+        return
+      }
+    }
+    anchor.current = path
+    props.onSelect([id], toggle ? 'toggle' : 'replace')
+  }
   const toggle = (id: Id) =>
     setCollapsed((prev) => {
       const next = new Set(prev)
@@ -167,6 +188,7 @@ export function SceneTree(props: {
             node={node}
             depth={0}
             {...props}
+            onSelectRow={selectRow}
             path={node.id}
             parent={null}
             index={i}
@@ -358,6 +380,10 @@ function subtreeIds(node: SceneNode, into = new Set<Id>()): Set<Id> {
   return into
 }
 
+function childPath(parent: string, index: number, child: SceneNode) {
+  return `${parent}/${index}:${child.id}`
+}
+
 function TreeRow(props: {
   node: SceneNode
   depth: number
@@ -369,7 +395,7 @@ function TreeRow(props: {
   selection: Set<Id>
   collapsed: Set<Id>
   onToggle: (id: Id) => void
-  onSelect: (ids: Id[], mode: SelectMode) => void
+  onSelectRow: (id: Id, path: string, event?: MouseEvent) => void
   onSetVisible: (id: Id, visible: boolean) => void
   onDeleteMenu: (menu: RowMenu) => void
   modeMenuKey: string | null
@@ -385,8 +411,7 @@ function TreeRow(props: {
 
   const onClick = (e: MouseEvent) => {
     if (dnd.clickBlocked()) return
-    const mode: SelectMode = e.ctrlKey || e.metaKey ? 'toggle' : e.shiftKey ? 'add' : 'replace'
-    props.onSelect([node.id], mode)
+    props.onSelectRow(node.id, props.path, e)
   }
 
   const zoneAt = (y: number, drag: Drag): Drop['zone'] | null => {
@@ -448,7 +473,7 @@ function TreeRow(props: {
         onContextMenu={(e) => {
           if (!canDelete || (e.target as HTMLElement).closest('input')) return
           e.preventDefault()
-          props.onSelect([node.id], 'replace')
+          props.onSelectRow(node.id, props.path)
           props.onDeleteMenu({
             x: e.clientX,
             y: e.clientY,
@@ -521,7 +546,7 @@ function TreeRow(props: {
               {...props}
               node={child}
               depth={depth + 1}
-              path={`${props.path}/${i}:${child.id}`}
+              path={childPath(props.path, i, child)}
               parent={node}
               index={i}
             />

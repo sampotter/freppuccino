@@ -115,15 +115,6 @@ public static class ControlOutlines
         }
     }
 
-    public static HashSet<Guid> HiddenObjects(RhinoDoc doc)
-    {
-        if (!FrepDisplaySettings.AnyHidden) return [];
-        var cutters = CutterObjects(doc);
-        var settings = new ObjectEnumeratorSettings { HiddenObjects = true, ObjectTypeFilter = ObjectType.Brep | ObjectType.Extrusion | ObjectType.Surface | ObjectType.Mesh };
-        return doc.Objects.GetObjectList(settings).Where(IsControl).Select(o => o.Id)
-            .Where(id => FrepDisplaySettings.For(cutters.Contains(id)) == ShapeDisplay.Hidden).ToHashSet();
-    }
-
     public static HashSet<Guid> CutterObjects(RhinoDoc doc)
     {
         var tree = Csg.FrepTrees.Get(doc);
@@ -158,15 +149,20 @@ public static class ControlOutlines
         var (roots, instances) = FrepInstances.Compute(tree, scene.Ids);
         var cutterObjects = Cutters(tree, roots);
         var result = new List<(FrepInstance, Curve[])>();
+        List<FrepInstance>? selected = null;
         foreach (var group in instances.GroupBy(i => i.Object))
         {
             if (doc.Objects.FindId(group.Key) is not { IsLocked: false, IsHidden: false, Visible: true } o || !IsControl(o)) continue;
-            var mode = FrepDisplaySettings.For(cutterObjects.Contains(group.Key));
-            if (mode == ShapeDisplay.Hidden) continue;
+            bool cutter = cutterObjects.Contains(group.Key);
+            var mode = FrepDisplaySettings.For(cutter);
+            if (cutter && mode == ShapeDisplay.Hidden) continue;
             var primary = group.First().T;
             if (!primary.TryGetInverse(out var primaryInv)) continue;
             foreach (var inst in group)
             {
+                if (mode == ShapeDisplay.Hidden && (inst.Root.IsNode
+                    ? !(selected ??= FrepSelection.DrawnLeaves(doc)).Any(l => l.SamePath(inst))
+                    : o.IsSelected(false) == 0)) continue;
                 var eff = inst.T * primaryInv;
                 result.Add((inst, InstanceOutline(scene, o, inst, primary, eff, vp, doc, mode)));
             }

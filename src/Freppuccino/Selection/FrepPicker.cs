@@ -327,10 +327,10 @@ public sealed partial class FrepPicker : MouseCallback
         var scene = FrepScene.Get(doc);
         var ray = Ray(vp, client);
         var hits = new List<(FrepInstance Inst, double T)>();
-        var hidden = ControlOutlines.HiddenObjects(doc);
+        var hiddenCutters = FrepDisplaySettings.Cutters == ShapeDisplay.Hidden ? ControlOutlines.CutterObjects(doc) : null;
         foreach (var (inst, field, box) in InstanceFields(scene))
         {
-            if (doc.Objects.FindId(inst.Object) is not { IsLocked: false, IsHidden: false } || hidden.Contains(inst.Object)) continue;
+            if (doc.Objects.FindId(inst.Object) is not { IsLocked: false, IsHidden: false, Visible: true } || hiddenCutters?.Contains(inst.Object) == true) continue;
             if (March(field, box, ray) is { } t) hits.Add((inst, t));
         }
         if (hits.Count == 0) return [];

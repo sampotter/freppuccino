@@ -32,8 +32,6 @@ public static class FrepDisplaySettings
 
     public static ShapeDisplay For(bool cutter) => cutter ? Cutters : OtherShapes;
 
-    public static bool AnyHidden => Cutters == ShapeDisplay.Hidden || OtherShapes == ShapeDisplay.Hidden;
-
     static void SetShapes(string key, ShapeDisplay old, ShapeDisplay value)
     {
         if (value == old) return;
