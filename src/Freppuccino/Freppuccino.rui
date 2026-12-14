@@ -74,6 +74,12 @@
         </text>
         <left_macro_id>b80a3447-6e7b-4c91-b5e8-966007465447</left_macro_id>
       </tool_bar_item>
+      <tool_bar_item guid="116cf3bd-071c-46ef-912f-f57380bc6216">
+        <text>
+          <locale_1033>ToFRep</locale_1033>
+        </text>
+        <left_macro_id>409a87d4-80bb-4784-8af1-b98969b5d0fc</left_macro_id>
+      </tool_bar_item>
       <tool_bar_item guid="faffcca9-ddc4-5762-3526-d1c45e2c15bd" button_style="spacer" />
       <tool_bar_item guid="1e25bcea-02d3-bf50-6264-3f9a5cb0b603">
         <text>
@@ -207,6 +213,18 @@
         <locale_1033>F-rep cone</locale_1033>
       </tooltip>
       <script>! _FCone</script>
+    </macro_item>
+    <macro_item guid="409a87d4-80bb-4784-8af1-b98969b5d0fc" bitmap_id="7515c90e-bc47-48fc-a678-07ecf5a8171e">
+      <button_text>
+        <locale_1033>ToFRep</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>ToFRep</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Convert Breps, surfaces and meshes to F-reps</locale_1033>
+      </tooltip>
+      <script>! _ToFRep</script>
     </macro_item>
     <macro_item guid="b80a3447-6e7b-4c91-b5e8-966007465447" bitmap_id="9b315feb-2d08-4790-b522-38ce52afb26b">
       <button_text>
@@ -796,6 +814,30 @@
           <path d="M7.4 14.3v5.2m5.1-3v5" fill="none" stroke="#FBEFE2" stroke-width="1.4"/>
           <path d="M12 11V2m-3.4 3.4L12 2l3.4 3.4" fill="none" stroke="#FFFDF9" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/>
           <path d="M12 11V2m-3.4 3.4L12 2l3.4 3.4" fill="none" stroke="#3B2620" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+      </dark>
+    </icon>
+    <icon guid="7515c90e-bc47-48fc-a678-07ecf5a8171e">
+      <light>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+          <g stroke="#3B2620" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M2 7 10.5 2.5 16 4.7C24.8 8 24.2 19.6 11 21.5L2 17Z" fill="#E0954A" stroke="none"/>
+            <path d="M2 7 10.5 2.5 16 4.7Q19.9 6.2 21.2 9.4C17.6 7.3 14.5 9.3 11 11.5Z" fill="#FFF0D8" stroke="none"/>
+            <path d="M2 7 11 11.5V21.5L2 17Z" fill="#F2BB7E"/>
+            <path d="M11 11.5Q14.7 9.3 17 9.2" fill="none"/>
+            <path d="M2 7 10.5 2.5 16 4.7C24.8 8 24.2 19.6 11 21.5L2 17Z" fill="none"/>
+          </g>
+        </svg>
+      </light>
+      <dark>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+          <g stroke="#FBEFE2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M2 7 10.5 2.5 16 4.7C24.8 8 24.2 19.6 11 21.5L2 17Z" fill="#E0954A" stroke="none"/>
+            <path d="M2 7 10.5 2.5 16 4.7Q19.9 6.2 21.2 9.4C17.6 7.3 14.5 9.3 11 11.5Z" fill="#FFF0D8" stroke="none"/>
+            <path d="M2 7 11 11.5V21.5L2 17Z" fill="#F2BB7E"/>
+            <path d="M11 11.5Q14.7 9.3 17 9.2" fill="none"/>
+            <path d="M2 7 10.5 2.5 16 4.7C24.8 8 24.2 19.6 11 21.5L2 17Z" fill="none"/>
+          </g>
         </svg>
       </dark>
     </icon>

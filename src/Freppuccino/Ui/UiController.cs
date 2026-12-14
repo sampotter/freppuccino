@@ -26,12 +26,18 @@ public sealed class UiController : IDisposable
     /// Commands the page may run. Keep this a whitelist: the page must not be able to run arbitrary scripts.
     static readonly HashSet<string> AllowedCommands = new(StringComparer.OrdinalIgnoreCase)
     {
-        "FBox", "FSphere", "FCylinder", "FCone", "FPyramid", "FEllipsoid", "FTorus", "FExtrude",
+        "FBox", "FSphere", "FCylinder", "FCone", "FPyramid", "FEllipsoid", "FTorus", "FExtrude", "ToFRep",
         "FFunction", "FTwist", "FBend", "FRepeat", "Freppuccino",
     };
 
     /// Selected operation nodes per doc (runtime serial), in pick order.
-    static readonly Dictionary<uint, List<int>> selectedNodes = [];
+    sealed class NodeSelection
+    {
+        public List<int> Ids { get; } = [];
+        public HashSet<Guid> GumballOnly { get; } = [];
+    }
+
+    static readonly Dictionary<uint, NodeSelection> selectedNodes = [];
 
     /// Replace the panel selection with one operation node and show the gumball on its leaves.
     public static void SelectNode(RhinoDoc doc, int id)
@@ -39,7 +45,7 @@ public sealed class UiController : IDisposable
         using var scope = Selection.FrepSelection.Explicit();
         doc.Objects.UnselectAll();
         ClearNodes(doc);
-        NodesOf(doc).Add(id);
+        NodesOf(doc).Ids.Add(id);
         var tree = FrepTrees.Get(doc);
         if (tree.Find(id) is { } node) SelectLeaves(doc, tree, node.Id, true);
         ShowGumball();
@@ -49,29 +55,30 @@ public sealed class UiController : IDisposable
     /// Selected node ids; clears them (consumed like Rhino preselection by FUnion/FIntersect).
     public static IReadOnlyList<int> TakeSelectedNodes(RhinoDoc doc)
     {
-        if (!selectedNodes.Remove(doc.RuntimeSerialNumber, out var ids)) return [];
+        if (!selectedNodes.Remove(doc.RuntimeSerialNumber, out var selection)) return [];
         NodeSelectionChanged?.Invoke();
-        return ids;
+        return selection.Ids;
     }
 
     /// Selected node ids (panel order), without consuming them.
-    public static IReadOnlyList<int> SelectedNodes(RhinoDoc doc) => selectedNodes.GetValueOrDefault(doc.RuntimeSerialNumber, []);
+    public static IReadOnlyList<int> SelectedNodes(RhinoDoc doc) => selectedNodes.GetValueOrDefault(doc.RuntimeSerialNumber)?.Ids ?? [];
 
     /// Writes the panel's node selection (FrepSelection is the caller for scene clicks).
     public static void SetSelectedNodes(RhinoDoc doc, IEnumerable<int> ids)
     {
-        var list = NodesOf(doc);
+        var list = NodesOf(doc).Ids;
         var next = ids.Distinct().ToList();
         if (list.SequenceEqual(next)) return;
         list.Clear();
         list.AddRange(next);
+        if (list.Count == 0) selectedNodes.Remove(doc.RuntimeSerialNumber);
         NodeSelectionChanged?.Invoke();
     }
 
     static event Action? NodeSelectionChanged;
 
-    static List<int> NodesOf(RhinoDoc doc) =>
-        selectedNodes.TryGetValue(doc.RuntimeSerialNumber, out var l) ? l : selectedNodes[doc.RuntimeSerialNumber] = [];
+    static NodeSelection NodesOf(RhinoDoc doc) =>
+        selectedNodes.TryGetValue(doc.RuntimeSerialNumber, out var l) ? l : selectedNodes[doc.RuntimeSerialNumber] = new();
 
     readonly WebViewHost web;
     bool sceneDirty, selectionDirty;
@@ -235,7 +242,7 @@ public sealed class UiController : IDisposable
 
     static void ClearNodes(RhinoDoc doc)
     {
-        if (selectedNodes.Remove(doc.RuntimeSerialNumber, out var ids) && ids.Count > 0) NodeSelectionChanged?.Invoke();
+        if (selectedNodes.Remove(doc.RuntimeSerialNumber, out var selection) && selection.Ids.Count > 0) NodeSelectionChanged?.Invoke();
     }
 
     // Deselect-all (Esc, click on empty space, end of an F-CSG command) also clears node selection.
@@ -248,8 +255,12 @@ public sealed class UiController : IDisposable
     void OnTreeChanged(RhinoDoc doc)
     {
         // Drop selected nodes that no longer exist (undo, delete).
-        if (selectedNodes.TryGetValue(doc.RuntimeSerialNumber, out var ids))
-            ids.RemoveAll(id => FrepTrees.Get(doc).Find(id) == null);
+        if (selectedNodes.TryGetValue(doc.RuntimeSerialNumber, out var selection))
+        {
+            var tree = FrepTrees.Get(doc);
+            selection.Ids.RemoveAll(id => tree.Find(id) == null);
+            if (selection.GumballOnly.Count > 0) selection.GumballOnly.IntersectWith(NodeLeaves(doc));
+        }
         sceneDirty = selectionDirty = true;
     }
 
@@ -403,7 +414,7 @@ public sealed class UiController : IDisposable
     static readonly Dictionary<string, string> PrimitiveLabels = new()
     {
         ["sdBox"] = "Box", ["sdSphere"] = "Sphere", ["sdCappedCylinder"] = "Cylinder", ["sdCappedCone"] = "Cone",
-        ["sdPyramid"] = "Pyramid", ["sdEllipsoid"] = "Ellipsoid", ["sdTorus"] = "Torus", ["sdExtrude"] = "Extrusion", ["sdUser"] = "Function",
+        ["sdPyramid"] = "Pyramid", ["sdEllipsoid"] = "Ellipsoid", ["sdTorus"] = "Torus", ["sdExtrude"] = "Extrusion", ["sdBrep"] = "Brep", ["sdMesh"] = "Mesh", ["sdUser"] = "Function",
     };
 
     static readonly Dictionary<string, string> OperationLabels = new()
@@ -507,26 +518,25 @@ public sealed class UiController : IDisposable
     internal static List<string> SelectedIds(RhinoDoc doc)
     {
         // Leaves selected only so the gumball can sit on a node's geometry stay out of the panel selection.
-        var gumball = NodeLeaves(doc);
+        var gumball = selectedNodes.GetValueOrDefault(doc.RuntimeSerialNumber)?.GumballOnly;
         var selected = doc.Objects.GetSelectedObjects(false, false).ToList();
         return selected
-            .Where(o => SdfUserText.ReadType(o.Attributes) != null && !gumball.Contains(o.Id))
+            .Where(o => SdfUserText.ReadType(o.Attributes) != null && gumball?.Contains(o.Id) != true)
             .Select(o => ObjectKey(o.Id))
             // A shared shape picked through another blend's copy is selected via its instance carrier: its row too.
             .Concat(selected.Select(o => Selection.FrepCarriers.InstanceOf(doc, o)).OfType<Selection.FrepInstance>().Select(i => ObjectKey(i.Object)))
-            .Concat(selectedNodes.GetValueOrDefault(doc.RuntimeSerialNumber, []).Select(NodeKey))
+            .Concat(SelectedNodes(doc).Select(NodeKey))
             .Distinct()
             .ToList();
     }
 
     /// Object ids under the selected operation nodes (the geometry the gumball transforms).
-    static HashSet<Guid> NodeLeaves(RhinoDoc doc)
+    static HashSet<Guid> NodeLeaves(RhinoDoc doc, HashSet<FrepOperand>? roots = null)
     {
         var leaves = new HashSet<Guid>();
-        if (!selectedNodes.TryGetValue(doc.RuntimeSerialNumber, out var ids)) return leaves;
         var tree = FrepTrees.Get(doc);
-        foreach (var id in ids)
-            if (tree.Find(id) is { } node) CollectObjects(tree, node, leaves);
+        foreach (var id in SelectedNodes(doc))
+            if (roots?.Contains(FrepOperand.Node(id)) != true && tree.Find(id) is { } node) CollectObjects(tree, node, leaves);
         return leaves;
     }
 
@@ -673,7 +683,8 @@ public sealed class UiController : IDisposable
             doc.Objects.UnselectAll();
             ClearNodes(doc); // OnDeselectAll doesn't fire if no Rhino object was selected
         }
-        var nodes = NodesOf(doc);
+        var selection = NodesOf(doc);
+        var nodes = selection.Ids;
         var rootSet = Selection.FrepSelection.Structure(doc).Roots.ToHashSet();
         foreach (var n in nodeIds)
         {
@@ -682,20 +693,26 @@ public sealed class UiController : IDisposable
             if (select) nodes.Add(n);
             // An inner node: select its primitives so Rhino draws the gumball on that geometry (each moves as a leaf).
             // A root: its blend carrier below, so the gumball transforms the whole blend.
-            if (!rootSet.Contains(FrepOperand.Node(n))) SelectLeaves(doc, tree, n, select);
+            if (!rootSet.Contains(FrepOperand.Node(n))) SelectLeaves(doc, tree, n, select, rootSet);
         }
         foreach (var key in request.Ids)
         {
             if (!Guid.TryParse(key, out var id) || doc.Objects.FindId(id) is not { } obj) continue;
             // IsSelected: 0 = not selected, 1 = selected, 2 = selected persistently
-            bool select = request.Mode != "toggle" || obj.IsSelected(false) == 0;
+            bool select = request.Mode != "toggle" || obj.IsSelected(false) == 0 || selection.GumballOnly.Contains(id);
+            if (select) selection.GumballOnly.Remove(id);
+            else if (NodeLeaves(doc, rootSet).Contains(id))
+            {
+                selection.GumballOnly.Add(id);
+                continue;
+            }
             obj.Select(select);
         }
         // A root row selects that blend in the scene too: its carrier, which carries the gumball.
         foreach (var n in nodeIds.ToList())
         {
             if (!rootSet.Contains(FrepOperand.Node(n)) || Selection.FrepCarriers.Ensure(doc, n) is not { } carrier) continue;
-            carrier.Select(NodesOf(doc).Contains(n), true);
+            carrier.Select(nodes.Contains(n), true);
         }
         ShowGumball();
         Selection.FrepSelection.RefreshGumball(); // a selection made from code shows no gumball until refreshed
@@ -703,22 +720,22 @@ public sealed class UiController : IDisposable
         doc.Views.Redraw();
     }
 
-    static void SelectLeaves(RhinoDoc doc, FrepTree tree, int nodeId, bool on)
+    static void SelectLeaves(RhinoDoc doc, FrepTree tree, int nodeId, bool on, HashSet<FrepOperand>? roots = null)
     {
         if (tree.Find(nodeId) is not { } node) return;
         var leaves = new HashSet<Guid>();
         CollectObjects(tree, node, leaves);
+        var gumball = NodesOf(doc).GumballOnly;
         if (!on)
         {
-            var keep = new HashSet<Guid>();
-            foreach (var other in NodesOf(doc))
-                if (tree.Find(other) is { } n) CollectObjects(tree, n, keep);
+            leaves.ExceptWith(NodeLeaves(doc, roots));
             foreach (var id in leaves)
-                if (!keep.Contains(id)) doc.Objects.FindId(id)?.Select(false);
+                if (gumball.Remove(id)) doc.Objects.FindId(id)?.Select(false);
             return;
         }
         foreach (var id in leaves)
-            doc.Objects.FindId(id)?.Select(true);
+            if (doc.Objects.FindId(id) is { } obj && obj.IsSelected(false) == 0 && obj.Select(true) != 0)
+                gumball.Add(id);
     }
 
     /// Panel selection is a pre-pick; the gumball only appears for pre-picked objects when it is enabled.
@@ -775,6 +792,7 @@ public sealed class UiController : IDisposable
 
     void OnCloseDocument(object? sender, DocumentEventArgs e)
     {
+        selectedNodes.Remove(e.Document.RuntimeSerialNumber);
         if (heightEdit?.Document == e.Document.RuntimeSerialNumber) ClearHeightEdit();
     }
 
@@ -966,7 +984,7 @@ public sealed class UiController : IDisposable
         FrepTrees.Set(doc, tree, $"F-rep {request.Op}");
         // Select the new node, like the page expects after "Apply".
         doc.Objects.UnselectAll();
-        NodesOf(doc).Add(node.Id);
+        NodesOf(doc).Ids.Add(node.Id);
         NodeSelectionChanged?.Invoke();
         doc.Views.Redraw();
     }

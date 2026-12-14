@@ -132,6 +132,8 @@ public static class FrepFieldBuilder
             var u = program.Params.Select((prm, j) => j < prim.Fn.Values.Length ? prim.Fn.Values[j] : prm.Default).ToArray();
             return field.AddUser(V(frame.Origin), V(x), V(y), V(p), new UserField(program.Cpu, u, prim.Fn.L), V(z), lip);
         }
+        if (kind is SdKind.Brep or SdKind.Mesh)
+            return prim.Solid is { } solid ? field.AddSolid(V(frame.Origin), V(x), V(y), V(p), solid.Field, V(z), lip) : null;
         if (kind == SdKind.Extrude)
         {
             if (prim.Profile is not { } profile) return null;

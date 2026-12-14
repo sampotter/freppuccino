@@ -39,6 +39,7 @@ public static class FrepShaderGen
         SdKind.Sphere => 1,
         SdKind.Ellipsoid => 3,
         SdKind.User => 4 + (UserData(p).Length + 3) / 4,
+        SdKind.Brep or SdKind.Mesh => 5,
         SdKind.Extrude => 7,
         _ => 4,
     };
@@ -93,6 +94,7 @@ public static class FrepShaderGen
             SdKind.Cone => $"sdCappedCone({q}, {o}.w, {x}.w, {y}.w)",
             SdKind.Pyramid => $"sdPyramidScaled({q}, {o}.w, {x}.w)",
             SdKind.User => UserTerm(prim, row + 4, q, $"vec3({o}.w, {x}.w, {y}.w)"),
+            SdKind.Brep or SdKind.Mesh => $"sdBrep({q}, {At(4)}, {o}.w)",
             SdKind.Extrude => $"sdExtrude({q}, {o}.w, {At(4)}, {At(5)}, {At(6)})",
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
@@ -395,7 +397,6 @@ public static class FrepShaderGen
         var rootOps = new List<FrepOperand>();
         int selBase = kBase + KRows(ks.Count);
         map.Append("    s = 1e20;\n");
-        bool batchExtrude = false;
         for (int i = 0; i < prims.Count;)
         {
             if (referenced.Contains(FrepOperand.Object(ids[i]))) { i++; continue; }
@@ -414,7 +415,6 @@ public static class FrepShaderGen
                     }
                 continue;
             }
-            batchExtrude |= prim.Kind == SdKind.Extrude;
             string name = $"batch{i}";
             roots.Add((name, -1));
             map.Append($"    float {name} = 1e30;\n");
@@ -470,16 +470,17 @@ public static class FrepShaderGen
         }
 
         int dataRows = selBase + SelRows(rootOps.Count);
-        bool extrude = batchExtrude || memo.Keys.Any(k => !k.Item1.IsNode && index.TryGetValue(k.Item1.ObjectId, out var pi) && prims[pi].Kind == SdKind.Extrude);
-        var key = dataRows + "\n" + extrude + "\n" + string.Join(",", fns.Keys) + "\n" + helpers + "\n" + map + "\n" + color;
+        bool textured = prims.Any(p => p.TextureKey != null);
+        bool brep = prims.Any(p => p.Solid != null);
+        var key = dataRows + "\n" + textured + brep + "\n" + string.Join(",", fns.Keys) + "\n" + helpers + "\n" + map + "\n" + color;
         if (!cache.TryGetValue(key, out var src))
         {
             var userFns = string.Concat(fns.Values.Select(f => f.Glsl(UserFnName(f)).TrimEnd() + "\n"));
-            cache[key] = src = new ShaderSource(Vertex, Fragment(dataRows, userFns, helpers.ToString(), map.ToString(), color.ToString(), extrude))
+            cache[key] = src = new ShaderSource(Vertex, Fragment(dataRows, userFns, helpers.ToString(), map.ToString(), color.ToString(), textured, brep))
             {
                 Layout = Layout(prims, warps.Select(id => tree.Find(id)!.Op), ks.Count, mRow.Count, rootOps.Count),
                 Background = true,
-                SceneData = extrude,
+                SceneData = textured,
                 RowTexture = dataRows > MaxDataRows,
             };
         }
@@ -493,10 +494,10 @@ public static class FrepShaderGen
         ? "layout(location = 1) out vec4 outPos;\nlayout(location = 2) out vec4 outNrm;\n#define GB(pos, nrm) outPos = pos; outNrm = nrm;"
         : "#define GB(pos, nrm)";
 
-    static string Fragment(int dataRows, string userFns, string helpers, string map, string color, bool extrude) => $$"""
+    static string Fragment(int dataRows, string userFns, string helpers, string map, string color, bool textured, bool brep) => $$"""
         #version 450
         #extension GL_EXT_control_flow_attributes : require
-        {{(extrude ? ExtrudeDecl : "")}}
+        {{(textured ? TextureDecl : "")}}
         layout(location = 0) in vec2 vNdc;
         layout(location = 0) out vec4 outColor;
         {{GBuffer}}
@@ -625,7 +626,7 @@ public static class FrepShaderGen
             q = p - x.xyz * id.x * s.x - y.xyz * id.y * s.y - cross(x.xyz, y.xyz) * id.z * s.z;
             return all(greaterThanEqual(id, lo.xyz)) && all(lessThanEqual(id, hi.xyz));
         }
-        {{(extrude ? ExtrudeLib : "")}}
+        {{(textured ? TextureLib : "")}}
         // FFunctions (user code, see UserFn/), one per distinct program.
         {{userFns}}
         {{helpers}}
@@ -694,7 +695,7 @@ public static class FrepShaderGen
                 if (d < eps) { hit = true; break; }
                 float ratio = s / (2.0 * eps);
                 if (ratio < nearSel) { nearSel = ratio; tNear = t; }
-                t += d;
+                t += d{{(brep ? " * 0.8" : "")}};
                 if (t > tMax) break;
             }
             // Selection band: just outside a selected root's silhouette, in front of whatever the ray hits (not on the root).
@@ -740,10 +741,43 @@ public static class FrepShaderGen
         vec4 sceneRow(int i) { return texelFetch(sceneRows, ivec2(i & 1023, i >> 10), 0); }
         """;
 
-    const string ExtrudeDecl = "layout(set = 0, binding = 1) uniform sampler2D sceneData;";
+    const string TextureDecl = "layout(set = 0, binding = 1) uniform sampler2D sceneData;";
 
-    const string ExtrudeLib = """
+    static readonly string TextureLib = $$"""
         vec4 sceneTexel(int i) { return texelFetch(sceneData, ivec2(i & 1023, i >> 10), 0); }
+        float sdBrep(vec3 p, vec4 grid, float cell)
+        {
+            vec3 local = p / cell + grid.xyz * 0.5;
+            vec3 q = clamp(local, vec3(0.0), grid.xyz);
+            ivec3 i = ivec3(min(floor(q), grid.xyz - 1.0));
+            vec3 f = q - vec3(i);
+            int baseIndex = int(grid.w);
+            vec4 v = sceneTexel(baseIndex + i.x + int(grid.x) * (i.y + int(grid.y) * i.z));
+            float width = cell;
+            [[dont_unroll]] for (int j = 0; j < {{SolidGrid.MaxDepth}} && v.x < 0.0; ++j)
+            {
+                f *= 2.0;
+                ivec3 bit = ivec3(min(f, vec3(1.0)));
+                f -= vec3(bit);
+                v = sceneTexel(baseIndex + int(-v.x) - 1 + bit.x + 2 * bit.y + 4 * bit.z);
+                width *= 0.5;
+            }
+            bool farCell = v.y < 0.0;
+            if (farCell) v.y = -v.y - 1.0;
+            vec4 hi = floor(v * (1.0 / 4096.0));
+            vec4 lo = v - hi * 4096.0;
+            vec4 xy = mix(lo, hi, f.z) - 2048.0;
+            vec2 row = mix(xy.xy, xy.zw, f.y);
+            float d = mix(row.x, row.y, f.x) * width * (farCell ? 1.0 / 16.0 : 1.0 / 512.0);
+            vec3 outside = (local - q) * cell;
+            if (dot(outside, outside) > 0.0)
+            {
+                vec3 g = vec3(row.y - row.x, mix(xy.z - xy.x, xy.w - xy.y, f.x),
+                    mix(mix(hi.x - lo.x, hi.y - lo.y, f.x), mix(hi.z - lo.z, hi.w - lo.w, f.x), f.y));
+                d = length(outside + d * g * inversesqrt(max(dot(g, g), 1e-8)));
+            }
+            return d;
+        }
         void profileSeg(vec2 p, int t, inout float pos, inout float neg)
         {
             vec4 a = sceneTexel(t), b = sceneTexel(t + 1);
@@ -898,7 +932,7 @@ public static class FrepShaderGen
         foreach (var prim in scene.Primitives)
         {
             var (kind, f, v) = prim;
-            u.Vec4(f.Origin.X, f.Origin.Y, f.Origin.Z, v.X);
+            u.Vec4(f.Origin.X, f.Origin.Y, f.Origin.Z, prim.Solid?.Grid.Step ?? v.X);
             if (kind == SdKind.Sphere) continue;
             if (kind == SdKind.Ellipsoid)
             {
@@ -910,6 +944,12 @@ public static class FrepShaderGen
             u.Vec4(rx.X, rx.Y, rx.Z, v.Y)
              .Vec4(ry.X, ry.Y, ry.Z, v.Z)
              .Vec4(rz.X, rz.Y, rz.Z, lip);
+            if (prim.Solid is { } solid)
+            {
+                var grid = solid.Grid;
+                u.Vec4(grid.X, grid.Y, grid.Z, scene.Atlas!.Bases[solid.Key]);
+                continue;
+            }
             if (kind == SdKind.Extrude)
             {
                 ExtrudeRows(u, prim, scene.Atlas);
@@ -973,7 +1013,7 @@ public static class FrepShaderGen
         return p.Kind switch
         {
             SdKind.Sphere => Math.Abs(v.X),
-            SdKind.Box or SdKind.User => new Vector3d(v.X, v.Y, v.Z).Length, // User: the clip box
+            SdKind.Box or SdKind.Brep or SdKind.Mesh or SdKind.User => new Vector3d(v.X, v.Y, v.Z).Length, // User: the clip box
             SdKind.Torus => Math.Abs(v.X) + Math.Abs(v.Y),
             SdKind.Cylinder => Math.Sqrt(v.X * v.X + v.Y * v.Y),
             SdKind.Cone => Math.Sqrt(v.X * v.X + Math.Max(v.Y * v.Y, v.Z * v.Z)),

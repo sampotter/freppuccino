@@ -30,6 +30,7 @@ export function createMockHost(): Transport {
   })
   const make: Partial<Record<AllowedCommand, () => SceneNode>> = {
     FFunction: () => userFn(SAMPLE_OK, 2),
+    ToFRep: () => prim('sdBrep', {}),
     FExtrude: () => ({ ...prim('sdExtrude', { h: 6.5 }), extrusionDirection: 'forward' }),
     FBox: () => prim('sdBox', { 'b.x': 1, 'b.y': 1, 'b.z': 1 }),
     FSphere: () => prim('sdSphere', { s: 1 }),

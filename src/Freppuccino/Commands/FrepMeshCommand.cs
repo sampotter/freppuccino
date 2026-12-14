@@ -59,10 +59,10 @@ public class FrepMeshCommand : Command
         var roots = Selection.FrepSelection.Roots(doc);
         if (roots.Count == 0 && Selection.FrepSelection.Leaves(doc) is [var leaf] &&
             doc.Objects.FindId(leaf.Object) is { } obj &&
-            FrepScene.TryRead(obj.Attributes, out var primitive) && primitive.Kind == SdKind.Extrude)
+            FrepScene.TryRead(obj.Attributes, out var primitive) && primitive.Kind is SdKind.Extrude or SdKind.Brep or SdKind.Mesh)
         {
             if (!FrepScene.TryTransform(primitive, leaf.T, out var placed)) return Result.Failure;
-            return MeshField(doc, FrepFieldBuilder.Single(placed), "1 extrusion");
+            return MeshField(doc, FrepFieldBuilder.Single(placed), primitive.Kind == SdKind.Extrude ? "1 extrusion" : "1 converted solid");
         }
         if (roots.Count == 0)
         {

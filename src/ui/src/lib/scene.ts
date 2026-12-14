@@ -22,6 +22,8 @@ export const PRIMITIVES: Record<string, PrimitiveInfo> = {
   sdPyramid: { label: 'Pyramid', icon: 'pyramid', command: 'FPyramid', params: { s: 'Base side', h: 'Height' } },
   sdEllipsoid: { label: 'Ellipsoid', icon: 'ellipsoid', command: 'FEllipsoid', params: { 'r.x': 'Semi-axis X', 'r.y': 'Semi-axis Y', 'r.z': 'Semi-axis Z' } },
   sdTorus: { label: 'Torus', icon: 'torus', command: 'FTorus', params: { 't.x': 'Major radius', 't.y': 'Tube radius' } },
+  sdMesh: { label: 'Mesh', icon: 'brep', command: 'ToFRep', params: {} },
+  sdBrep: { label: 'Brep', icon: 'brep', command: 'ToFRep', params: {} },
   sdExtrude: { label: 'Extrusion', icon: 'extrude', command: 'FExtrude', params: { h: 'Height' } },
   // FFunction: user SDF code inside a box; L and the code's params come in node.userFn.
   sdUser: { label: 'Function', icon: 'function', command: 'FFunction', params: { 'b.x': 'Half X', 'b.y': 'Half Y', 'b.z': 'Half Z' } },
