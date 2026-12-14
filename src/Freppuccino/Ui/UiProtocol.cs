@@ -70,7 +70,9 @@ public sealed record SceneNode(
     /// <summary>sdUser (FFunction) only: code, compile result, params. Params then holds just b.x/b.y/b.z.</summary>
     UserFnInfo? UserFn = null,
     string? Placement = null,
-    IReadOnlyList<string>? Modes = null);
+    IReadOnlyList<string>? Modes = null,
+    string? ExtrusionDirection = null,
+    double? ExtrusionScale = null);
 
 public static class RowMode
 {
@@ -178,6 +180,8 @@ public sealed record RunCommandRequest(string Command);
 /// Edit one SDF parameter of a primitive and rebuild its proxy, e.g. { id, name: "s", value: 2 }.
 /// sdUser also takes "L" (Lipschitz, &gt; 0) and "u.&lt;param&gt;" (a declared param, any finite value).
 /// Preview = live drag tick (no undo); the next non-preview edit ends the gesture as one undo step.
+public sealed record SetExtrusionDirectionRequest(string Id, string Direction);
+
 public sealed record SetParamRequest(string Id, string Name, double Value, bool Preview = false);
 
 /// Set a primitive's SDF.Color ("#RRGGBB"). Preview = live picker tick (no undo); the next non-preview one ends the gesture as one undo step.
@@ -217,6 +221,8 @@ public sealed record DuplicateRequest(string Id, string? Parent = null);
 public sealed record ClipboardRequest(string Action);
 
 public sealed record MeshRootRequest(string Id);
+
+public sealed record BakeExtrusionRequest(string Id, string[] Parents, string Output);
 
 public sealed record ModeRow(string Parent, string Child, string Mode);
 

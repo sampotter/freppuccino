@@ -91,6 +91,9 @@ export function ParamSlider(props: {
         // Deferred: on keys Radix commits before onValueChange.
         onValueCommit={([v]) => queueMicrotask(() => commit(v))}
         // Radix skips onValueCommit when a drag ends where it started; close the gesture anyway.
+        onPointerCancel={() => {
+          if (dragged.current !== null) commit(dragged.current)
+        }}
         onPointerUp={() =>
           setTimeout(() => {
             if (dragged.current !== null) commit(dragged.current)

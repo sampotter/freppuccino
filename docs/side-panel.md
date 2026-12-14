@@ -77,7 +77,7 @@ Ids are strings: a primitive's Rhino object id (GUID), or a CSG node's name (`N3
 | `ready` | ✅ |
 | `select {ids, mode: replace\|add\|toggle}` | ✅ primitives → Rhino selection; nodes → panel node selection. While FUnion/FIntersect/FDifference wait for operands, a node click is sent to the command line instead |
 | `setVisible {id, visible}` | ✅ primitive: Rhino show/hide; node: `FrepNode.Hidden`, dropped from the shader like a hidden primitive (undoable) |
-| `runCommand {command}` | ✅ whitelist only (`UiController.AllowedCommands`): `FBox`, `FSphere`, `FCylinder`, `FCone`, `FPyramid`, `FEllipsoid`, `FTorus`, `FFunction`, `FTwist`, `FBend`, `FRepeat`, `Freppuccino` |
+| `runCommand {command}` | ✅ whitelist only (`UiController.AllowedCommands`): `FBox`, `FSphere`, `FCylinder`, `FCone`, `FPyramid`, `FEllipsoid`, `FTorus`, `FExtrude`, `FFunction`, `FTwist`, `FBend`, `FRepeat`, `Freppuccino` |
 | `showFrepMode` | ✅ switch the active view to the Freppuccino display mode. Sent by the "F-rep display mode" button, shown under the header while `frepMode` is false |
 | `applyOperation {operands, op, k}` | ✅ new group over ≥ 2 top-level operands with a preset (`union` = all add, `subtract` = operands[0] minus the rest, `intersect` = all intersect); selects it |
 | `setOperation {id, op, k, preview?}` | ✅ edit a node's k live (`op` = `group`, `blend` or `offset`; a preset op also resets a group's modes). `preview: true` = drag tick, applied without undo; the next non-preview one ends the gesture as one undo step |
@@ -92,9 +92,11 @@ Ids are strings: a primitive's Rhino object id (GUID), or a CSG node's name (`N3
 | `makeBase {parent, child}` | ✅ move row `child` to the top of group `parent` as its base (`add`); the old base stays as an `add` row. One "Make base" undo step |
 | `duplicate {id, parent?}` | ✅ copy a primitive or a node's whole subtree (new primitives, warp references and nodes, same modes and placement) right after the original in `parent`, or at the top level; selects the copy. Ctrl+C/Ctrl+V and Alt+drag / Copy use the same copy |
 | `clipboard {action: copy\|cut\|paste}` | ✅ Ctrl/Cmd+C, X, V in the panel outside text fields (and, for C and X, with no text selected) run Rhino's `CopyToClipboard`, `Cut`, `Paste` |
+| `bakeExtrusion {id, parents, output}` | ✅ right-click an extrusion to bake a `mesh` with the usual `FrepMesh` prompts, `curve` for the profile loops, or `brep` for the capped solid. Parent IDs run from the root to the immediate parent to identify the clicked instance. |
 | `meshRoot {id}` | ✅ right-click → Mesh on a top-level row: selects that root and runs `FrepMesh`, which bakes it with the usual resolution prompts |
 | `setColor {id, color, preview?}` | ✅ write `SDF.Color` (`"#RRGGBB"`) on a primitive; same preview/commit gesture as `setOperation` (one "F-rep color" undo step per picker drag) |
-| `setParam {id, name, value, preview?}` | ✅ write `SDF.<name>` on a primitive and rebuild its proxy brep (`PrimitiveProxy`); same preview/commit gesture as `setOperation` (one "Edit F-rep parameter" undo step per drag). Sizes must be > 0 (cone radii ≥ 0). sdUser also takes `L` (> 0) and `u.<param>` (declared in the code, any finite value); both written round-trip exact, always stored |
+| `setExtrusionDirection {id, direction}` | Saves `forward`, `both`, or `reverse` on the extrusion in one undo step. The next height edit holds the start cap, center, or end cap fixed, respectively. |
+| `setParam {id, name, value, preview?}` | ✅ update `SDF.<name>` and the proxy Brep in one undo step per drag. During an extrusion height drag, the Freppuccino view updates the field and outline each frame. Other active display modes use Rhino temporary transform feedback. Release scales the existing Brep along its local extrusion axis. Other sizes and fallback rebuilds use `PrimitiveProxy`. Sizes must be > 0 (cone radii ≥ 0). sdUser also takes `L` (> 0) and `u.<param>` (declared in the code, any finite value); both written round-trip exact, always stored |
 | `aiTool {callId, tool, args, source?}` | ✅ AI agent tool call (`Ai/AiTools.cs`), see [ai.md](ai.md). The Script tab sends the same calls with `source: "script"` (undo label "Script: …" instead of "AI: …") |
 | `aiSaveRun {title, transcript, images}` | ✅ writes an AI run log (`Ai/AiRunLog.cs`) |
 
@@ -109,6 +111,7 @@ A CSG node is a group (`op: "group"`, `FrepOp.Group`) with a blend `k` (0 = shar
 ```
 SceneNode { id, kind: primitive|operation, name?, visible, locked, missing?,
             sdfType?, params?, color?,  // primitive; color = SDF.Color "#RRGGBB" (white if missing)
+            extrusionDirection?, extrusionScale?,
             userFn?,                    // sdUser only, see below; params then = just b.x/b.y/b.z
             op?, k?, children?,         // operation: children are operands, in order
             modes?,                     // group: add|subtract|intersect per child
@@ -116,6 +119,10 @@ SceneNode { id, kind: primitive|operation, name?, visible, locked, missing?,
 ```
 
 `UiController.BuildScene` walks the doc's `FrepTree` (Csg/FrepTree.cs, stored as plugin document data): roots are nodes nothing references, then primitives no node uses. The tree is a DAG, so a shared operand is listed under each parent. Deleted operands show as `missing`.
+
+The extrusion inspector displays the full height, twice the internal `h` multiplied by `extrusionScale` (the length of the transformed extrusion axis, default 1). The bridge still sends `h` in local coordinates.
+
+Click a tree row to select it. Ctrl-click (Cmd-click on Mac) toggles one row. Shift-click selects both endpoints and every row between them in the expanded tree. Repeated Shift-clicks keep the same starting row. Ctrl-Shift-click or Cmd-Shift-click adds a range to the current selection. A shared operand appears under each parent and is selected once.
 
 Operation nodes aren't Rhino objects, so their selection is kept by `UiController` (per document). FUnion/FIntersect (and FTwist/FBend/FRepeat, single node) take it as preselection (`UiController.TakeSelectedNodes`); Rhino deselect-all clears it.
 
@@ -139,5 +146,7 @@ Inspector: read-only code view (`components/code-view.tsx`: line numbers, diagno
 Inspector: one primitive → its color (`SDF.Color`: current-color swatch / picker + hex field; new primitives start white `#FCFCFC`) and parameters; one group → a Union / Difference / Intersection switch (a preset that sets every row; none selected when the rows are mixed), its blend k with an editable slider maximum ("max", per group for the session; typing a larger k raises it), Unwrap and Delete; one repeat → its spacing and "Blend the copies"; ≥ 2 selected top-level nodes → combine them into a group with a preset (pick order; first = base). Twist, Bend, Repeat and Offset are toolbar commands (`FTwist`, `FBend`, `FRepeat`, `FOffset`); the inspector has no Deform section.
 
 Tree: each row inside a group has a mode button left of its icon (the union, subtract or intersect icon); click it for a menu with Add, Subtract and Intersect, applied to every selected row that has one. The first row of a group, when it adds, shows a dot instead: it is the base. A subtract or intersect row with no added row present above it is dimmed, with the tooltip "Nothing above this row to subtract from." / "…to intersect with.". Top-level rows show a hollow ring ("Top level. Everything here is added together."). Dragging rows within a group changes the shape (one undo step). The blend field's tooltip explains the radius in document units.
+
+Setting **Other shapes** to **Hidden** hides unselected outlines. Shift-click still picks individual shapes, and window and crossing selections still work. A selected shape shows its outline. Hidden cutters stay excluded from viewport selection and can be selected in the tree.
 
 Settings tab (gear, `components/settings-panel.tsx`): Cutters and Other shapes (Silhouette / Wireframe / Hidden), Rhino geometry (Ghosted / Shaded / Wireframe / Arctic / Rendered) and "Show hidden lines faintly" (cutter outline parts behind the F-rep; off discards them). Live: each change sends `setDisplay`; the host answers with `settings`, and a Rhino geometry change that fails comes back as a notice plus the applied settings. The `FrepSettings` command and its toolbar button open the panel on this tab (`showTab`, acknowledged with `tabShown`; a tab requested before the page is ready is sent after `ready`). `-FrepSettings` sets the same values from the command line (Cutters, OtherShapes, Geometry, HiddenLines=Faint/Off).

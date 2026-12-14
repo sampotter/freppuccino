@@ -1,0 +1,213 @@
+{
+  "label": "tog_poct",
+  "scenes": {
+    "blob12_b": {
+      "tolerance": 2.067528978564279e-05,
+      "size": 2.0675289785642788,
+      "objects": 3,
+      "viewport_px": [
+        1600,
+        900
+      ],
+      "extrusion_ids": [
+        "48873271-288d-4ae8-9b03-5e0f0b8d11ed"
+      ],
+      "compile": {
+        "compile_wait_s": 0.5537996,
+        "hash": "269046A92208E4E5F2F3B5608D9032682F19FCEF",
+        "error": null
+      },
+      "camera": [
+        [
+          7.0,
+          -9.0,
+          6.0
+        ],
+        [
+          1.2,
+          0.0,
+          0.5
+        ],
+        50.000000000000014
+      ],
+      "frustum": [
+        -3.5536561574990446,
+        3.5536561574990446,
+        -1.9989315885932128,
+        1.9989315885932128,
+        8.32888161913839,
+        14.501181036499029
+      ],
+      "scene": {
+        "adapter": {
+          "description": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+          "vendor": "10de",
+          "device": "2f58",
+          "dedicated_mb": 11944,
+          "luid": "00000000:00014a10"
+        },
+        "backends": {
+          "d3d11": true,
+          "gl": false,
+          "metal": false
+        },
+        "program": "269046A92208E4E5F2F3B5608D9032682F19FCEF",
+        "profiles": [
+          {
+            "hash": "CA0A170FCF681849",
+            "segments": 990,
+            "grid": [
+              126,
+              128
+            ],
+            "max_list": 235,
+            "NodeCount": 1023,
+            "cpuTree": true,
+            "gpuTree": true
+          }
+        ],
+        "atlas_height": 122,
+        "atlas_tree": true
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\tog_poct\\blob12_b.png",
+      "speed": {
+        "median_wall_ms_100_frames": 27138.028,
+        "runs": [
+          {
+            "wall_ms": 26310.4251,
+            "history": [
+              "Time to regen viewport 100 times = 26.30 seconds. (3.80 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 27273.4996,
+            "history": [
+              "Time to regen viewport 100 times = 27.27 seconds. (3.67 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 26777.5851,
+            "history": [
+              "Time to regen viewport 100 times = 26.77 seconds. (3.74 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 27138.028,
+            "history": [
+              "Time to regen viewport 100 times = 27.13 seconds. (3.69 FPS)"
+            ]
+          }
+        ]
+      },
+      "toggle": [
+        {
+          "tree_off": true,
+          "hash": "269046A92208E4E5F2F3B5608D9032682F19FCEF",
+          "speed": {
+            "median_wall_ms_100_frames": 27713.2226,
+            "runs": [
+              {
+                "wall_ms": 31128.8515,
+                "history": [
+                  "Time to regen viewport 100 times = 31.12 seconds. (3.21 FPS)"
+                ]
+              },
+              {
+                "wall_ms": 30412.547,
+                "history": [
+                  "Time to regen viewport 100 times = 30.41 seconds. (3.29 FPS)"
+                ]
+              },
+              {
+                "wall_ms": 27713.2226,
+                "history": [
+                  "Time to regen viewport 100 times = 27.71 seconds. (3.61 FPS)"
+                ]
+              },
+              {
+                "wall_ms": 27591.7498,
+                "history": [
+                  "Time to regen viewport 100 times = 27.59 seconds. (3.63 FPS)"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "tree_off": false,
+          "hash": "269046A92208E4E5F2F3B5608D9032682F19FCEF",
+          "speed": {
+            "median_wall_ms_100_frames": 24833.67,
+            "runs": [
+              {
+                "wall_ms": 25345.165,
+                "history": [
+                  "Time to regen viewport 100 times = 25.34 seconds. (3.95 FPS)"
+                ]
+              },
+              {
+                "wall_ms": 24687.9021,
+                "history": [
+                  "Time to regen viewport 100 times = 24.68 seconds. (4.05 FPS)"
+                ]
+              },
+              {
+                "wall_ms": 24833.67,
+                "history": [
+                  "Time to regen viewport 100 times = 24.83 seconds. (4.03 FPS)"
+                ]
+              },
+              {
+                "wall_ms": 25407.3293,
+                "history": [
+                  "Time to regen viewport 100 times = 25.40 seconds. (3.94 FPS)"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "tree_off": true,
+          "hash": "269046A92208E4E5F2F3B5608D9032682F19FCEF",
+          "speed": {
+            "median_wall_ms_100_frames": 26819.3836,
+            "runs": [
+              {
+                "wall_ms": 29626.1262,
+                "history": [
+                  "Time to regen viewport 100 times = 29.62 seconds. (3.38 FPS)"
+                ]
+              },
+              {
+                "wall_ms": 29629.8781,
+                "history": [
+                  "Time to regen viewport 100 times = 29.62 seconds. (3.38 FPS)"
+                ]
+              },
+              {
+                "wall_ms": 26819.3836,
+                "history": [
+                  "Time to regen viewport 100 times = 26.81 seconds. (3.73 FPS)"
+                ]
+              },
+              {
+                "wall_ms": 26337.3693,
+                "history": [
+                  "Time to regen viewport 100 times = 26.33 seconds. (3.80 FPS)"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "plugin": [
+    "0.3.1.0 C:\\Users\\pigac\\AppData\\Roaming\\McNeel\\Rhinoceros\\packages\\9.0\\Freppuccino\\0.3.1-poct.1\\Freppuccino.rhp"
+  ],
+  "log": [
+    "_FExtrude 1 -> True",
+    "_FSphere 5.17875,0,0.5 1.03376 -> True",
+    "blob12_b 27138.0 ms/100 frames"
+  ]
+}

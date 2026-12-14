@@ -23,6 +23,9 @@ public static class FrepPrimitives
         SdKind.Ellipsoid => FEllipsoidCommand.SdfType,
         SdKind.Pyramid => FPyramidCommand.SdfType,
         SdKind.User => FFunctionCommand.SdfType,
+        SdKind.Brep => ToFRepCommand.SdfType,
+        SdKind.Mesh => ToFRepCommand.MeshType,
+        SdKind.Extrude => FExtrudeCommand.SdfType,
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
 
@@ -56,6 +59,14 @@ public static class FrepPrimitives
             case SdKind.User:
                 FFunctionCommand.WriteSdf(attributes, f, v, p.Fn ?? throw new ArgumentException("FFunction without Fn", nameof(p)), units, rawParams);
                 break;
+            case SdKind.Brep:
+            case SdKind.Mesh:
+                SdfUserText.WriteHeader(attributes, SdfType(p.Kind), f, units);
+                (p.Solid ?? throw new ArgumentException("Missing solid")).Write(attributes);
+                break;
+            case SdKind.Extrude:
+                FExtrudeCommand.WriteSdf(attributes, f, v.X, p.Profile ?? throw new ArgumentException("extrusion without a profile", nameof(p)), units);
+                break;
             default: throw new ArgumentOutOfRangeException(nameof(p));
         }
         // The kind writers only know frame + P; keep a shear / off-axis (or, for functions, any) scale.
@@ -69,20 +80,43 @@ public static class FrepPrimitives
     public static Brep? CreateBrep(SdPrimitive p, double tolerance)
     {
         var brep = CreateCanonicalBrep(p, tolerance);
-        if (brep != null && p.Basis is { } basis && !basis.Matches(p.Frame)) brep.Transform(FrameToBasis(p.Frame, basis));
+        if (brep != null && p.Basis is { } basis && !basis.Matches(p.Frame))
+        {
+            var map = FrameToBasis(p.Frame, basis);
+            if (p.Kind == SdKind.Brep && map.SimilarityType == TransformSimilarityType.NotSimilarity && !brep.MakeDeformable())
+            {
+                brep.Dispose();
+                return null;
+            }
+            brep.Transform(map);
+        }
         return brep;
     }
 
-    public static bool PlaceBrep(RhinoDoc doc, Guid id, Brep brep)
+    static GeometryBase? CreateProxy(SdPrimitive p, double tolerance)
+    {
+        if (p.Kind != SdKind.Mesh) return CreateBrep(p, tolerance);
+        var mesh = p.Solid?.Proxy(p.Frame) as Mesh;
+        if (mesh != null && p.Basis is { } basis && !basis.Matches(p.Frame) && !mesh.Transform(FrameToBasis(p.Frame, basis)))
+        {
+            mesh.Dispose();
+            return null;
+        }
+        return mesh;
+    }
+
+    public static bool PlaceBrep(RhinoDoc doc, Guid id, Brep brep) => PlaceProxy(doc, id, brep);
+
+    static bool PlaceProxy(RhinoDoc doc, Guid id, GeometryBase proxy)
     {
         var primary = Selection.FrepSelection.Structure(doc).Instances.FirstOrDefault(i => i.Object == id);
         if (primary == null || Placement.IsIdentity(primary.T)) return true;
-        if (primary.T.SimilarityType == TransformSimilarityType.NotSimilarity && !brep.MakeDeformable()) return false;
-        return brep.Transform(primary.T);
+        if (primary.T.SimilarityType == TransformSimilarityType.NotSimilarity && proxy is Brep brep && !brep.MakeDeformable()) return false;
+        return proxy.Transform(primary.T);
     }
 
     /// world = o + B · Rᵀ (x − o): frame coordinates re-mapped through the canonical-to-world columns.
-    static Transform FrameToBasis(Plane f, Sdf.SdfBasis b)
+    internal static Transform FrameToBasis(Plane f, Sdf.SdfBasis b)
     {
         Vector3d[] B = [b.X, b.Y, b.Z], R = [f.XAxis, f.YAxis, f.ZAxis];
         var a = Transform.Identity;
@@ -121,6 +155,10 @@ public static class FrepPrimitives
                 return FPyramidCommand.CreateBrep(f, v.Y, v.X, tolerance);
             case SdKind.User:
                 return BoxOf(f, v).ToBrep(); // the clip box
+            case SdKind.Brep:
+                return p.Solid?.Proxy(f) as Brep;
+            case SdKind.Extrude:
+                return p.Profile is { } profile ? Extrude.ExtrudeBuilder.CreateBrep(f, v.X, profile, tolerance) : null;
             default:
                 return null;
         }
@@ -142,13 +180,13 @@ public static class FrepPrimitives
     public static Guid Add(RhinoDoc doc, SdPrimitive p, string? name, System.Drawing.Color? color = null,
         IReadOnlyDictionary<string, string>? rawParams = null)
     {
-        var brep = CreateBrep(p, doc.ModelAbsoluteTolerance) ?? throw new InvalidOperationException($"couldn't build {p.Kind} geometry");
+        using var proxy = CreateProxy(p, doc.ModelAbsoluteTolerance) ?? throw new InvalidOperationException($"couldn't build {p.Kind} geometry");
         var attributes = doc.CreateDefaultAttributes();
         if (!string.IsNullOrEmpty(name)) attributes.Name = name;
         WriteSdf(attributes, p, doc.ModelUnitSystem, rawParams);
         // Like the F* commands: every new primitive carries an SDF.Color (default white).
         SetColor(attributes, color ?? SdfUserText.DefaultColor);
-        var id = doc.Objects.AddBrep(brep, attributes);
+        var id = doc.Objects.Add(proxy, attributes);
         if (id == Guid.Empty) throw new InvalidOperationException($"couldn't add {p.Kind} to the document");
         return id;
     }
@@ -156,10 +194,9 @@ public static class FrepPrimitives
     /// <summary>Rewrites an existing primitive in place (same object id, so CSG references stay valid).</summary>
     public static void Replace(RhinoDoc doc, RhinoObject obj, SdPrimitive p, string? name = null, System.Drawing.Color? color = null)
     {
-        var brep = CreateBrep(p, doc.ModelAbsoluteTolerance) ?? throw new InvalidOperationException($"couldn't build {p.Kind} geometry");
-        if (!PlaceBrep(doc, obj.Id, brep))
+        using var proxy = CreateProxy(p, doc.ModelAbsoluteTolerance) ?? throw new InvalidOperationException($"couldn't build {p.Kind} geometry");
+        if (!PlaceProxy(doc, obj.Id, proxy))
         {
-            brep.Dispose();
             throw new InvalidOperationException("couldn't place the object's geometry");
         }
         var attributes = obj.Attributes.Duplicate();
@@ -170,7 +207,7 @@ public static class FrepPrimitives
         // Attributes before geometry: ModifyAttributes after Replace, with attributes duplicated from the pre-Replace
         // object, silently drops some user-string edits (e.g. newly added SDF.Linear.*).
         if (!doc.Objects.ModifyAttributes(id, attributes, true)) throw new InvalidOperationException("couldn't update the object's SDF values");
-        if (!doc.Objects.Replace(id, brep)) throw new InvalidOperationException("couldn't replace the object's geometry");
+        if (!doc.Objects.Replace(id, proxy, false)) throw new InvalidOperationException("couldn't replace the object's geometry");
     }
 
     /// <summary>

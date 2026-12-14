@@ -1,0 +1,467 @@
+{
+  "label": "diag_b1",
+  "scenes": {
+    "blob12_b": {
+      "compile": {
+        "shaded": {
+          "compile_wait_s": 0.4175262,
+          "hash": "97F52F0F2650F3DDDFC6CA9E65848518C12BEBD0",
+          "error": null
+        },
+        "9": {
+          "compile_wait_s": 0.4762222,
+          "hash": "BFD3E6C1800439C3D4D5EE9886CC9FC2CD8296B2",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "5": {
+          "compile_wait_s": 0.3750349,
+          "hash": "0F3EFF2B6F39667C31FB520DA2D52C8E49291F1D",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "1": {
+          "compile_wait_s": 0.5075863,
+          "hash": "C89230E2F8631584BB9EAB43335BA42CBB805506",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "2": {
+          "compile_wait_s": 0.518159,
+          "hash": "A48D1C20AFA62C3008F4334F620C6671A24E034E",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "3": {
+          "compile_wait_s": 0.6139106,
+          "hash": "0786934D21D91F4834FE9BF3991E52EF09A4203B",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "4": {
+          "compile_wait_s": 0.3623841,
+          "hash": "0B3068805949E542E6071E080000F775839C1BE4",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "6": {
+          "compile_wait_s": 0.5940857,
+          "hash": "EBE7BBE2D7637F63DFEB341BD0FA2AC24A2C29BC",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "7": {
+          "compile_wait_s": 0.489238,
+          "hash": "35FEB332DD1C6001EAB7E7ADCA322AE1C847B1C6",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "8": {
+          "compile_wait_s": 0.4589792,
+          "hash": "C829F1B4EE9B249F353A99236465058F47ABD1C0",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "11": {
+          "compile_wait_s": 0.3711656,
+          "hash": "24BFC923047AE9A3E0855CF3F2E18BAB4524D518",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "13": {
+          "compile_wait_s": 0.3785333,
+          "hash": "F240449B3D535ACF7055B27874F2D3912ED5F800",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "14": {
+          "compile_wait_s": 0.2820643,
+          "hash": "45A61E5EBB222E655281E71D61BFFD12CB01D637",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "16": {
+          "compile_wait_s": 0.3745554,
+          "hash": "3830D37D1B3F2C087DF230C1C7871632AA394653",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "18": {
+          "compile_wait_s": 0.275909,
+          "hash": "761B52828E5F4E08B705B7B58BF2EBBE33EACD68",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "101": {
+          "compile_wait_s": 0.0037249,
+          "hash": "C89230E2F8631584BB9EAB43335BA42CBB805506",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "102": {
+          "compile_wait_s": 0.0044895,
+          "hash": "A48D1C20AFA62C3008F4334F620C6671A24E034E",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "106": {
+          "compile_wait_s": 0.0029605,
+          "hash": "EBE7BBE2D7637F63DFEB341BD0FA2AC24A2C29BC",
+          "error": null,
+          "capture_attempts": 1
+        }
+      },
+      "counters": {
+        "seg_calls_all": {
+          "total": 660148562,
+          "hit_total": 175250864,
+          "miss_total": 484897698,
+          "max": 10893,
+          "mean_per_pixel": 459.39612885805906
+        },
+        "node_visits": {
+          "total": 173446147,
+          "hit_total": 45464414,
+          "miss_total": 127981733,
+          "max": 2635,
+          "mean_per_pixel": 120.70084384603393
+        },
+        "parity_scans": {
+          "total": 0,
+          "hit_total": 0,
+          "miss_total": 0,
+          "max": 0,
+          "mean_per_pixel": 0.0
+        },
+        "march_steps": {
+          "total": 6634948,
+          "hit_total": 1385740,
+          "miss_total": 5249208,
+          "max": 85,
+          "mean_per_pixel": 4.617247695185498
+        },
+        "seg_calls_far": {
+          "total": 617183613,
+          "hit_total": 158850850,
+          "miss_total": 458332763,
+          "max": 10893,
+          "mean_per_pixel": 429.4969025575647
+        },
+        "seg_calls_grid": {
+          "total": 42964949,
+          "hit_total": 16400014,
+          "miss_total": 26564935,
+          "max": 2304,
+          "mean_per_pixel": 29.899226300494366
+        },
+        "seg_calls_march": {
+          "total": 590502773,
+          "hit_total": 105605075,
+          "miss_total": 484897698,
+          "max": 10893,
+          "mean_per_pixel": 410.9297567418608
+        },
+        "seg_calls_all_notree": {
+          "total": 5582051579,
+          "hit_total": 1468328074,
+          "miss_total": 4113723505,
+          "max": 84150,
+          "mean_per_pixel": 3884.539078157707
+        },
+        "parity_scans_notree": {
+          "total": 0,
+          "hit_total": 0,
+          "miss_total": 0,
+          "max": 0,
+          "mean_per_pixel": 0.0
+        },
+        "march_steps_notree": {
+          "total": 6634948,
+          "hit_total": 1385740,
+          "miss_total": 5249208,
+          "max": 85,
+          "mean_per_pixel": 4.617247695185498
+        },
+        "seg_calls_far_notree": {
+          "total": 5539086630,
+          "hit_total": 1451928060,
+          "miss_total": 4087158570,
+          "max": 84150,
+          "mean_per_pixel": 3854.6398518572128
+        },
+        "seg_calls_march_notree": {
+          "total": 4988329678,
+          "hit_total": 874606173,
+          "miss_total": 4113723505,
+          "max": 84150,
+          "mean_per_pixel": 3471.369136362624
+        },
+        "seg_calls_all_rtoff": {
+          "total": 5582051579,
+          "hit_total": 1468328074,
+          "miss_total": 4113723505,
+          "max": 84150,
+          "mean_per_pixel": 3884.539078157707
+        },
+        "node_visits_rtoff": {
+          "total": 0,
+          "hit_total": 0,
+          "miss_total": 0,
+          "max": 0,
+          "mean_per_pixel": 0.0
+        },
+        "seg_calls_far_rtoff": {
+          "total": 5539086630,
+          "hit_total": 1451928060,
+          "miss_total": 4087158570,
+          "max": 84150,
+          "mean_per_pixel": 3854.6398518572128
+        }
+      },
+      "pixels": 1440000,
+      "calibration": {
+        "exact_top_origin": 1436992,
+        "exact_bottom_origin": 1,
+        "pixels": 1440000
+      },
+      "counted_pixels": 1436992,
+      "hit_pixels": 189372,
+      "hit_values_other_than_0_1": 0
+    },
+    "ring60_c": {
+      "compile": {
+        "shaded": {
+          "compile_wait_s": 0.813972,
+          "hash": "26694D367E7A788133A102D7F112B176AF183083",
+          "error": null
+        },
+        "9": {
+          "compile_wait_s": 0.6047225,
+          "hash": "A0B9AC59371E77255E20EFEF1D268CA73B91E256",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "5": {
+          "compile_wait_s": 0.5995897,
+          "hash": "16DB24C2882007B6C243DA336B61F6ADD68531AF",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "1": {
+          "compile_wait_s": 0.7091126,
+          "hash": "87B5A480BC04A2AF5D23A74F513451F7705BCDE3",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "2": {
+          "compile_wait_s": 0.6016185,
+          "hash": "BFC4B57B0BAC05C9792F8458A48E3DCFF3832707",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "3": {
+          "compile_wait_s": 0.6006046,
+          "hash": "626473D56649DB66B48BCCE8ABAFA744ECBE328E",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "4": {
+          "compile_wait_s": 0.6025447,
+          "hash": "FFE3E1E3B67CDFBA6E24992D18310D91A85F651F",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "6": {
+          "compile_wait_s": 0.6034672,
+          "hash": "A18F72D2A34192CD5F87AB8ECBE0A401B574935B",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "7": {
+          "compile_wait_s": 0.7028356,
+          "hash": "A8064E31598AB5DB842443FF82B382C72BAD0380",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "8": {
+          "compile_wait_s": 0.7019883,
+          "hash": "C3E03A5FE3C61799F9FFB199479F6DABE37A4C32",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "11": {
+          "compile_wait_s": 0.5243747,
+          "hash": "9AD891C484A78589F20F8C850E0650D279701E2F",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "13": {
+          "compile_wait_s": 0.8268649,
+          "hash": "90B28D93F435364CE5B7F62E348322B360B87F5B",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "14": {
+          "compile_wait_s": 0.6605746,
+          "hash": "9FC89C41C34E5150206514AB52B43FBA264DBDC7",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "16": {
+          "compile_wait_s": 0.7707339,
+          "hash": "50C7D08FBD64BA74A4BB8A60C47D054CCADE57FD",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "18": {
+          "compile_wait_s": 0.6762796,
+          "hash": "3F0D49987A28EDA7E2B7FFB4CE343513196C0076",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "101": {
+          "compile_wait_s": 0.0047639,
+          "hash": "87B5A480BC04A2AF5D23A74F513451F7705BCDE3",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "102": {
+          "compile_wait_s": 0.003936,
+          "hash": "BFC4B57B0BAC05C9792F8458A48E3DCFF3832707",
+          "error": null,
+          "capture_attempts": 1
+        },
+        "106": {
+          "compile_wait_s": 0.0047023,
+          "hash": "A18F72D2A34192CD5F87AB8ECBE0A401B574935B",
+          "error": null,
+          "capture_attempts": 1
+        }
+      },
+      "counters": {
+        "seg_calls_all": {
+          "total": 864493707,
+          "hit_total": 247133878,
+          "miss_total": 617359829,
+          "max": 12021,
+          "mean_per_pixel": 601.5995266501136
+        },
+        "node_visits": {
+          "total": 482492480,
+          "hit_total": 116407840,
+          "miss_total": 366084640,
+          "max": 6800,
+          "mean_per_pixel": 335.76559925177037
+        },
+        "parity_scans": {
+          "total": 0,
+          "hit_total": 0,
+          "miss_total": 0,
+          "max": 0,
+          "mean_per_pixel": 0.0
+        },
+        "march_steps": {
+          "total": 7083198,
+          "hit_total": 1418013,
+          "miss_total": 5665185,
+          "max": 85,
+          "mean_per_pixel": 4.929184017725916
+        },
+        "seg_calls_far": {
+          "total": 809501332,
+          "hit_total": 227343994,
+          "miss_total": 582157338,
+          "max": 12021,
+          "mean_per_pixel": 563.3304374693805
+        },
+        "seg_calls_grid": {
+          "total": 54992375,
+          "hit_total": 19789884,
+          "miss_total": 35202491,
+          "max": 1340,
+          "mean_per_pixel": 38.26908918073309
+        },
+        "seg_calls_march": {
+          "total": 765061785,
+          "hit_total": 147701956,
+          "miss_total": 617359829,
+          "max": 12021,
+          "mean_per_pixel": 532.4050412250033
+        },
+        "seg_calls_all_notree": {
+          "total": 15374128615,
+          "hit_total": 3715738804,
+          "miss_total": 11658389811,
+          "max": 215900,
+          "mean_per_pixel": 10698.826865424442
+        },
+        "parity_scans_notree": {
+          "total": 0,
+          "hit_total": 0,
+          "miss_total": 0,
+          "max": 0,
+          "mean_per_pixel": 0.0
+        },
+        "march_steps_notree": {
+          "total": 7083198,
+          "hit_total": 1418013,
+          "miss_total": 5665185,
+          "max": 85,
+          "mean_per_pixel": 4.929184017725916
+        },
+        "seg_calls_far_notree": {
+          "total": 15319136240,
+          "hit_total": 3695948920,
+          "miss_total": 11623187320,
+          "max": 215900,
+          "mean_per_pixel": 10660.55777624371
+        },
+        "seg_calls_march_notree": {
+          "total": 13894316605,
+          "hit_total": 2235926794,
+          "miss_total": 11658389811,
+          "max": 215900,
+          "mean_per_pixel": 9669.02850189841
+        },
+        "seg_calls_all_rtoff": {
+          "total": 15374128615,
+          "hit_total": 3715738804,
+          "miss_total": 11658389811,
+          "max": 215900,
+          "mean_per_pixel": 10698.826865424442
+        },
+        "node_visits_rtoff": {
+          "total": 0,
+          "hit_total": 0,
+          "miss_total": 0,
+          "max": 0,
+          "mean_per_pixel": 0.0
+        },
+        "seg_calls_far_rtoff": {
+          "total": 15319136240,
+          "hit_total": 3695948920,
+          "miss_total": 11623187320,
+          "max": 215900,
+          "mean_per_pixel": 10660.55777624371
+        }
+      },
+      "pixels": 1440000,
+      "calibration": {
+        "exact_top_origin": 1436992,
+        "exact_bottom_origin": 1,
+        "pixels": 1440000
+      },
+      "counted_pixels": 1436992,
+      "hit_pixels": 186995,
+      "hit_values_other_than_0_1": 0
+    }
+  },
+  "log": [
+    "_FExtrude 1 -> True",
+    "_FSphere 5.17875,0,0.5 1.03376 -> True",
+    "blob12_b done",
+    "_FExtrude 1 -> True",
+    "_FSphere 5.04663,0,0.5 1.01446 -> True",
+    "ring60_c done"
+  ]
+}

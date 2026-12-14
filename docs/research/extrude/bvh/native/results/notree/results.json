@@ -1,0 +1,1230 @@
+{
+  "label": "notree",
+  "scenes": {
+    "blob12_a": {
+      "tolerance": 2.067528978564279e-05,
+      "size": 2.0675289785642788,
+      "objects": 2,
+      "viewport_px": [
+        1600,
+        900
+      ],
+      "extrusion_ids": [
+        "54566537-45d5-4206-a434-205c89a84049"
+      ],
+      "compile": {
+        "compile_wait_s": 1.0333929,
+        "hash": "CD9E26151C434484F869F9241DEE87D49E51D4E9",
+        "error": null
+      },
+      "camera": [
+        [
+          7.0,
+          -9.0,
+          6.0
+        ],
+        [
+          1.2,
+          0.0,
+          0.5
+        ],
+        50.00000000000001
+      ],
+      "frustum": [
+        -4.7117149565460315,
+        4.7117149565460315,
+        -2.6503396630571423,
+        2.6503396630571423,
+        11.043081929404762,
+        14.196041578084472
+      ],
+      "scene": {
+        "adapter": {
+          "description": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+          "vendor": "10de",
+          "device": "2f58",
+          "dedicated_mb": 11944,
+          "luid": "00000000:00014b17"
+        },
+        "backends": {
+          "d3d11": true,
+          "gl": false,
+          "metal": false
+        },
+        "program": "CD9E26151C434484F869F9241DEE87D49E51D4E9",
+        "profiles": [
+          {
+            "hash": "CA0A170FCF681849",
+            "segments": 990,
+            "grid": [
+              126,
+              128
+            ],
+            "max_list": 235,
+            "NodeCount": 1023,
+            "cpuTree": true,
+            "gpuTree": true
+          }
+        ],
+        "atlas_height": 122,
+        "atlas_tree": true
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\notree\\blob12_a.png",
+      "speed": {
+        "median_wall_ms_100_frames": 44827.4745,
+        "runs": [
+          {
+            "wall_ms": 42989.4898,
+            "history": [
+              "Time to regen viewport 100 times = 42.97 seconds. (2.33 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 44827.4745,
+            "history": [
+              "Time to regen viewport 100 times = 44.82 seconds. (2.23 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 44610.5971,
+            "history": [
+              "Time to regen viewport 100 times = 44.60 seconds. (2.24 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 46239.986,
+            "history": [
+              "Time to regen viewport 100 times = 46.23 seconds. (2.16 FPS)"
+            ]
+          }
+        ]
+      }
+    },
+    "blob12_b": {
+      "tolerance": 2.067528978564279e-05,
+      "size": 2.0675289785642788,
+      "objects": 3,
+      "viewport_px": [
+        1600,
+        900
+      ],
+      "extrusion_ids": [
+        "da79f581-08bc-4f8f-a9ec-a097018cac97"
+      ],
+      "compile": {
+        "compile_wait_s": 0.6100557,
+        "hash": "3FF5696F63646F6A38BFCB034E5D3703C3281725",
+        "error": null
+      },
+      "camera": [
+        [
+          7.0,
+          -9.0,
+          6.0
+        ],
+        [
+          1.2,
+          0.0,
+          0.5
+        ],
+        50.00000000000001
+      ],
+      "frustum": [
+        -3.5536561574990455,
+        3.5536561574990455,
+        -1.9989315885932128,
+        1.9989315885932128,
+        8.328881619138388,
+        14.501181036499029
+      ],
+      "scene": {
+        "adapter": {
+          "description": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+          "vendor": "10de",
+          "device": "2f58",
+          "dedicated_mb": 11944,
+          "luid": "00000000:00014b17"
+        },
+        "backends": {
+          "d3d11": true,
+          "gl": false,
+          "metal": false
+        },
+        "program": "3FF5696F63646F6A38BFCB034E5D3703C3281725",
+        "profiles": [
+          {
+            "hash": "CA0A170FCF681849",
+            "segments": 990,
+            "grid": [
+              126,
+              128
+            ],
+            "max_list": 235,
+            "NodeCount": 1023,
+            "cpuTree": true,
+            "gpuTree": true
+          }
+        ],
+        "atlas_height": 122,
+        "atlas_tree": true
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\notree\\blob12_b.png",
+      "speed": {
+        "median_wall_ms_100_frames": 37693.2604,
+        "runs": [
+          {
+            "wall_ms": 36842.8498,
+            "history": [
+              "Time to regen viewport 100 times = 36.84 seconds. (2.71 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 37693.2604,
+            "history": [
+              "Time to regen viewport 100 times = 37.69 seconds. (2.65 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 37762.9149,
+            "history": [
+              "Time to regen viewport 100 times = 37.75 seconds. (2.65 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 37223.7331,
+            "history": [
+              "Time to regen viewport 100 times = 37.22 seconds. (2.69 FPS)"
+            ]
+          }
+        ]
+      }
+    },
+    "blob12_c": {
+      "tolerance": 2.067528978564279e-05,
+      "size": 2.0675289785642788,
+      "objects": 3,
+      "viewport_px": [
+        1600,
+        900
+      ],
+      "extrusion_ids": [
+        "7febf297-3574-4f8d-b363-a16a198a52bc"
+      ],
+      "compile": {
+        "compile_wait_s": 0.6972248,
+        "hash": "1E06D287D7ABE752899C01FE7E74082F4E7F6FB5",
+        "error": null
+      },
+      "camera": [
+        [
+          7.0,
+          -9.0,
+          6.0
+        ],
+        [
+          1.2,
+          0.0,
+          0.5
+        ],
+        50.0
+      ],
+      "frustum": [
+        -3.5536561574990455,
+        3.5536561574990455,
+        -1.998931588593213,
+        1.998931588593213,
+        8.328881619138388,
+        14.501181036499029
+      ],
+      "scene": {
+        "adapter": {
+          "description": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+          "vendor": "10de",
+          "device": "2f58",
+          "dedicated_mb": 11944,
+          "luid": "00000000:00014b17"
+        },
+        "backends": {
+          "d3d11": true,
+          "gl": false,
+          "metal": false
+        },
+        "program": "1E06D287D7ABE752899C01FE7E74082F4E7F6FB5",
+        "profiles": [
+          {
+            "hash": "CA0A170FCF681849",
+            "segments": 990,
+            "grid": [
+              126,
+              128
+            ],
+            "max_list": 235,
+            "NodeCount": 1023,
+            "cpuTree": true,
+            "gpuTree": true
+          }
+        ],
+        "atlas_height": 122,
+        "atlas_tree": true
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\notree\\blob12_c.png",
+      "speed": {
+        "median_wall_ms_100_frames": 32372.7366,
+        "runs": [
+          {
+            "wall_ms": 31163.9282,
+            "history": [
+              "Time to regen viewport 100 times = 30.93 seconds. (3.23 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 31530.1944,
+            "history": [
+              "Time to regen viewport 100 times = 31.53 seconds. (3.17 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 32372.7366,
+            "history": [
+              "Time to regen viewport 100 times = 32.37 seconds. (3.09 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 33649.6807,
+            "history": [
+              "Time to regen viewport 100 times = 33.64 seconds. (2.97 FPS)"
+            ]
+          }
+        ]
+      }
+    },
+    "blob40_a": {
+      "tolerance": 2.0948535919707066e-05,
+      "size": 2.0948535919707063,
+      "objects": 2,
+      "viewport_px": [
+        1600,
+        900
+      ],
+      "extrusion_ids": [
+        "238635e7-0c39-4c37-bf14-a65631cd876e"
+      ],
+      "compile": {
+        "compile_wait_s": 1.185794,
+        "hash": "8170E1860C635E2227D997A5209AC5F129411416",
+        "error": null
+      },
+      "camera": [
+        [
+          7.0,
+          -9.0,
+          6.0
+        ],
+        [
+          1.2,
+          0.0,
+          0.5
+        ],
+        49.999999999999986
+      ],
+      "frustum": [
+        -4.70902457672236,
+        4.70902457672236,
+        -2.648826324406328,
+        2.648826324406328,
+        11.036776351693032,
+        14.284446746646084
+      ],
+      "scene": {
+        "adapter": {
+          "description": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+          "vendor": "10de",
+          "device": "2f58",
+          "dedicated_mb": 11944,
+          "luid": "00000000:00014b17"
+        },
+        "backends": {
+          "d3d11": true,
+          "gl": false,
+          "metal": false
+        },
+        "program": "8170E1860C635E2227D997A5209AC5F129411416",
+        "profiles": [
+          {
+            "hash": "B53E820E0779997F",
+            "segments": 1888,
+            "grid": [
+              128,
+              128
+            ],
+            "max_list": 171,
+            "NodeCount": 2047,
+            "cpuTree": true,
+            "gpuTree": true
+          }
+        ],
+        "atlas_height": 172,
+        "atlas_tree": true
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\notree\\blob40_a.png",
+      "speed": {
+        "median_wall_ms_100_frames": 87705.4567,
+        "runs": [
+          {
+            "wall_ms": 84515.1548,
+            "history": [
+              "Time to regen viewport 100 times = 84.51 seconds. (1.18 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 87676.9689,
+            "history": [
+              "Time to regen viewport 100 times = 87.67 seconds. (1.14 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 87705.4567,
+            "history": [
+              "Time to regen viewport 100 times = 87.70 seconds. (1.14 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 89886.4088,
+            "history": [
+              "Time to regen viewport 100 times = 89.88 seconds. (1.11 FPS)"
+            ]
+          }
+        ]
+      }
+    },
+    "blob40_b": {
+      "tolerance": 2.0948535919707066e-05,
+      "size": 2.0948535919707063,
+      "objects": 3,
+      "viewport_px": [
+        1600,
+        900
+      ],
+      "extrusion_ids": [
+        "d1f2bedb-7ecb-4536-b4ad-539e741e1f81"
+      ],
+      "compile": {
+        "compile_wait_s": 0.8135787,
+        "hash": "11263AF4357E8BFBB4C9D784A61CF09595A8C029",
+        "error": null
+      },
+      "camera": [
+        [
+          7.0,
+          -9.0,
+          6.0
+        ],
+        [
+          1.2,
+          0.0,
+          0.5
+        ],
+        49.999999999999986
+      ],
+      "frustum": [
+        -3.5466265056848902,
+        3.5466265056848902,
+        -1.9949774094477517,
+        1.9949774094477517,
+        8.312405872698962,
+        14.544179110647335
+      ],
+      "scene": {
+        "adapter": {
+          "description": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+          "vendor": "10de",
+          "device": "2f58",
+          "dedicated_mb": 11944,
+          "luid": "00000000:00014b17"
+        },
+        "backends": {
+          "d3d11": true,
+          "gl": false,
+          "metal": false
+        },
+        "program": "11263AF4357E8BFBB4C9D784A61CF09595A8C029",
+        "profiles": [
+          {
+            "hash": "B53E820E0779997F",
+            "segments": 1888,
+            "grid": [
+              128,
+              128
+            ],
+            "max_list": 171,
+            "NodeCount": 2047,
+            "cpuTree": true,
+            "gpuTree": true
+          }
+        ],
+        "atlas_height": 172,
+        "atlas_tree": true
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\notree\\blob40_b.png",
+      "speed": {
+        "median_wall_ms_100_frames": 57628.1522,
+        "runs": [
+          {
+            "wall_ms": 56594.3423,
+            "history": [
+              "Time to regen viewport 100 times = 56.16 seconds. (1.78 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 57628.1522,
+            "history": [
+              "Time to regen viewport 100 times = 57.62 seconds. (1.74 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 57601.0299,
+            "history": [
+              "Time to regen viewport 100 times = 57.59 seconds. (1.74 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 58577.9044,
+            "history": [
+              "Time to regen viewport 100 times = 58.16 seconds. (1.72 FPS)"
+            ]
+          }
+        ]
+      }
+    },
+    "blob40_c": {
+      "tolerance": 2.0948535919707066e-05,
+      "size": 2.0948535919707063,
+      "objects": 3,
+      "viewport_px": [
+        1600,
+        900
+      ],
+      "extrusion_ids": [
+        "9b09357c-8531-4cc1-9317-9b4c8adc090f"
+      ],
+      "compile": {
+        "compile_wait_s": 1.2485872,
+        "hash": "7BC61A3CAC83831E7C274DD7F4B5CD70A4CC0BE2",
+        "error": null
+      },
+      "camera": [
+        [
+          7.0,
+          -9.0,
+          6.0
+        ],
+        [
+          1.2,
+          0.0,
+          0.5
+        ],
+        49.99999999999998
+      ],
+      "frustum": [
+        -3.5466265056848902,
+        3.5466265056848902,
+        -1.994977409447752,
+        1.994977409447752,
+        8.312405872698962,
+        14.544179110647335
+      ],
+      "scene": {
+        "adapter": {
+          "description": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+          "vendor": "10de",
+          "device": "2f58",
+          "dedicated_mb": 11944,
+          "luid": "00000000:00014b17"
+        },
+        "backends": {
+          "d3d11": true,
+          "gl": false,
+          "metal": false
+        },
+        "program": "7BC61A3CAC83831E7C274DD7F4B5CD70A4CC0BE2",
+        "profiles": [
+          {
+            "hash": "B53E820E0779997F",
+            "segments": 1888,
+            "grid": [
+              128,
+              128
+            ],
+            "max_list": 171,
+            "NodeCount": 2047,
+            "cpuTree": true,
+            "gpuTree": true
+          }
+        ],
+        "atlas_height": 172,
+        "atlas_tree": true
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\notree\\blob40_c.png",
+      "speed": {
+        "median_wall_ms_100_frames": 52405.7622,
+        "runs": [
+          {
+            "wall_ms": 51307.1745,
+            "history": [
+              "Time to regen viewport 100 times = 50.85 seconds. (1.97 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 51572.1757,
+            "history": [
+              "Time to regen viewport 100 times = 51.57 seconds. (1.94 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 52405.7622,
+            "history": [
+              "Time to regen viewport 100 times = 52.40 seconds. (1.91 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 58515.7123,
+            "history": [
+              "Time to regen viewport 100 times = 58.51 seconds. (1.71 FPS)"
+            ]
+          }
+        ]
+      }
+    },
+    "ring60_a": {
+      "tolerance": 2.028919900937615e-05,
+      "size": 2.028919900937615,
+      "objects": 3,
+      "viewport_px": [
+        1600,
+        900
+      ],
+      "extrusion_ids": [
+        "56809d52-ff2e-428d-a0d5-328e3e67d10a"
+      ],
+      "compile": {
+        "compile_wait_s": 0.0017826,
+        "hash": "8170E1860C635E2227D997A5209AC5F129411416",
+        "error": null
+      },
+      "camera": [
+        [
+          7.0,
+          -9.0,
+          6.0
+        ],
+        [
+          1.2,
+          0.0,
+          0.5
+        ],
+        49.99999999999996
+      ],
+      "frustum": [
+        -4.710838457464578,
+        4.710838457464578,
+        -2.6498466323238272,
+        2.6498466323238272,
+        11.041027634682605,
+        14.229874126645786
+      ],
+      "scene": {
+        "adapter": {
+          "description": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+          "vendor": "10de",
+          "device": "2f58",
+          "dedicated_mb": 11944,
+          "luid": "00000000:00014b17"
+        },
+        "backends": {
+          "d3d11": true,
+          "gl": false,
+          "metal": false
+        },
+        "program": "8170E1860C635E2227D997A5209AC5F129411416",
+        "profiles": [
+          {
+            "hash": "E190F3C6CDB12317",
+            "segments": 2540,
+            "grid": [
+              128,
+              127
+            ],
+            "max_list": 122,
+            "NodeCount": 3031,
+            "cpuTree": true,
+            "gpuTree": true
+          }
+        ],
+        "atlas_height": 160,
+        "atlas_tree": true
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\notree\\ring60_a.png",
+      "speed": {
+        "median_wall_ms_100_frames": 144952.8582,
+        "runs": [
+          {
+            "wall_ms": 140760.0353,
+            "history": [
+              "Time to regen viewport 100 times = 139.48 seconds. (0.72 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 146243.5657,
+            "history": [
+              "Time to regen viewport 100 times = 144.38 seconds. (0.69 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 144952.8582,
+            "history": [
+              "Time to regen viewport 100 times = 143.87 seconds. (0.70 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 144684.8752,
+            "history": [
+              "Time to regen viewport 100 times = 143.39 seconds. (0.70 FPS)"
+            ]
+          }
+        ]
+      }
+    },
+    "ring60_b": {
+      "tolerance": 2.028919900937615e-05,
+      "size": 2.028919900937615,
+      "objects": 4,
+      "viewport_px": [
+        1600,
+        900
+      ],
+      "extrusion_ids": [
+        "78c2655e-fd89-4dfc-afd5-3581e281dfcf"
+      ],
+      "compile": {
+        "compile_wait_s": 1.296937,
+        "hash": "E0DB30F9B8175029E8A4A48C6F52561CEE0B7BD6",
+        "error": null
+      },
+      "camera": [
+        [
+          7.0,
+          -9.0,
+          6.0
+        ],
+        [
+          1.2,
+          0.0,
+          0.5
+        ],
+        49.999999999999964
+      ],
+      "frustum": [
+        -3.5788451167735142,
+        3.5788451167735142,
+        -2.0131003781851033,
+        2.0131003781851033,
+        8.387918242437925,
+        14.467293672798371
+      ],
+      "scene": {
+        "adapter": {
+          "description": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+          "vendor": "10de",
+          "device": "2f58",
+          "dedicated_mb": 11944,
+          "luid": "00000000:00014b17"
+        },
+        "backends": {
+          "d3d11": true,
+          "gl": false,
+          "metal": false
+        },
+        "program": "E0DB30F9B8175029E8A4A48C6F52561CEE0B7BD6",
+        "profiles": [
+          {
+            "hash": "E190F3C6CDB12317",
+            "segments": 2540,
+            "grid": [
+              128,
+              127
+            ],
+            "max_list": 122,
+            "NodeCount": 3031,
+            "cpuTree": true,
+            "gpuTree": true
+          }
+        ],
+        "atlas_height": 160,
+        "atlas_tree": true
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\notree\\ring60_b.png",
+      "speed": {
+        "median_wall_ms_100_frames": 91891.2113,
+        "runs": [
+          {
+            "wall_ms": 89176.1273,
+            "history": [
+              "Time to regen viewport 100 times = 89.17 seconds. (1.12 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 91879.9232,
+            "history": [
+              "Time to regen viewport 100 times = 91.88 seconds. (1.09 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 91891.2113,
+            "history": [
+              "Time to regen viewport 100 times = 91.89 seconds. (1.09 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 92135.6079,
+            "history": [
+              "Time to regen viewport 100 times = 92.13 seconds. (1.09 FPS)"
+            ]
+          }
+        ]
+      }
+    },
+    "ring60_c": {
+      "tolerance": 2.028919900937615e-05,
+      "size": 2.028919900937615,
+      "objects": 4,
+      "viewport_px": [
+        1600,
+        900
+      ],
+      "extrusion_ids": [
+        "8bd4a86a-5b69-4b17-b0ee-0668cb0a90e7"
+      ],
+      "compile": {
+        "compile_wait_s": 1.4186345,
+        "hash": "E3BB6F5C1190D45E0465D83F7346AA05F3D20169",
+        "error": null
+      },
+      "camera": [
+        [
+          7.0,
+          -9.0,
+          6.0
+        ],
+        [
+          1.2,
+          0.0,
+          0.5
+        ],
+        49.999999999999964
+      ],
+      "frustum": [
+        -3.5788451167735142,
+        3.5788451167735142,
+        -2.0131003781851033,
+        2.0131003781851033,
+        8.387918242437925,
+        14.467293672798371
+      ],
+      "scene": {
+        "adapter": {
+          "description": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+          "vendor": "10de",
+          "device": "2f58",
+          "dedicated_mb": 11944,
+          "luid": "00000000:00014b17"
+        },
+        "backends": {
+          "d3d11": true,
+          "gl": false,
+          "metal": false
+        },
+        "program": "E3BB6F5C1190D45E0465D83F7346AA05F3D20169",
+        "profiles": [
+          {
+            "hash": "E190F3C6CDB12317",
+            "segments": 2540,
+            "grid": [
+              128,
+              127
+            ],
+            "max_list": 122,
+            "NodeCount": 3031,
+            "cpuTree": true,
+            "gpuTree": true
+          }
+        ],
+        "atlas_height": 160,
+        "atlas_tree": true
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\notree\\ring60_c.png",
+      "speed": {
+        "median_wall_ms_100_frames": 79871.8465,
+        "runs": [
+          {
+            "wall_ms": 78581.666,
+            "history": [
+              "Time to regen viewport 100 times = 78.04 seconds. (1.28 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 78416.4313,
+            "history": [
+              "Time to regen viewport 100 times = 78.41 seconds. (1.28 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 79871.8465,
+            "history": [
+              "Time to regen viewport 100 times = 79.37 seconds. (1.26 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 79956.718,
+            "history": [
+              "Time to regen viewport 100 times = 79.42 seconds. (1.26 FPS)"
+            ]
+          }
+        ]
+      }
+    },
+    "native12_a": {
+      "tolerance": 2e-05,
+      "size": 2.0,
+      "objects": 4,
+      "viewport_px": [
+        1600,
+        900
+      ],
+      "extrusion_ids": [
+        "01648caa-b5c8-42fd-bc67-33362a1bf2bd"
+      ],
+      "compile": {
+        "compile_wait_s": 0.0038744,
+        "hash": "8170E1860C635E2227D997A5209AC5F129411416",
+        "error": null
+      },
+      "camera": [
+        [
+          7.0,
+          -9.0,
+          6.0
+        ],
+        [
+          1.2,
+          0.0,
+          0.5
+        ],
+        49.99999999999997
+      ],
+      "frustum": [
+        -4.807557350496145,
+        4.807557350496145,
+        -2.704251009654083,
+        2.704251009654083,
+        11.26771254022534,
+        13.987424888103781
+      ],
+      "scene": {
+        "adapter": {
+          "description": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+          "vendor": "10de",
+          "device": "2f58",
+          "dedicated_mb": 11944,
+          "luid": "00000000:00014b17"
+        },
+        "backends": {
+          "d3d11": true,
+          "gl": false,
+          "metal": false
+        },
+        "program": "8170E1860C635E2227D997A5209AC5F129411416",
+        "profiles": [
+          {
+            "hash": "B27F38CA35DE98FA",
+            "segments": 19,
+            "grid": [
+              28,
+              35
+            ],
+            "max_list": 5,
+            "NodeCount": 21,
+            "cpuTree": true,
+            "gpuTree": true
+          }
+        ],
+        "atlas_height": 2,
+        "atlas_tree": true
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\notree\\native12_a.png",
+      "speed": {
+        "median_wall_ms_100_frames": 819.7611,
+        "runs": [
+          {
+            "wall_ms": 813.4275,
+            "history": [
+              "Time to regen viewport 100 times = 0.80 seconds. (125.53 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 813.3182,
+            "history": [
+              "Time to regen viewport 100 times = 0.80 seconds. (125.58 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 819.7611,
+            "history": [
+              "Time to regen viewport 100 times = 0.81 seconds. (123.37 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 826.7407,
+            "history": [
+              "Time to regen viewport 100 times = 0.82 seconds. (121.59 FPS)"
+            ]
+          }
+        ]
+      }
+    },
+    "native12_b": {
+      "tolerance": 2e-05,
+      "size": 2.0,
+      "objects": 5,
+      "viewport_px": [
+        1600,
+        900
+      ],
+      "extrusion_ids": [
+        "30deae53-1083-4c5b-bcae-3a72c49f979d"
+      ],
+      "compile": {
+        "compile_wait_s": 0.0037058,
+        "hash": "11263AF4357E8BFBB4C9D784A61CF09595A8C029",
+        "error": null
+      },
+      "camera": [
+        [
+          7.0,
+          -9.0,
+          6.0
+        ],
+        [
+          1.2,
+          0.0,
+          0.5
+        ],
+        49.999999999999986
+      ],
+      "frustum": [
+        -3.598636791923315,
+        3.598636791923315,
+        -2.0242331954568646,
+        2.0242331954568646,
+        8.434304981070268,
+        14.444722222477901
+      ],
+      "scene": {
+        "adapter": {
+          "description": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+          "vendor": "10de",
+          "device": "2f58",
+          "dedicated_mb": 11944,
+          "luid": "00000000:00014b17"
+        },
+        "backends": {
+          "d3d11": true,
+          "gl": false,
+          "metal": false
+        },
+        "program": "11263AF4357E8BFBB4C9D784A61CF09595A8C029",
+        "profiles": [
+          {
+            "hash": "B27F38CA35DE98FA",
+            "segments": 19,
+            "grid": [
+              28,
+              35
+            ],
+            "max_list": 5,
+            "NodeCount": 21,
+            "cpuTree": true,
+            "gpuTree": true
+          }
+        ],
+        "atlas_height": 2,
+        "atlas_tree": true
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\notree\\native12_b.png",
+      "speed": {
+        "median_wall_ms_100_frames": 514.9625,
+        "runs": [
+          {
+            "wall_ms": 523.6286,
+            "history": [
+              "Time to regen viewport 100 times = 0.51 seconds. (195.82 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 504.0597,
+            "history": [
+              "Time to regen viewport 100 times = 0.50 seconds. (199.70 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 514.9625,
+            "history": [
+              "Time to regen viewport 100 times = 0.51 seconds. (196.21 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 548.5922,
+            "history": [
+              "Time to regen viewport 100 times = 0.54 seconds. (183.84 FPS)"
+            ]
+          }
+        ]
+      }
+    },
+    "native12_c": {
+      "tolerance": 2e-05,
+      "size": 2.0,
+      "objects": 5,
+      "viewport_px": [
+        1600,
+        900
+      ],
+      "extrusion_ids": [
+        "5b5c21c1-8b0e-47c9-93e3-97c9c6603ca0"
+      ],
+      "compile": {
+        "compile_wait_s": 0.4425865,
+        "hash": "8C58148DB2088F838B47C5C9D68774915510FDA9",
+        "error": null
+      },
+      "camera": [
+        [
+          7.0,
+          -9.0,
+          6.0
+        ],
+        [
+          1.2,
+          0.0,
+          0.5
+        ],
+        49.999999999999986
+      ],
+      "frustum": [
+        -3.598636791923315,
+        3.598636791923315,
+        -2.0242331954568646,
+        2.0242331954568646,
+        8.434304981070268,
+        14.444722222477901
+      ],
+      "scene": {
+        "adapter": {
+          "description": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+          "vendor": "10de",
+          "device": "2f58",
+          "dedicated_mb": 11944,
+          "luid": "00000000:00014b17"
+        },
+        "backends": {
+          "d3d11": true,
+          "gl": false,
+          "metal": false
+        },
+        "program": "8C58148DB2088F838B47C5C9D68774915510FDA9",
+        "profiles": [
+          {
+            "hash": "B27F38CA35DE98FA",
+            "segments": 19,
+            "grid": [
+              28,
+              35
+            ],
+            "max_list": 5,
+            "NodeCount": 21,
+            "cpuTree": true,
+            "gpuTree": true
+          }
+        ],
+        "atlas_height": 2,
+        "atlas_tree": true
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\notree\\native12_c.png",
+      "speed": {
+        "median_wall_ms_100_frames": 503.4457,
+        "runs": [
+          {
+            "wall_ms": 491.6636,
+            "history": [
+              "Time to regen viewport 100 times = 0.49 seconds. (205.70 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 503.4457,
+            "history": [
+              "Time to regen viewport 100 times = 0.50 seconds. (200.64 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 505.3135,
+            "history": [
+              "Time to regen viewport 100 times = 0.50 seconds. (199.88 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 464.3033,
+            "history": [
+              "Time to regen viewport 100 times = 0.46 seconds. (217.68 FPS)"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "plugin": [
+    "0.3.1.0 C:\\Users\\pigac\\AppData\\Roaming\\McNeel\\Rhinoceros\\packages\\9.0\\Freppuccino\\0.3.1-notree.1\\Freppuccino.rhp"
+  ],
+  "log": [
+    "_FExtrude 1 -> True",
+    "blob12_a 44827.5 ms/100 frames",
+    "_FExtrude 1 -> True",
+    "_FSphere 5.17875,0,0.5 1.03376 -> True",
+    "blob12_b 37693.3 ms/100 frames",
+    "_FExtrude 1 -> True",
+    "_FSphere 5.17875,0,0.5 1.03376 -> True",
+    "blob12_c 32372.7 ms/100 frames",
+    "_FExtrude 1 -> True",
+    "blob40_a 87705.5 ms/100 frames",
+    "_FExtrude 1 -> True",
+    "_FSphere 5.20446,0,0.5 1.04743 -> True",
+    "blob40_b 57628.2 ms/100 frames",
+    "_FExtrude 1 -> True",
+    "_FSphere 5.20446,0,0.5 1.04743 -> True",
+    "blob40_c 52405.8 ms/100 frames",
+    "_FExtrude 1 -> True",
+    "ring60_a 144952.9 ms/100 frames",
+    "_FExtrude 1 -> True",
+    "_FSphere 5.04663,0,0.5 1.01446 -> True",
+    "ring60_b 91891.2 ms/100 frames",
+    "_FExtrude 1 -> True",
+    "_FSphere 5.04663,0,0.5 1.01446 -> True",
+    "ring60_c 79871.8 ms/100 frames",
+    "_FExtrude 1 -> True",
+    "native12_a 819.8 ms/100 frames",
+    "_FExtrude 1 -> True",
+    "_FSphere 5,0,0.5 1 -> True",
+    "native12_b 515.0 ms/100 frames",
+    "_FExtrude 1 -> True",
+    "_FSphere 5,0,0.5 1 -> True",
+    "native12_c 503.4 ms/100 frames"
+  ]
+}

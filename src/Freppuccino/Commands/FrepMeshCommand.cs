@@ -56,9 +56,14 @@ public class FrepMeshCommand : Command
             RhinoApp.WriteLine("FrepMesh: no F-rep objects in the document (create some with FSphere, FBox, ...).");
             return Result.Nothing;
         }
-        // Only the selected blends (roots), snapshotted now, before the new mesh becomes the selection. Nothing selected,
-        // or only shapes inside blends: pick blends. Never the whole scene.
         var roots = Selection.FrepSelection.Roots(doc);
+        if (roots.Count == 0 && Selection.FrepSelection.Leaves(doc) is [var leaf] &&
+            doc.Objects.FindId(leaf.Object) is { } obj &&
+            FrepScene.TryRead(obj.Attributes, out var primitive) && primitive.Kind is SdKind.Extrude or SdKind.Brep or SdKind.Mesh)
+        {
+            if (!FrepScene.TryTransform(primitive, leaf.T, out var placed)) return Result.Failure;
+            return MeshField(doc, FrepFieldBuilder.Single(placed), primitive.Kind == SdKind.Extrude ? "1 extrusion" : "1 converted solid");
+        }
         if (roots.Count == 0)
         {
             var picked = PickRoots(doc);
@@ -71,6 +76,11 @@ public class FrepMeshCommand : Command
             return Result.Nothing;
         }
         var field = FrepFieldBuilder.Build(scene, roots, out var built);
+        return MeshField(doc, field, $"{built.Count} blend(s)");
+    }
+
+    static Result MeshField(RhinoDoc doc, FrepField field, string source)
+    {
         if (!field.HasRoots)
         {
             RhinoApp.WriteLine("FrepMesh: nothing to mesh (the selected blends are hidden or cancelled out by the CSG tree).");
@@ -99,7 +109,7 @@ public class FrepMeshCommand : Command
         doc.Views.Redraw();
         var result = baked.Mesh;
         RhinoApp.WriteLine(
-            $"FrepMesh: {built.Count} blend(s) -> {baked.Faces}, cell size {result.CellSize:0.####} {doc.ModelUnitSystem}, " +
+            $"FrepMesh: {source} -> {baked.Faces}, cell size {result.CellSize:0.####} {doc.ModelUnitSystem}, " +
             $"{baked.Quality}, {baked.Milliseconds} ms.");
         if (refine > 0)
         {

@@ -1,0 +1,1 @@
+yak=freppuccino-0.3.1-dupgrid.1-rh9_0-any.yak rhp=C:\Users\pigac\AppData\Roaming\McNeel\Rhinoceros\packages\9.0\Freppuccino\0.3.1-dupgrid.1\Freppuccino.rhp sha256=960EC1D2E6B6A4E2DC8230FCB7C523A5DB05175EF3199077117243AA1434360E

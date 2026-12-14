@@ -1,0 +1,46 @@
+{
+  "seed": 6508,
+  "arithmetic": "float64 without outward rounding",
+  "reference": "200001 uniform parameter samples; sampled minimum is an upper bound, not exact distance",
+  "results": [
+    {
+      "name": "s_curve",
+      "queries": 100,
+      "tolerance": 0.001,
+      "median_nodes": 25.0,
+      "p95_nodes": 87.1,
+      "max_nodes": 93,
+      "max_interval_width": 0.0009967361917948558,
+      "max_lower_exceeds_dense_sample": 0,
+      "max_upper_minus_dense_sample": 0.0008523239256749749,
+      "min_upper_minus_dense_sample": -9.201996648846265e-07,
+      "python_query_seconds": 0.08961919997818768
+    },
+    {
+      "name": "weighted_cubic",
+      "queries": 100,
+      "tolerance": 0.001,
+      "median_nodes": 15.0,
+      "p95_nodes": 63.29999999999998,
+      "max_nodes": 89,
+      "max_interval_width": 0.0009946597254133493,
+      "max_lower_exceeds_dense_sample": 0,
+      "max_upper_minus_dense_sample": 0.0008763470643993188,
+      "min_upper_minus_dense_sample": -0.00022033852210393782,
+      "python_query_seconds": 0.05299499997636303
+    },
+    {
+      "name": "closed_cubic",
+      "queries": 100,
+      "tolerance": 0.001,
+      "median_nodes": 23.0,
+      "p95_nodes": 129.1,
+      "max_nodes": 227,
+      "max_interval_width": 0.0009966635131384294,
+      "max_lower_exceeds_dense_sample": 0,
+      "max_upper_minus_dense_sample": 0.0008432517851271393,
+      "min_upper_minus_dense_sample": 0.0,
+      "python_query_seconds": 0.11878139997133985
+    }
+  ]
+}

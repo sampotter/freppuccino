@@ -1,5 +1,5 @@
-import { Check, ChevronRight, Copy, Crown, Eye, EyeOff, FolderPlus, Grid3x3, Lock, Pencil, Trash2, Ungroup } from 'lucide-react'
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
+import { Box, Check, ChevronRight, Copy, Crown, Eye, EyeOff, FolderPlus, Grid3x3, Lock, PenTool, Pencil, Trash2, Ungroup } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import { cn } from '@/lib/utils'
 import { BrandIcon, NodeIcon } from '@/components/brand-icon'
 import { BlendHint } from '@/components/blend-hint'
@@ -12,7 +12,7 @@ import type { Id, RowMode, SceneNode, SelectMode } from '@/bridge/protocol'
 
 type ModeRow = { parent: Id; child: Id }
 type ModeMenu = { x: number; y: number; rows: ModeRow[]; current: RowMode; key: string }
-type RowMenu = { x: number; y: number; id: Id; path: string; operation: boolean; group: boolean; parent: Id | null; canBase: boolean }
+type RowMenu = { x: number; y: number; id: Id; path: string; operation: boolean; extrusion: boolean; group: boolean; parent: Id | null; canBase: boolean }
 
 function modeRows(scene: SceneNode[], selection: Set<Id>, clicked: ModeRow): ModeRow[] {
   if (!selection.has(clicked.child)) return [clicked]
@@ -30,8 +30,6 @@ function modeRows(scene: SceneNode[], selection: Set<Id>, clicked: ModeRow): Mod
 }
 
 /**
- * Browser tree (Fusion 360 browser / CATIA spec tree). Primitives are leaves; operation nodes
- * nest their operands. Click selects, Ctrl/Cmd+click toggles, Shift+click adds.
  * Shared operands (DAG) show under each parent and expand/collapse together.
  */
 export function SceneTree(props: {
@@ -43,6 +41,29 @@ export function SceneTree(props: {
 }) {
   // Collapsed rather than expanded, so new operation nodes start open.
   const [collapsed, setCollapsed] = useState<Set<Id>>(new Set())
+  const anchor = useRef<string | null>(null)
+  const selectRow = (id: Id, path: string, event?: MouseEvent) => {
+    const toggle = event?.ctrlKey || event?.metaKey
+    if (event?.shiftKey && props.selection.size) {
+      const rows: { id: Id; path: string }[] = []
+      const visit = (node: SceneNode, path: string) => {
+        if (!node.missing) rows.push({ id: node.id, path })
+        if (!collapsed.has(node.id)) node.children?.forEach((child, i) => visit(child, childPath(path, i, child)))
+      }
+      props.nodes.forEach((node) => visit(node, node.id))
+      let start = rows.findIndex((row) => row.path === anchor.current && props.selection.has(row.id))
+      if (start < 0) start = rows.findIndex((row) => props.selection.has(row.id))
+      const end = rows.findIndex((row) => row.path === path)
+      if (start >= 0 && end >= 0) {
+        anchor.current = rows[start].path
+        const range = rows.slice(Math.min(start, end), Math.max(start, end) + 1)
+        props.onSelect([...new Set(range.map((row) => row.id))], toggle ? 'add' : 'replace')
+        return
+      }
+    }
+    anchor.current = path
+    props.onSelect([id], toggle ? 'toggle' : 'replace')
+  }
   const toggle = (id: Id) =>
     setCollapsed((prev) => {
       const next = new Set(prev)
@@ -129,6 +150,13 @@ export function SceneTree(props: {
   }
 
   const [menu, setMenu] = useState<RowMenu | null>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = menuRef.current
+    if (!el || !menu) return
+    el.style.left = `${Math.max(4, Math.min(menu.x, window.innerWidth - el.offsetWidth - 4))}px`
+    el.style.top = `${Math.max(4, Math.min(menu.y, window.innerHeight - el.offsetHeight - 4))}px`
+  }, [menu])
   const [modeMenu, setModeMenu] = useState<ModeMenu | null>(null)
   useEffect(() => {
     if (!menu && !modeMenu) return
@@ -160,6 +188,7 @@ export function SceneTree(props: {
             node={node}
             depth={0}
             {...props}
+            onSelectRow={selectRow}
             path={node.id}
             parent={null}
             index={i}
@@ -211,8 +240,9 @@ export function SceneTree(props: {
       )}
       {menu && (
         <div
+          ref={menuRef}
           role="menu"
-          className="fixed z-50 min-w-36 rounded-md border border-input bg-popover p-1 text-popover-foreground shadow-float"
+          className="fixed z-50 max-h-[calc(100vh-8px)] min-w-36 overflow-y-auto rounded-md border border-input bg-popover p-1 text-popover-foreground shadow-float"
           style={{ left: menu.x, top: menu.y }}
           onPointerDown={(e) => e.stopPropagation()}
         >
@@ -251,7 +281,30 @@ export function SceneTree(props: {
               <FolderPlus className="size-3.5" /> Add Nested Group
             </button>
           )}
-          {menu.parent === null && (
+          {menu.extrusion && (
+            <div className="my-1 border-y border-input py-1">
+              {([
+                ['mesh', 'Mesh', Grid3x3],
+                ['curve', 'Curve', PenTool],
+                ['brep', 'Brep', Box],
+              ] as const).map(([output, label, Icon]) => (
+                <button
+                  key={output}
+                  type="button"
+                  role="menuitem"
+                  className="type-small flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left hover:bg-accent"
+                  onClick={() => {
+                    const parents = menu.path.split('/').slice(0, -1).map((part) => part.replace(/^\d+:/, ''))
+                    send({ type: 'bakeExtrusion', id: menu.id, parents, output })
+                    setMenu(null)
+                  }}
+                >
+                  <Icon className="size-3.5" /> {label}
+                </button>
+              ))}
+            </div>
+          )}
+          {!menu.extrusion && menu.parent === null && (
             <button
               type="button"
               role="menuitem"
@@ -327,6 +380,10 @@ function subtreeIds(node: SceneNode, into = new Set<Id>()): Set<Id> {
   return into
 }
 
+function childPath(parent: string, index: number, child: SceneNode) {
+  return `${parent}/${index}:${child.id}`
+}
+
 function TreeRow(props: {
   node: SceneNode
   depth: number
@@ -338,7 +395,7 @@ function TreeRow(props: {
   selection: Set<Id>
   collapsed: Set<Id>
   onToggle: (id: Id) => void
-  onSelect: (ids: Id[], mode: SelectMode) => void
+  onSelectRow: (id: Id, path: string, event?: MouseEvent) => void
   onSetVisible: (id: Id, visible: boolean) => void
   onDeleteMenu: (menu: RowMenu) => void
   modeMenuKey: string | null
@@ -354,8 +411,7 @@ function TreeRow(props: {
 
   const onClick = (e: MouseEvent) => {
     if (dnd.clickBlocked()) return
-    const mode: SelectMode = e.ctrlKey || e.metaKey ? 'toggle' : e.shiftKey ? 'add' : 'replace'
-    props.onSelect([node.id], mode)
+    props.onSelectRow(node.id, props.path, e)
   }
 
   const zoneAt = (y: number, drag: Drag): Drop['zone'] | null => {
@@ -417,13 +473,14 @@ function TreeRow(props: {
         onContextMenu={(e) => {
           if (!canDelete || (e.target as HTMLElement).closest('input')) return
           e.preventDefault()
-          props.onSelect([node.id], 'replace')
+          props.onSelectRow(node.id, props.path)
           props.onDeleteMenu({
             x: e.clientX,
             y: e.clientY,
             id: node.id,
             path: props.path,
             operation: node.kind === 'operation',
+            extrusion: node.sdfType === 'sdExtrude',
             group: node.op === 'group',
             parent: parent?.id ?? null,
             canBase: parent?.op === 'group' && (index > 0 || rowMode(parent, index) !== 'add'),
@@ -489,7 +546,7 @@ function TreeRow(props: {
               {...props}
               node={child}
               depth={depth + 1}
-              path={`${props.path}/${i}:${child.id}`}
+              path={childPath(props.path, i, child)}
               parent={node}
               index={i}
             />

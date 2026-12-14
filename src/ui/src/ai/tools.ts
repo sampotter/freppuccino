@@ -343,6 +343,29 @@ export const TOOLS: ToolDef[] = [
     },
   ),
   tool(
+    'extrude',
+    'Extrudes closed planar profiles into one F-rep prism (the FExtrude command): plates, gears, brackets, letters, any 2D outline. ' +
+      'Overlapping or nested loops are filled even-odd (a loop inside another is a hole). Lines and arcs are kept exact. ' +
+      'Returns the ref; update_primitive changes its height / center / axes, transform moves it.',
+    {
+      loops: {
+        type: 'array',
+        description: 'closed loops in the profile plane, each a list of [x, y] or [x, y, bulge] points (closing segment implied). ' +
+          'bulge = tan(sweep/4) of the arc from this point to the next: 1 = CCW half circle, -1 = CW, 0 = straight',
+        items: { type: 'array', items: { type: 'array', items: { type: 'number' } } },
+      },
+      curves: { type: 'array', items: { type: 'string' }, description: 'instead of loops: ids of closed planar Rhino curves' },
+      height: { type: 'number', description: 'extrusion distance along the normal (negative = the other way)' },
+      origin: { type: 'array', items: { type: 'number' }, description: 'profile plane origin [x, y, z] (default [0, 0, 0])' },
+      normal: { type: 'array', items: { type: 'number' }, description: 'extrusion direction (default [0, 0, 1])' },
+      x_axis: { type: 'array', items: { type: 'number' }, description: 'profile x direction in the plane (optional)' },
+      both_sides: { type: 'boolean', description: 'extrude by height to both sides of the plane' },
+      name: { type: 'string' },
+      color: { type: 'string', description: '#RRGGBB' },
+    },
+    ['height'],
+  ),
+  tool(
     'set_zebra',
     'Zebra analysis (FZebra): reflection stripes on union surfaces, so blend continuity shows in capture_views (smooth stripes = ' +
       'smooth blend, kinks = a crease). Opens the Zebra Options window; turn it off when done.',
@@ -434,6 +457,8 @@ function summarize(name: string, args: Record<string, unknown>, result: Record<s
       const o = (result.operations as unknown[])?.length ?? 0
       return `${p} primitives, ${o} operations`
     }
+    case 'extrude':
+      return `extrusion ${result.ref} (${result.segments} segments)`
     case 'create_primitive':
       return `${args.type} ${result.ref}`
     case 'update_primitive':

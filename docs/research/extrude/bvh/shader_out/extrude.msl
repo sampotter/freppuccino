@@ -1,0 +1,446 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+template<typename T>
+[[clang::optnone]] T spvFMul(T l, T r)
+{
+    return fma(l, r, T(0));
+}
+
+template<typename T, int Cols, int Rows>
+[[clang::optnone]] vec<T, Cols> spvFMulVectorMatrix(vec<T, Rows> v, matrix<T, Cols, Rows> m)
+{
+    vec<T, Cols> res = vec<T, Cols>(0);
+    for (uint i = Rows; i > 0; --i)
+    {
+        vec<T, Cols> tmp(0);
+        for (uint j = 0; j < Cols; ++j)
+        {
+            tmp[j] = m[j][i - 1];
+        }
+        res = fma(tmp, vec<T, Cols>(v[i - 1]), res);
+    }
+    return res;
+}
+
+template<typename T, int Cols, int Rows>
+[[clang::optnone]] vec<T, Rows> spvFMulMatrixVector(matrix<T, Cols, Rows> m, vec<T, Cols> v)
+{
+    vec<T, Rows> res = vec<T, Rows>(0);
+    for (uint i = Cols; i > 0; --i)
+    {
+        res = fma(m[i - 1], vec<T, Rows>(v[i - 1]), res);
+    }
+    return res;
+}
+
+template<typename T, int LCols, int LRows, int RCols, int RRows>
+[[clang::optnone]] matrix<T, RCols, LRows> spvFMulMatrixMatrix(matrix<T, LCols, LRows> l, matrix<T, RCols, RRows> r)
+{
+    matrix<T, RCols, LRows> res;
+    for (uint i = 0; i < RCols; i++)
+    {
+        vec<T, RCols> tmp(0);
+        for (uint j = 0; j < LCols; j++)
+        {
+            tmp = fma(vec<T, RCols>(r[i][j]), l[j], tmp);
+        }
+        res[i] = tmp;
+    }
+    return res;
+}
+
+template<typename T>
+[[clang::optnone]] T spvFAdd(T l, T r)
+{
+    return fma(T(1), l, r);
+}
+
+template<typename T>
+[[clang::optnone]] T spvFSub(T l, T r)
+{
+    return fma(T(-1), r, l);
+}
+
+struct main0_out
+{
+    float4 o [[color(0)]];
+};
+
+struct main0_in
+{
+    float4 vg [[user(locn0)]];
+    float4 vn [[user(locn1)]];
+    float4 vl [[user(locn2)]];
+    float3 vq [[user(locn3)]];
+};
+
+static inline __attribute__((always_inline))
+float4 sceneTexel(thread const int& i, texture2d<float> sceneData, sampler sceneDataSmplr)
+{
+    return sceneData.read(uint2(int2(i & 1023, i >> 10)), 0);
+}
+
+static inline __attribute__((always_inline))
+void profileSeg(thread const float2& p, thread const int& t, thread float& pos, thread float& neg, texture2d<float> sceneData, sampler sceneDataSmplr)
+{
+    int param = t;
+    float4 a = sceneTexel(param, sceneData, sceneDataSmplr);
+    int param_1 = t + 1;
+    float4 b = sceneTexel(param_1, sceneData, sceneDataSmplr);
+    float2 w = spvFSub(p, a.xy);
+    float x = spvFAdd(spvFMul(w.x, a.z), spvFMul(w.y, a.w));
+    float y = spvFSub(spvFMul(a.z, w.y), spvFMul(a.w, w.x));
+    float k = b.x;
+    float hc = b.y;
+    float ye = b.z;
+    float cosH = spvFSub(1.0, spvFMul(k, ye));
+    float ax = abs(x);
+    float lhs = spvFMul(cosH, ax);
+    float rhs = spvFMul(hc, spvFSub(1.0, spvFMul(k, y)));
+    float d2;
+    float sg;
+    if (lhs > rhs)
+    {
+        float2 v = float2(spvFSub(ax, hc), spvFSub(y, ye));
+        d2 = spvFAdd(spvFMul(v.x, v.x), spvFMul(v.y, v.y));
+        float fe = floor(b.w / 3.0);
+        float _175;
+        if (x > 0.0)
+        {
+            _175 = fe - 1.0;
+        }
+        else
+        {
+            _175 = (b.w - (3.0 * fe)) - 1.0;
+        }
+        float f = _175;
+        float _191;
+        if (f != 0.0)
+        {
+            _191 = f;
+        }
+        else
+        {
+            _191 = (((cosH * v.y) - ((k * hc) * v.x)) > 0.0) ? (-1.0) : 1.0;
+        }
+        sg = _191;
+    }
+    else
+    {
+        float r2 = spvFAdd(spvFMul(x, x), spvFMul(y, y));
+        float sd = spvFSub(spvFMul(k, r2), spvFMul(2.0, y)) / spvFAdd(1.0, sqrt(fast::max(0.0, spvFAdd(spvFSub(1.0, spvFMul(spvFMul(2.0, k), y)), spvFMul(spvFMul(k, k), r2)))));
+        d2 = spvFMul(sd, sd);
+        sg = (sd < 0.0) ? (-1.0) : 1.0;
+    }
+    if (sg > 0.0)
+    {
+        pos = fast::min(pos, d2);
+    }
+    else
+    {
+        neg = fast::min(neg, d2);
+    }
+}
+
+static inline __attribute__((always_inline))
+bool profileInside(thread const float2& p, thread const int& segBase, thread const int& count, texture2d<float> sceneData, sampler sceneDataSmplr)
+{
+    bool inside = false;
+    for (int j = 0; j < count; j++)
+    {
+        int param = segBase + (2 * j);
+        float4 a = sceneTexel(param, sceneData, sceneDataSmplr);
+        int param_1 = (segBase + (2 * j)) + 1;
+        float4 b = sceneTexel(param_1, sceneData, sceneDataSmplr);
+        float2 n = float2(-a.w, a.z);
+        float2 pa = (a.xy - (a.zw * b.y)) + (n * b.z);
+        float2 pb = (a.xy + (a.zw * b.y)) + (n * b.z);
+        bool _333 = (pa.y > p.y) != (pb.y > p.y);
+        bool _359;
+        if (_333)
+        {
+            _359 = p.x < (pa.x + (((p.y - pa.y) * (pb.x - pa.x)) / (pb.y - pa.y)));
+        }
+        else
+        {
+            _359 = _333;
+        }
+        if (_359)
+        {
+            inside = !inside;
+        }
+        float k = b.x;
+        if (k == 0.0)
+        {
+            continue;
+        }
+        float2 w = p - a.xy;
+        float x = dot(w, a.zw);
+        float y = (a.z * w.y) - (a.w * w.x);
+        float r2 = (x * x) + (y * y);
+        float sd = ((k * r2) - (2.0 * y)) / (1.0 + sqrt(fast::max(0.0, (1.0 - ((2.0 * k) * y)) + ((k * k) * r2))));
+        bool _427 = (k * sd) < 0.0;
+        bool _437;
+        if (_427)
+        {
+            _437 = (k * (b.z - y)) > 0.0;
+        }
+        else
+        {
+            _437 = _427;
+        }
+        if (_437)
+        {
+            inside = !inside;
+        }
+    }
+    return inside;
+}
+
+static inline __attribute__((always_inline))
+float sdProfile(thread const float2& p, thread const float4& g, thread const float4& n, thread const float4& l, texture2d<float> sceneData, sampler sceneDataSmplr)
+{
+    float pos = 1000000015047466219876688855040.0;
+    float neg = 1000000015047466219876688855040.0;
+    int segBase = int(n.z);
+    float2 c = floor((p - g.xy) / float2(g.z));
+    bool _466 = c.x >= 0.0;
+    bool _472;
+    if (_466)
+    {
+        _472 = c.y >= 0.0;
+    }
+    else
+    {
+        _472 = _466;
+    }
+    bool _480;
+    if (_472)
+    {
+        _480 = c.x < n.x;
+    }
+    else
+    {
+        _480 = _472;
+    }
+    bool _488;
+    if (_480)
+    {
+        _488 = c.y < n.y;
+    }
+    else
+    {
+        _488 = _480;
+    }
+    if (_488)
+    {
+        int param = (int(n.w) + (int(c.y) * int(n.x))) + int(c.x);
+        float4 cell = sceneTexel(param, sceneData, sceneDataSmplr);
+        int start = int(cell.x);
+        int count = int(cell.y);
+        int listBase = int(l.x);
+        float _548;
+        float _556;
+        float _564;
+        for (int j = 0; j < count; j++)
+        {
+            int e = start + j;
+            int param_1 = listBase + (e >> 2);
+            float4 q = sceneTexel(param_1, sceneData, sceneDataSmplr);
+            int m = e & 3;
+            if (m == 0)
+            {
+                _548 = q.x;
+            }
+            else
+            {
+                if (m == 1)
+                {
+                    _556 = q.y;
+                }
+                else
+                {
+                    if (m == 2)
+                    {
+                        _564 = q.z;
+                    }
+                    else
+                    {
+                        _564 = q.w;
+                    }
+                    _556 = _564;
+                }
+                _548 = _556;
+            }
+            float idx = _548;
+            float2 param_2 = p;
+            int param_3 = segBase + (2 * int(idx));
+            float param_4 = pos;
+            float param_5 = neg;
+            profileSeg(param_2, param_3, param_4, param_5, sceneData, sceneDataSmplr);
+            pos = param_4;
+            neg = param_5;
+        }
+    }
+    else
+    {
+        int count_1 = int(g.w);
+        int nodeCount = int(l.w);
+        int nodeBase = int(l.z);
+        int param_6 = nodeBase;
+        float4 h = sceneTexel(param_6, sceneData, sceneDataSmplr);
+        bool _611 = nodeCount > 0;
+        bool _623;
+        if (_611)
+        {
+            _623 = abs(p.x - h.y) <= h.w;
+        }
+        else
+        {
+            _623 = _611;
+        }
+        bool _635;
+        if (_623)
+        {
+            _635 = abs(p.y - h.z) <= h.w;
+        }
+        else
+        {
+            _635 = _623;
+        }
+        bool tree = _635;
+        float2 cc = fast::clamp(c, float2(0.0), n.xy - float2(1.0));
+        int _646;
+        if (tree)
+        {
+            int param_7 = (int(n.w) + (int(cc.y) * int(n.x))) + int(cc.x);
+            _646 = int(sceneTexel(param_7, sceneData, sceneDataSmplr).z);
+        }
+        else
+        {
+            _646 = 0;
+        }
+        int seg = _646;
+        int second = -1;
+        int i = 0;
+        int _675;
+        if (tree)
+        {
+            _675 = 1 + (3 * nodeCount);
+        }
+        else
+        {
+            _675 = count_1;
+        }
+        int steps = _675;
+        int _712;
+        int _721;
+        int _806;
+        for (int it = 0; it < steps; it++)
+        {
+            if (seg >= 0)
+            {
+                float2 param_8 = p;
+                int param_9 = segBase + (2 * seg);
+                float param_10 = pos;
+                float param_11 = neg;
+                profileSeg(param_8, param_9, param_10, param_11, sceneData, sceneDataSmplr);
+                pos = param_10;
+                neg = param_11;
+                if (tree)
+                {
+                    _712 = second;
+                }
+                else
+                {
+                    if ((seg + 1) < count_1)
+                    {
+                        _721 = seg + 1;
+                    }
+                    else
+                    {
+                        _721 = -1;
+                    }
+                    _712 = _721;
+                }
+                seg = _712;
+                second = -1;
+                continue;
+            }
+            if ((!tree) || (i >= nodeCount))
+            {
+                break;
+            }
+            int param_12 = (nodeBase + 1) + (2 * i);
+            float4 a = sceneTexel(param_12, sceneData, sceneDataSmplr);
+            int param_13 = (nodeBase + 2) + (2 * i);
+            float4 b = sceneTexel(param_13, sceneData, sceneDataSmplr);
+            float2 e_1 = fast::max(fast::max(spvFSub(a.xy, p), spvFSub(p, a.zw)), float2(0.0));
+            float be = spvFAdd(spvFMul(e_1.x, e_1.x), spvFMul(e_1.y, e_1.y));
+            float bound = spvFMul(fast::min(pos, neg), h.x);
+            if (be > bound)
+            {
+                i = int(b.x);
+                continue;
+            }
+            if (b.y > 0.0)
+            {
+                seg = int(b.z);
+                if (b.y > 1.0)
+                {
+                    _806 = int(b.w);
+                }
+                else
+                {
+                    _806 = -1;
+                }
+                second = _806;
+                i = int(b.x);
+            }
+            else
+            {
+                i++;
+            }
+        }
+    }
+    float best = fast::min(pos, neg);
+    float sg = (pos < neg) ? 1.0 : (-1.0);
+    if (abs(pos - neg) <= ((1.9999999494757503271102905273438e-05 * best) + l.y))
+    {
+        float2 param_14 = p;
+        int param_15 = segBase;
+        int param_16 = int(g.w);
+        sg = profileInside(param_14, param_15, param_16, sceneData, sceneDataSmplr) ? (-1.0) : 1.0;
+    }
+    return sg * sqrt(best);
+}
+
+static inline __attribute__((always_inline))
+float sdExtrude(thread const float3& q, thread const float& h, thread const float4& g, thread const float4& n, thread const float4& l, texture2d<float> sceneData, sampler sceneDataSmplr)
+{
+    float2 param = q.xy;
+    float4 param_1 = g;
+    float4 param_2 = n;
+    float4 param_3 = l;
+    float d = sdProfile(param, param_1, param_2, param_3, sceneData, sceneDataSmplr);
+    float2 w = float2(d, abs(q.z) - h);
+    return fast::min(fast::max(w.x, w.y), 0.0) + length(fast::max(w, float2(0.0)));
+}
+
+fragment main0_out main0(main0_in in [[stage_in]], texture2d<float> sceneData [[texture(30)]], sampler sceneDataSmplr [[sampler(15)]])
+{
+    main0_out out = {};
+    float3 param = in.vq;
+    float param_1 = 1.0;
+    float4 param_2 = in.vg;
+    float4 param_3 = in.vn;
+    float4 param_4 = in.vl;
+    out.o = float4(sdExtrude(param, param_1, param_2, param_3, param_4, sceneData, sceneDataSmplr));
+    return out;
+}
+

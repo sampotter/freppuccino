@@ -70,6 +70,50 @@ public sealed class D3D11Backend : IGpuBackend
     bool gbufferDrawn;
     (Guid Viewport, int Serial) GBufferSource;
 
+    sealed class TextureSlot
+    {
+        public SceneTexture? Texture;
+        public long Version = -1;
+        public IntPtr View, Resource;
+        public int Height;
+
+        public void Clear()
+        {
+            SafeRelease(ref View);
+            SafeRelease(ref Resource);
+            Version = -1;
+        }
+    }
+
+    readonly TextureSlot profiles = new(), rows = new();
+
+    public void SetSceneTexture(SceneTexture? texture, SceneTexture? sceneRows)
+    {
+        profiles.Texture = texture;
+        rows.Texture = sceneRows;
+    }
+
+    [SupportedOSPlatform("windows")]
+    bool Upload(IntPtr ctx, TextureSlot slot)
+    {
+        if (slot.Texture is not { Height: <= SceneTexture.MaxHeight } t) return false;
+        if (t.Version == slot.Version && slot.View != IntPtr.Zero) return true;
+        const int pitch = SceneTexture.Width * 16;
+        if (slot.View != IntPtr.Zero && slot.Height == t.Height)
+            UpdateSubresource(ctx, slot.Resource, System.Runtime.InteropServices.MemoryMarshal.AsBytes(t.Texels.AsSpan()), pitch);
+        else
+        {
+            slot.Clear();
+            var desc = new Texture2DDesc { Width = SceneTexture.Width, Height = (uint)t.Height, MipLevels = 1, ArraySize = 1, Format = FORMAT_R32G32B32A32_FLOAT, SampleCount = 1, Usage = USAGE_DEFAULT, BindFlags = BIND_SHADER_RESOURCE };
+            Check(CreateTexture2D(device, desc, t.Texels, pitch, out slot.Resource), "CreateTexture2D (scene data)");
+            Check(CreateShaderResourceView(device, slot.Resource, out slot.View), "CreateShaderResourceView (scene data)");
+            SetName(slot.Resource, "Freppuccino scene data");
+            slot.Height = t.Height;
+        }
+        slot.Version = t.Version;
+        return true;
+    }
+
     public bool Draw(DisplayPipeline pipeline, ShaderSource program, ReadOnlySpan<byte> uniforms) => Draw(pipeline, program, uniforms, false);
 
     public bool DrawOccluded(DisplayPipeline pipeline, ShaderSource program, ReadOnlySpan<byte> uniforms, bool depth = true)
@@ -99,6 +143,11 @@ public sealed class D3D11Backend : IGpuBackend
 
         var prog = GetProgram(program, wait: !program.Background);
         if (prog == null) return false;
+        if ((program.SceneData && !Upload(ctx, profiles)) || (program.RowTexture && !Upload(ctx, rows)))
+        {
+            LogOnce("data", "Freppuccino D3D11: the scene data texture is missing or too large");
+            return false;
+        }
 
         bool swap = StateMode switch
         {
@@ -107,7 +156,7 @@ public sealed class D3D11Backend : IGpuBackend
         };
         if (StateMode == D3D11StateMode.Swap && !swap) LogOnce("swapfallback", "Freppuccino D3D11: Swap requested but unavailable; using Manual");
 
-        var draw = new DrawArgs(prog, uniforms.IsEmpty ? null : uniforms.ToArray(), program.VertexCount);
+        var draw = new DrawArgs(prog, uniforms.IsEmpty ? null : uniforms.ToArray(), program.VertexCount, program.SceneData, program.RowTexture);
         var ann = QI(ctx, IID_ID3DUserDefinedAnnotation);
         if (ann != IntPtr.Zero) BeginEvent(ann, "Freppuccino");
         try
@@ -583,6 +632,8 @@ public sealed class D3D11Backend : IGpuBackend
         IntPtr bs = OMGetBlendState(ctx, bf, out uint mask);
         IntPtr dssOld = OMGetDepthStencilState(ctx, out uint sref);
         IntPtr vcb = draw.Uniforms != null ? VSGetConstantBuffer(ctx, 0) : IntPtr.Zero, pcb = draw.Uniforms != null ? PSGetConstantBuffer(ctx, 0) : IntPtr.Zero;
+        IntPtr rowsOld = draw.Rows ? PSGetShaderResource(ctx, Uniforms.RowBinding) : IntPtr.Zero;
+        IntPtr srvOld = draw.Data ? PSGetShaderResource(ctx, SceneTexture.Binding) : IntPtr.Zero;
         Span<IntPtr> rtvs = stackalloc IntPtr[MaxRenderTargets];
         OMGetRenderTargets(ctx, rtvs, out var dsv);
         try
@@ -603,12 +654,14 @@ public sealed class D3D11Backend : IGpuBackend
             for (int i = 0; i < rtvs.Length; i++) SafeRelease(ref rtvs[i]);
             SafeRelease(ref dsv);
             if (draw.Uniforms != null) { VSSetConstantBuffer(ctx, 0, vcb); PSSetConstantBuffer(ctx, 0, pcb); SafeRelease(ref vcb); SafeRelease(ref pcb); }
+            if (draw.Rows) { PSSetShaderResources(ctx, Uniforms.RowBinding, [rowsOld]); SafeRelease(ref rowsOld); }
+            if (draw.Data) { PSSetShaderResources(ctx, SceneTexture.Binding, [srvOld]); SafeRelease(ref srvOld); }
             SafeRelease(ref il); SafeRelease(ref vs); SafeRelease(ref ps); SafeRelease(ref gs); SafeRelease(ref hs); SafeRelease(ref ds);
             SafeRelease(ref rsOld); SafeRelease(ref bs); SafeRelease(ref dssOld);
         }
     }
 
-    sealed record DrawArgs(Program Prog, byte[]? Uniforms, uint VertexCount);
+    sealed record DrawArgs(Program Prog, byte[]? Uniforms, uint VertexCount, bool Data, bool Rows);
 
     /// TriangleList, no input layout/VB, our VS/PS, no GS/HS/DS, cull none, opaque blend (null = default), depth off, uniforms → b0.
     [SupportedOSPlatform("windows")]
@@ -624,6 +677,8 @@ public sealed class D3D11Backend : IGpuBackend
             VSSetConstantBuffer(ctx, 0, cb);
             PSSetConstantBuffer(ctx, 0, cb);
         }
+        if (draw.Data) PSSetShaderResources(ctx, SceneTexture.Binding, [profiles.View]);
+        if (draw.Rows) PSSetShaderResources(ctx, Uniforms.RowBinding, [rows.View]);
         IASetPrimitiveTopology(ctx, TOPOLOGY_TRIANGLELIST);
         IASetInputLayout(ctx, IntPtr.Zero);
         VSSetShader(ctx, prog.Vs);
@@ -757,6 +812,7 @@ public sealed class D3D11Backend : IGpuBackend
         ReleaseTargets(); ReleasePost(); postFailed = false;
         ReleaseOutline(); outlineFailed = false;
         SafeRelease(ref rs); SafeRelease(ref dss); SafeRelease(ref cb); SafeRelease(ref device1);
+        profiles.Clear(); rows.Clear();
         device = IntPtr.Zero; initOk = false;
     }
 

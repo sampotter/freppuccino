@@ -20,6 +20,7 @@ static class PrimitiveProxy
         [FPyramidCommand.SdfType] = ["h", "s"],
         [FEllipsoidCommand.SdfType] = ["r.x", "r.y", "r.z"],
         [FTorusCommand.SdfType] = ["t.x", "t.y"],
+        [FExtrudeCommand.SdfType] = ["h"],
         // FFunction: proxy is its bounding box. L and u.* are handled in TryEdit.
         [SdfUserText.UserType] = ["b.x", "b.y", "b.z"],
     };
@@ -77,7 +78,8 @@ static class PrimitiveProxy
             return false;
 
         edited = source.Duplicate();
-        if (exact) SdfUserText.WriteFloatExact(edited, name, value);
+        if (type == FExtrudeCommand.SdfType) Scene.ExtrusionHeightEdit.WriteHeight(edited, value);
+        else if (exact) SdfUserText.WriteFloatExact(edited, name, value);
         else SdfUserText.WriteFloat(edited, name, value);
         if (!TryBrep(type, edited, tolerance, out brep))
         {
@@ -107,6 +109,8 @@ static class PrimitiveProxy
                 FEllipsoidCommand.CreateBrep(frame, r),
             FTorusCommand.SdfType when FTorusCommand.TryRead(attributes, out var frame, out var t) && t.X > 0 && t.Y > 0 =>
                 Torus(frame, t.X, t.Y),
+            FExtrudeCommand.SdfType when FExtrudeCommand.TryRead(attributes, out var frame, out var h, out var profile) && h > 0 && profile != null =>
+                Freppuccino.Extrude.ExtrudeBuilder.CreateBrep(frame, h, profile, tolerance),
             SdfUserText.UserType when SdfUserText.TryReadFrame(attributes, out var frame) &&
                                      SdfUserText.TryReadVec3(attributes, "b", out var b) && b.X > 0 && b.Y > 0 && b.Z > 0 =>
                 Box(frame, b),

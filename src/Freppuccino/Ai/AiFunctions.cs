@@ -134,6 +134,7 @@ public static partial class AiTools
         ("select", "{refs?, mode?: replace|add|toggle} select in Rhino + the panel (no refs = clear); get_scene reports the selection"),
         ("mesh", "{refs?, resolution?, simplify?, refine?, quads?, name?} bake roots (default: all) to a Rhino mesh, like FrepMesh"),
         ("set_zebra", "{on, stripes?, vertical?} zebra stripes on union surfaces (blend continuity check), like FZebra"),
+        ("extrude", "{loops: [[[x, y, bulge?], ...], ...] | curves: [curve ids], height, origin?, normal?, x_axis?, both_sides?, name?, color?} extrusion of closed profiles (even-odd fill), like FExtrude"),
     ];
 
     static JsonNode Help(JsonObject args)

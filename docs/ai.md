@@ -56,6 +56,7 @@ command or a panel action.
 | Feature | User (command / panel) | AI tool |
 |---|---|---|
 | Primitives: box, sphere, cylinder, cone, pyramid, ellipsoid, torus | `FBox` … `FTorus`, Create tiles | `create_primitive`, `update_primitive` |
+| Extrusion of closed planar curves (even-odd fill, exact lines / arcs) | `FExtrude`, toolbar | `extrude`, `update_primitive` (height / placement) |
 | Primitive parameters, color, visibility | inspector sliders / color / eye | `update_primitive`, `set_color`, `set_visible` |
 | Move / rotate / scale | gumball | `transform` |
 | FFunction (user SDF code) | `FFunction`, Create tile, **Script tab** | `create_function`, `set_function_code`, `get_function`, `check_function_code` |
@@ -144,6 +145,6 @@ works via `VITE_OPENROUTER_BASE_URL`, e.g. a local stub that replays scripted to
 
 ## Limits
 
-- ~80 non-sphere primitives fit the shader's uniform budget (fewer with many operations); `get_scene` warns when some aren't drawn.
+- Large scenes store object data in a GPU texture. Complex operation trees can still increase shader compilation time and slow the viewport.
 - Each tool call is its own undo step, so undoing a whole AI build takes several Undos.
 - The model sees only the shader render. Non-F-rep Rhino geometry is invisible to it.

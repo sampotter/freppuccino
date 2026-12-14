@@ -48,7 +48,7 @@ public static class FrepSelection
         {
             var added = e.RhinoObjects.Select(FrepCarriers.NodeOf).OfType<int>().ToList();
             if (added.Count > 0) UiController.SetSelectedNodes(e.Document, UiController.SelectedNodes(e.Document).Concat(added));
-            if (explicitDepth == 0 && FrepDisplaySettings.AnyHidden) DropHidden(e.Document, e.RhinoObjects);
+            if (explicitDepth == 0 && FrepDisplaySettings.Cutters == ShapeDisplay.Hidden) DropHiddenCutters(e.Document, e.RhinoObjects);
         };
         // Esc at the idle prompt (EscapeKeyPressed only fires during long operations).
         RhinoApp.KeyboardEvent += key =>
@@ -91,12 +91,10 @@ public static class FrepSelection
         }
     }
 
-    /// Hidden control shapes swept up by Rhino's own selection (window, crossing, SelAll) while a Freppuccino view is active:
-    /// deselected at once, before anything can act on them.
-    static void DropHidden(RhinoDoc doc, IEnumerable<RhinoObject> objects)
+    static void DropHiddenCutters(RhinoDoc doc, IEnumerable<RhinoObject> objects)
     {
         if (doc.Views.ActiveView?.ActiveViewport is not { } vp || !FrepPicker.IsFrepView(vp)) return;
-        var hidden = ControlOutlines.HiddenObjects(doc);
+        var hidden = ControlOutlines.CutterObjects(doc);
         bool dropped = false;
         foreach (var o in objects)
             if (hidden.Contains(o.Id) && o.IsSelected(false) != 0)
