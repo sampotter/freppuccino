@@ -177,6 +177,10 @@ public static class ControlOutlines
     static Curve[] InstanceOutline(FrepSceneData scene, RhinoObject o, FrepInstance instance, Transform primary, Transform eff, RhinoViewport vp, RhinoDoc doc, ShapeDisplay mode)
     {
         bool wire = mode == ShapeDisplay.Wireframe;
+        if (SdfUserText.ReadType(o.Attributes) == Commands.FBrepCommand.SdfType)
+            for (int i = 0; i < scene.Count; i++)
+                if (scene.Ids[i] == instance.Object && scene.Primitives[i].Solid != null)
+                    return BrepOutline.Get(scene.Primitives[i], eff * primary, vp, wire);
         if (ExtrusionOutline.Get(scene, instance, eff * primary, vp, doc.ModelAngleToleranceRadians, wire) is { } curves) return curves;
         return Outline(o, Placement.IsIdentity(eff) ? null : eff, vp, doc, wire);
     }

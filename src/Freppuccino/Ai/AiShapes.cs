@@ -34,6 +34,7 @@ public static class AiShapes
         SdKind.Torus => "torus",
         SdKind.Pyramid => "pyramid",
         SdKind.User => "function",
+        SdKind.Brep => "brep",
         SdKind.Extrude => "extrusion",
         _ => kind.ToString().ToLowerInvariant(),
     };
@@ -163,6 +164,11 @@ public static class AiShapes
                     }
                 }
                 if (p.Basis != null) o["stretched"] = true; // scaled / sheared after creation (SDF.Linear): the function is stretched too
+                break;
+            case SdKind.Brep:
+                o["center"] = Json(f.Origin);
+                o["triangles"] = p.Solid?.Field.TriangleCount;
+                AddAxes(o, f);
                 break;
             case SdKind.Extrude:
                 o["center"] = Json(f.Origin);

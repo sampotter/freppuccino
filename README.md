@@ -43,6 +43,14 @@ Select an extrusion in the tree. **Height** shows its full length along the extr
 
 One-sided extrusions start in Forward, including those created with a negative distance. Extrusions made with `BothSides` start in Both. Each extrusion remembers its setting. Older models without a stored creation mode default to Both.
 
+### Converting a Rhino solid
+
+Select one or more closed Breps or capped extrusions and run `FBrep` from the command line or the Brep toolbar button. The command converts each solid in place, keeping its Rhino geometry, object ID, layer and name. Undo returns it to a regular Rhino object. Open surfaces and solids that Rhino cannot mesh as closed oriented manifolds are skipped.
+
+Freppuccino saves a snapshot of the source Brep and rebuilds its distance field when the file opens. Use the gumball to move, rotate or scale the result. Direct edits to the source faces do not update the snapshot.
+
+The viewport samples an adaptive grid. Its finest cells can reach 1/1024 of the longest side, with less detail when the field reaches its memory limit. Very thin walls and tight gaps can disappear, sharp edges can soften, and large offsets can differ from the bake. Picking and `FrepMesh` use distances to the underlying tessellation. Choose a fine enough mesh resolution for the features you need.
+
 ## Commands
 
 | Command | What it does |
@@ -50,6 +58,7 @@ One-sided extrusions start in Forward, including those created with a negative d
 | `Freppuccino` | Opens the side panel and activates the Freppuccino toolbar |
 | `FBox` `FSphere` `FCylinder` `FCone` `FPyramid` `FEllipsoid` `FTorus` | Creates an F-rep primitive |
 | `FExtrude` | Extrudes closed planar curves into an F-rep prism. Overlapping and nested curves fill even-odd (a curve inside another is a hole); lines and arcs stay exact, free-form curves are converted within the tolerance. Options: `BothSides`, `DeleteInput`, `Tolerance` |
+| `FBrep` | Converts closed Rhino solids to F-reps in place |
 | `FFunction` | Creates an F-rep from your own SDF code |
 | `FUnion` `FDifference` `FIntersect` | Combines F-reps, optionally with a smooth blend |
 | `FTwist` `FBend` `FRepeat` `FOffset` | Twists, bends, repeats or offsets an F-rep or group |

@@ -9,7 +9,7 @@ using Rhino.Geometry;
 namespace Freppuccino.Scene;
 
 /// Primitive kinds the viewport shader can draw.
-public enum SdKind { Sphere, Box, Torus, Cylinder, Cone, Ellipsoid, Pyramid, User, Extrude }
+public enum SdKind { Sphere, Box, Torus, Cylinder, Cone, Ellipsoid, Pyramid, User, Extrude, Brep }
 
 /// One F-rep primitive: local frame (as written in SDF.Frame.*) + up to three IQ parameters packed in P.
 ///   Sphere    P.X = s (radius)
@@ -24,6 +24,8 @@ public enum SdKind { Sphere, Box, Torus, Cylinder, Cone, Ellipsoid, Pyramid, Use
 /// the parameters are not pre-scaled by that map.
 public readonly record struct SdPrimitive(SdKind Kind, Plane Frame, Vector3d P)
 {
+    public BrepSolid? Solid { get; init; }
+    public string? TextureKey => Solid?.Key ?? Profile?.Hash;
     public SdfBasis? Basis { get; init; }
     /// Kind == User only.
     public Freppuccino.UserFn.UserFnInstance? Fn { get; init; }
@@ -39,32 +41,36 @@ public sealed record ProfileAtlas(IReadOnlyDictionary<string, int> Bases, Gpu.Sc
 
     public static ProfileAtlas? Build(IEnumerable<SdPrimitive> prims)
     {
-        var profiles = new List<Freppuccino.Extrude.ExtrudeProfile>();
+        var profiles = new List<SdPrimitive>();
         var seen = new HashSet<string>();
         foreach (var p in prims)
-            if (p.Kind == SdKind.Extrude && p.Profile is { } pr && seen.Add(pr.Hash)) profiles.Add(pr);
+            if (p.TextureKey is { } id && seen.Add(id)) profiles.Add(p);
         if (profiles.Count == 0) return null;
-        var key = string.Join(",", profiles.Select(p => p.Hash));
+        var key = string.Join(",", profiles.Select(p => p.TextureKey));
         if (last != null && lastKey == key) return last;
         var (bases, total, skipped) = Layout(profiles);
-        if (skipped > 0) RhinoApp.WriteLine($"Freppuccino: {skipped} extrusion profile(s) don't fit in the scene texture and are not drawn.");
+        if (skipped > 0) RhinoApp.WriteLine($"Freppuccino: {skipped} field(s) don't fit in the scene texture and are not drawn.");
         int height = Math.Max(1, (total + Gpu.SceneTexture.Width - 1) / Gpu.SceneTexture.Width);
         var texels = new float[height * Gpu.SceneTexture.Width * 4];
         foreach (var p in profiles)
-            if (bases.TryGetValue(p.Hash, out var b)) p.Field.WriteTexels(texels, b, false);
+            if (bases.TryGetValue(p.TextureKey!, out var b))
+            {
+                if (p.Solid is { } solid) solid.Grid.Write(texels, b);
+                else p.Profile!.Field.WriteTexels(texels, b, false);
+            }
         last = new ProfileAtlas(bases, new Gpu.SceneTexture(texels, height, Interlocked.Increment(ref version)));
         lastKey = key;
         return last;
     }
 
-    static (Dictionary<string, int> Bases, int Total, int Skipped) Layout(List<Freppuccino.Extrude.ExtrudeProfile> profiles)
+    static (Dictionary<string, int> Bases, int Total, int Skipped) Layout(List<SdPrimitive> profiles)
     {
         var bases = new Dictionary<string, int>();
         int total = 0, skipped = 0;
         foreach (var p in profiles)
         {
             int count;
-            try { count = p.Field.TexelCount(false); }
+            try { count = p.Solid?.Grid.Count ?? p.Profile!.Field.TexelCount(false); }
             catch (ArgumentException)
             {
                 skipped++;
@@ -75,7 +81,7 @@ public sealed record ProfileAtlas(IReadOnlyDictionary<string, int> Bases, Gpu.Sc
                 skipped++;
                 continue;
             }
-            bases[p.Hash] = total;
+            bases[p.TextureKey!] = total;
             total += count;
         }
         return (bases, total, skipped);
@@ -272,6 +278,7 @@ public static class FrepScene
             case SdKind.Cone:
             case SdKind.Pyramid:
             case SdKind.User:
+            case SdKind.Brep:
             case SdKind.Extrude:
                 return TryTransformAffine(p, xf, out result);
             case SdKind.Ellipsoid:
@@ -323,6 +330,7 @@ public static class FrepScene
             case SdKind.Pyramid when FPyramidCommand.TryAbsorbScale(p.X, p.Y, scale, out var ph, out var ps):
                 np = new Vector3d(ph, ps, 0);
                 return true;
+            case SdKind.Brep when FFunctionCommand.IsUnitScale(scale):
             case SdKind.User when FFunctionCommand.IsUnitScale(scale): // rigid only; scale stretches the function (Basis)
                 return true;
             case SdKind.Extrude when FExtrudeCommand.TryAbsorbScale(p.X, scale, out var eh):
@@ -370,7 +378,7 @@ public static class FrepScene
         var atlas = ProfileAtlas.Build(prims);
         for (int i = prims.Count - 1; i >= 0; i--)
         {
-            if (prims[i].Kind != SdKind.Extrude || (atlas != null && prims[i].Profile is { } pr && atlas.Bases.ContainsKey(pr.Hash))) continue;
+            if (prims[i].TextureKey is not { } key || atlas?.Bases.ContainsKey(key) == true) continue;
             prims.RemoveAt(i);
             newIds.RemoveAt(i);
             colors.RemoveAt(i);
@@ -502,6 +510,9 @@ public static class FrepScene
             // True even when the code doesn't compile (Fn.Program null), so tools can still read / fix / move it.
             case FFunctionCommand.SdfType when FFunctionCommand.TryRead(a, out var f, out var b, out var fn):
                 prim = Mapped(a, SdKind.User, f, b) with { Fn = fn };
+                return true;
+            case FBrepCommand.SdfType when SdfUserText.TryReadFrame(a, out var f) && BrepSolid.Read(a) is { } solid:
+                prim = Mapped(a, SdKind.Brep, f, solid.Half) with { Solid = solid };
                 return true;
             case FExtrudeCommand.SdfType when FExtrudeCommand.TryRead(a, out var f, out var h, out var profile) && h > 0:
                 prim = Mapped(a, SdKind.Extrude, f, new Vector3d(h, 0, 0)) with { Profile = profile };

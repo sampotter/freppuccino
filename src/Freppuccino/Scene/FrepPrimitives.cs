@@ -23,6 +23,7 @@ public static class FrepPrimitives
         SdKind.Ellipsoid => FEllipsoidCommand.SdfType,
         SdKind.Pyramid => FPyramidCommand.SdfType,
         SdKind.User => FFunctionCommand.SdfType,
+        SdKind.Brep => FBrepCommand.SdfType,
         SdKind.Extrude => FExtrudeCommand.SdfType,
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
@@ -57,6 +58,10 @@ public static class FrepPrimitives
             case SdKind.User:
                 FFunctionCommand.WriteSdf(attributes, f, v, p.Fn ?? throw new ArgumentException("FFunction without Fn", nameof(p)), units, rawParams);
                 break;
+            case SdKind.Brep:
+                SdfUserText.WriteHeader(attributes, FBrepCommand.SdfType, f, units);
+                (p.Solid ?? throw new ArgumentException("Missing Brep")).Write(attributes);
+                break;
             case SdKind.Extrude:
                 FExtrudeCommand.WriteSdf(attributes, f, v.X, p.Profile ?? throw new ArgumentException("extrusion without a profile", nameof(p)), units);
                 break;
@@ -73,7 +78,16 @@ public static class FrepPrimitives
     public static Brep? CreateBrep(SdPrimitive p, double tolerance)
     {
         var brep = CreateCanonicalBrep(p, tolerance);
-        if (brep != null && p.Basis is { } basis && !basis.Matches(p.Frame)) brep.Transform(FrameToBasis(p.Frame, basis));
+        if (brep != null && p.Basis is { } basis && !basis.Matches(p.Frame))
+        {
+            var map = FrameToBasis(p.Frame, basis);
+            if (p.Kind == SdKind.Brep && map.SimilarityType == TransformSimilarityType.NotSimilarity && !brep.MakeDeformable())
+            {
+                brep.Dispose();
+                return null;
+            }
+            brep.Transform(map);
+        }
         return brep;
     }
 
@@ -125,6 +139,8 @@ public static class FrepPrimitives
                 return FPyramidCommand.CreateBrep(f, v.Y, v.X, tolerance);
             case SdKind.User:
                 return BoxOf(f, v).ToBrep(); // the clip box
+            case SdKind.Brep:
+                return p.Solid?.Proxy(f);
             case SdKind.Extrude:
                 return p.Profile is { } profile ? Extrude.ExtrudeBuilder.CreateBrep(f, v.X, profile, tolerance) : null;
             default:
