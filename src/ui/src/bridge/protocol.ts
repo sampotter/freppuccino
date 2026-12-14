@@ -105,7 +105,7 @@ export type HostMessage =
 export type SelectMode = 'replace' | 'add' | 'toggle'
 /** Must match UiController.AllowedCommands */
 export type AllowedCommand =
-  | 'FBox' | 'FSphere' | 'FCylinder' | 'FCone' | 'FPyramid' | 'FEllipsoid' | 'FTorus' | 'FExtrude' | 'FBrep' | 'FFunction'
+  | 'FBox' | 'FSphere' | 'FCylinder' | 'FCone' | 'FPyramid' | 'FEllipsoid' | 'FTorus' | 'FExtrude' | 'ToFRep' | 'FFunction'
   | 'FTwist' | 'FBend' | 'FRepeat'
   | 'Freppuccino'
 

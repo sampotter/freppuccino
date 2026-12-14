@@ -77,7 +77,7 @@ public static class ControlOutlines
         var underMoving = rootDrag.Count == 0 ? [] : instances
             .Where(i => i.Root.IsNode && rootDrag.ContainsKey(i.Root.NodeId)).Select(i => i.Object).ToHashSet();
 
-        var settings = new ObjectEnumeratorSettings { VisibleFilter = true, HiddenObjects = false, ObjectTypeFilter = ObjectType.Brep | ObjectType.Extrusion };
+        var settings = new ObjectEnumeratorSettings { VisibleFilter = true, HiddenObjects = false, ObjectTypeFilter = ObjectType.Brep | ObjectType.Extrusion | ObjectType.Surface | ObjectType.Mesh };
         foreach (var o in doc.Objects.GetObjectList(settings))
         {
             if (!IsControl(o)) continue;
@@ -119,7 +119,7 @@ public static class ControlOutlines
     {
         if (!FrepDisplaySettings.AnyHidden) return [];
         var cutters = CutterObjects(doc);
-        var settings = new ObjectEnumeratorSettings { HiddenObjects = true, ObjectTypeFilter = ObjectType.Brep | ObjectType.Extrusion };
+        var settings = new ObjectEnumeratorSettings { HiddenObjects = true, ObjectTypeFilter = ObjectType.Brep | ObjectType.Extrusion | ObjectType.Surface | ObjectType.Mesh };
         return doc.Objects.GetObjectList(settings).Where(IsControl).Select(o => o.Id)
             .Where(id => FrepDisplaySettings.For(cutters.Contains(id)) == ShapeDisplay.Hidden).ToHashSet();
     }
@@ -177,10 +177,10 @@ public static class ControlOutlines
     static Curve[] InstanceOutline(FrepSceneData scene, RhinoObject o, FrepInstance instance, Transform primary, Transform eff, RhinoViewport vp, RhinoDoc doc, ShapeDisplay mode)
     {
         bool wire = mode == ShapeDisplay.Wireframe;
-        if (SdfUserText.ReadType(o.Attributes) == Commands.FBrepCommand.SdfType)
+        if (SdfUserText.ReadType(o.Attributes) is Commands.ToFRepCommand.SdfType or Commands.ToFRepCommand.MeshType)
             for (int i = 0; i < scene.Count; i++)
                 if (scene.Ids[i] == instance.Object && scene.Primitives[i].Solid != null)
-                    return BrepOutline.Get(scene.Primitives[i], eff * primary, vp, wire);
+                    return SolidOutline.Get(scene.Primitives[i], eff * primary, vp, wire);
         if (ExtrusionOutline.Get(scene, instance, eff * primary, vp, doc.ModelAngleToleranceRadians, wire) is { } curves) return curves;
         return Outline(o, Placement.IsIdentity(eff) ? null : eff, vp, doc, wire);
     }

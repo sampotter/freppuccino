@@ -43,13 +43,17 @@ Select an extrusion in the tree. **Height** shows its full length along the extr
 
 One-sided extrusions start in Forward, including those created with a negative distance. Extrusions made with `BothSides` start in Both. Each extrusion remembers its setting. Older models without a stored creation mode default to Both.
 
-### Converting a Rhino solid
+### Converting Rhino geometry
 
-Select one or more closed Breps or capped extrusions and run `FBrep` from the command line or the Brep toolbar button. The command converts each solid in place, keeping its Rhino geometry, object ID, layer and name. Undo returns it to a regular Rhino object. Open surfaces and solids that Rhino cannot mesh as closed oriented manifolds are skipped.
+Select Breps, extrusions, surfaces or meshes and run `ToFRep` from the command line or toolbar. Closed solids convert in place. Meshes use their own faces.
 
-Freppuccino saves a snapshot of the source Brep and rebuilds its distance field when the file opens. Use the gumball to move, rotate or scale the result. Direct edits to the source faces do not update the snapshot.
+If any inputs are open, enter a single **thickness** in model units. Positive values extend along the surface or mesh normals. Negative values go the other way. For example, entering `2` adds a wall 2 units thick on one side. Closed objects in the same selection keep their geometry. Cancel the prompt to leave the whole selection unchanged.
 
-The viewport samples an adaptive grid. Its finest cells can reach 1/1024 of the longest side, with less detail when the field reaches its memory limit. Very thin walls and tight gaps can disappear, sharp edges can soften, and large offsets can differ from the bake. Picking and `FrepMesh` use distances to the underlying tessellation. Choose a fine enough mesh resolution for the features you need.
+The command replaces each successful open input with its thickened solid and retains the object ID, layer and name. Undo restores the original selection's geometry. Inputs that cannot form a closed, consistently oriented manifold are skipped. If an offset fails, try a smaller thickness or reverse its direction.
+
+Freppuccino saves a snapshot of the converted solid and rebuilds its distance field when the file opens. Use the gumball to move, rotate or scale the result. Direct edits to the source faces do not update the snapshot.
+
+The viewport samples an adaptive grid. Its finest cells can reach 1/1024 of the longest side, with less detail when the field reaches its memory limit. Very thin walls and tight gaps can disappear, sharp edges can soften, and large offsets can differ from the bake. Picking and `FrepMesh` use distances to the underlying triangles. Choose a fine enough mesh resolution for the features you need.
 
 ## Commands
 
@@ -58,7 +62,7 @@ The viewport samples an adaptive grid. Its finest cells can reach 1/1024 of the 
 | `Freppuccino` | Opens the side panel and activates the Freppuccino toolbar |
 | `FBox` `FSphere` `FCylinder` `FCone` `FPyramid` `FEllipsoid` `FTorus` | Creates an F-rep primitive |
 | `FExtrude` | Extrudes closed planar curves into an F-rep prism. Overlapping and nested curves fill even-odd (a curve inside another is a hole); lines and arcs stay exact, free-form curves are converted within the tolerance. Options: `BothSides`, `DeleteInput`, `Tolerance` |
-| `FBrep` | Converts closed Rhino solids to F-reps in place |
+| `ToFRep` | Converts Breps, surfaces, extrusions and meshes to F-reps in place. Prompts for thickness on open inputs |
 | `FFunction` | Creates an F-rep from your own SDF code |
 | `FUnion` `FDifference` `FIntersect` | Combines F-reps, optionally with a smooth blend |
 | `FTwist` `FBend` `FRepeat` `FOffset` | Twists, bends, repeats or offsets an F-rep or group |

@@ -9,7 +9,7 @@ using Rhino.Geometry;
 namespace Freppuccino.Scene;
 
 /// Primitive kinds the viewport shader can draw.
-public enum SdKind { Sphere, Box, Torus, Cylinder, Cone, Ellipsoid, Pyramid, User, Extrude, Brep }
+public enum SdKind { Sphere, Box, Torus, Cylinder, Cone, Ellipsoid, Pyramid, User, Extrude, Brep, Mesh }
 
 /// One F-rep primitive: local frame (as written in SDF.Frame.*) + up to three IQ parameters packed in P.
 ///   Sphere    P.X = s (radius)
@@ -24,7 +24,7 @@ public enum SdKind { Sphere, Box, Torus, Cylinder, Cone, Ellipsoid, Pyramid, Use
 /// the parameters are not pre-scaled by that map.
 public readonly record struct SdPrimitive(SdKind Kind, Plane Frame, Vector3d P)
 {
-    public BrepSolid? Solid { get; init; }
+    public ConvertedSolid? Solid { get; init; }
     public string? TextureKey => Solid?.Key ?? Profile?.Hash;
     public SdfBasis? Basis { get; init; }
     /// Kind == User only.
@@ -278,6 +278,7 @@ public static class FrepScene
             case SdKind.Cone:
             case SdKind.Pyramid:
             case SdKind.User:
+            case SdKind.Mesh:
             case SdKind.Brep:
             case SdKind.Extrude:
                 return TryTransformAffine(p, xf, out result);
@@ -330,6 +331,7 @@ public static class FrepScene
             case SdKind.Pyramid when FPyramidCommand.TryAbsorbScale(p.X, p.Y, scale, out var ph, out var ps):
                 np = new Vector3d(ph, ps, 0);
                 return true;
+            case SdKind.Mesh when FFunctionCommand.IsUnitScale(scale):
             case SdKind.Brep when FFunctionCommand.IsUnitScale(scale):
             case SdKind.User when FFunctionCommand.IsUnitScale(scale): // rigid only; scale stretches the function (Basis)
                 return true;
@@ -511,8 +513,8 @@ public static class FrepScene
             case FFunctionCommand.SdfType when FFunctionCommand.TryRead(a, out var f, out var b, out var fn):
                 prim = Mapped(a, SdKind.User, f, b) with { Fn = fn };
                 return true;
-            case FBrepCommand.SdfType when SdfUserText.TryReadFrame(a, out var f) && BrepSolid.Read(a) is { } solid:
-                prim = Mapped(a, SdKind.Brep, f, solid.Half) with { Solid = solid };
+            case ToFRepCommand.SdfType or ToFRepCommand.MeshType when SdfUserText.TryReadFrame(a, out var f) && ConvertedSolid.Read(a) is { } solid:
+                prim = Mapped(a, SdfUserText.ReadType(a) == ToFRepCommand.MeshType ? SdKind.Mesh : SdKind.Brep, f, solid.Half) with { Solid = solid };
                 return true;
             case FExtrudeCommand.SdfType when FExtrudeCommand.TryRead(a, out var f, out var h, out var profile) && h > 0:
                 prim = Mapped(a, SdKind.Extrude, f, new Vector3d(h, 0, 0)) with { Profile = profile };

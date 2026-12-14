@@ -7,9 +7,9 @@ using Vector3 = System.Numerics.Vector3;
 
 namespace Freppuccino.Display;
 
-sealed class BrepOutline
+sealed class SolidOutline
 {
-    static readonly ConditionalWeakTable<BrepSolid, BrepOutline> cache = new();
+    static readonly ConditionalWeakTable<ConvertedSolid, SolidOutline> cache = new();
     readonly record struct View(Transform World, Vector3 Eye, bool Perspective, bool Wire);
     View last;
     Curve[] curves = [];

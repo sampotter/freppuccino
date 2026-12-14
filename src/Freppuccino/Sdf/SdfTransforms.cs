@@ -28,7 +28,8 @@ public static class SdfTransforms
         [FEllipsoidCommand.SdfType] = FEllipsoidCommand.TransformSdf,
         [FPyramidCommand.SdfType] = FPyramidCommand.TransformSdf,
         [FFunctionCommand.SdfType] = FFunctionCommand.TransformSdf,
-        [FBrepCommand.SdfType] = FBrepCommand.TransformSdf,
+        [ToFRepCommand.MeshType] = ToFRepCommand.TransformSdf,
+        [ToFRepCommand.SdfType] = ToFRepCommand.TransformSdf,
         [FExtrudeCommand.SdfType] = FExtrudeCommand.TransformSdf,
     };
 

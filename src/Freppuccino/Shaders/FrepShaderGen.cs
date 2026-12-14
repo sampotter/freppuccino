@@ -39,7 +39,7 @@ public static class FrepShaderGen
         SdKind.Sphere => 1,
         SdKind.Ellipsoid => 3,
         SdKind.User => 4 + (UserData(p).Length + 3) / 4,
-        SdKind.Brep => 5,
+        SdKind.Brep or SdKind.Mesh => 5,
         SdKind.Extrude => 7,
         _ => 4,
     };
@@ -94,7 +94,7 @@ public static class FrepShaderGen
             SdKind.Cone => $"sdCappedCone({q}, {o}.w, {x}.w, {y}.w)",
             SdKind.Pyramid => $"sdPyramidScaled({q}, {o}.w, {x}.w)",
             SdKind.User => UserTerm(prim, row + 4, q, $"vec3({o}.w, {x}.w, {y}.w)"),
-            SdKind.Brep => $"sdBrep({q}, {At(4)}, {o}.w)",
+            SdKind.Brep or SdKind.Mesh => $"sdBrep({q}, {At(4)}, {o}.w)",
             SdKind.Extrude => $"sdExtrude({q}, {o}.w, {At(4)}, {At(5)}, {At(6)})",
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
@@ -1013,7 +1013,7 @@ public static class FrepShaderGen
         return p.Kind switch
         {
             SdKind.Sphere => Math.Abs(v.X),
-            SdKind.Box or SdKind.Brep or SdKind.User => new Vector3d(v.X, v.Y, v.Z).Length, // User: the clip box
+            SdKind.Box or SdKind.Brep or SdKind.Mesh or SdKind.User => new Vector3d(v.X, v.Y, v.Z).Length, // User: the clip box
             SdKind.Torus => Math.Abs(v.X) + Math.Abs(v.Y),
             SdKind.Cylinder => Math.Sqrt(v.X * v.X + v.Y * v.Y),
             SdKind.Cone => Math.Sqrt(v.X * v.X + Math.Max(v.Y * v.Y, v.Z * v.Z)),

@@ -76,7 +76,7 @@
       </tool_bar_item>
       <tool_bar_item guid="116cf3bd-071c-46ef-912f-f57380bc6216">
         <text>
-          <locale_1033>Brep</locale_1033>
+          <locale_1033>ToFRep</locale_1033>
         </text>
         <left_macro_id>409a87d4-80bb-4784-8af1-b98969b5d0fc</left_macro_id>
       </tool_bar_item>
@@ -216,15 +216,15 @@
     </macro_item>
     <macro_item guid="409a87d4-80bb-4784-8af1-b98969b5d0fc" bitmap_id="7515c90e-bc47-48fc-a678-07ecf5a8171e">
       <button_text>
-        <locale_1033>Brep</locale_1033>
+        <locale_1033>ToFRep</locale_1033>
       </button_text>
       <menu_text>
-        <locale_1033>Brep</locale_1033>
+        <locale_1033>ToFRep</locale_1033>
       </menu_text>
       <tooltip>
-        <locale_1033>Convert closed solids to F-reps in place</locale_1033>
+        <locale_1033>Convert Breps, surfaces and meshes to F-reps</locale_1033>
       </tooltip>
-      <script>! _FBrep</script>
+      <script>! _ToFRep</script>
     </macro_item>
     <macro_item guid="b80a3447-6e7b-4c91-b5e8-966007465447" bitmap_id="9b315feb-2d08-4790-b522-38ce52afb26b">
       <button_text>
