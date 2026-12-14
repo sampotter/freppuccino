@@ -194,7 +194,7 @@ export function createMockHost(): Transport {
       case 'setOperation':
         scene = map(scene, (x) => {
           if (x.id !== m.id) return x
-          if (x.op === 'group' && m.op !== 'group' && m.op !== 'blend' && m.op !== 'offset')
+          if (x.op === 'group' && m.op !== 'group' && m.op !== 'blend' && m.op !== 'offset' && m.op !== 'fillet')
             return { ...x, k: m.k, modes: group(m.op, m.k, x.children ?? []).modes }
           return { ...x, k: m.k }
         })

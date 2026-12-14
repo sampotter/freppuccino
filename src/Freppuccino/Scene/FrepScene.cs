@@ -347,7 +347,7 @@ public static class FrepScene
     {
         dirty = false;
         docSerial = doc.RuntimeSerialNumber;
-        tree = FrepTrees.Get(doc).Computational();
+        tree = FilletSession.DisplayTree(doc, FrepTrees.Get(doc)).Computational();
 
         int failed = 0;
         var prims = new List<SdPrimitive>();

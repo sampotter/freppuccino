@@ -53,7 +53,7 @@ public static partial class AiTools
             throw new AiToolException($"{node.Name} is a {name} node and can't become a {requested}; unwrap it to remove it");
         var k = args.ContainsKey("k") ? AiShapes.Number(args, "k") : node.K;
         if (!double.IsFinite(k)) throw new AiToolException("'k' must be a finite number");
-        if (node.Op == FrepOp.Blend) k = Math.Max(0, k);
+        if (node.Op is FrepOp.Blend or FrepOp.Fillet) k = Math.Max(0, k);
         Mutate(doc, $"edit {node.Name}", () => FrepTrees.Set(doc, tree.WithK(node.Id, k), $"{UndoPrefix}edit {node.Name}"));
         return new JsonObject { ["ref"] = node.Name, ["op"] = name, ["k"] = AiShapes.Round(k) };
     }

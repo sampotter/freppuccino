@@ -51,10 +51,10 @@ public readonly record struct FieldRef(bool IsNode, int Index)
 public sealed class FrepField
 {
     // X, Y, Z are the canonical-to-world columns (bounds). Ix, Iy, Iz are the rows of the inverse (the dots in PrimValue).
-    readonly record struct Prim(FieldKind Kind, V3 O, V3 X, V3 Y, V3 Z, V3 P, double Lip, V3 Ix, V3 Iy, V3 Iz, UserField? Fn = null, ProfileField? Profile = null, SolidField? Solid = null);
+    readonly record struct Prim(FieldKind Kind, V3 O, V3 X, V3 Y, V3 Z, V3 P, double Lip, V3 Ix, V3 Iy, V3 Iz, UserField? Fn = null, ProfileField? Profile = null, SolidField? Solid = null, FilletField? Fillet = null);
     // Rows: warp params (null for CSG).
     // Place/Fwd: optional transform M of the node's result, rows as for a placed primitive (M⁻¹ rows + (s(M),0,0,0)).
-    readonly record struct Node(FieldOp Op, double K, FieldRef[] Operands, V4[]? Rows = null, V4[]? Place = null, V4[]? Fwd = null);
+    readonly record struct Node(FieldOp Op, double K, FieldRef[] Operands, V4[]? Rows = null, V4[]? Place = null, V4[]? Fwd = null, FilletField? Join = null);
 
     readonly List<Prim> prims = [];
     readonly List<Node> nodes = [];
@@ -142,14 +142,16 @@ public sealed class FrepField
     public int AddSphere(V3 center, double radius) =>
         AddPrimitive(FieldKind.Sphere, center, new V3(1, 0, 0), new V3(0, 1, 0), new V3(radius, 0, 0));
 
+    public void SetFillet(int index, FilletField fillet) => prims[index] = prims[index] with { Fillet = fillet };
+
     public int AddBox(V3 center, V3 x, V3 y, V3 half) => AddPrimitive(FieldKind.Box, center, x, y, half);
 
     /// Difference is operands[0] minus the rest. Operands must already exist. At least one operand.
     /// <paramref name="place"/>: optional transform M of the node's result, as rows like a placed primitive's
     /// (field = result(M⁻¹ p) · s(M)).
-    public int AddNode(FieldOp op, double k, IEnumerable<FieldRef> operands, V4[]? place = null)
+    public int AddNode(FieldOp op, double k, IEnumerable<FieldRef> operands, V4[]? place = null, FilletField? join = null)
     {
-        nodes.Add(new Node(op, k, [.. operands], null, Check(place), place == null ? null : Invert(place)));
+        nodes.Add(new Node(op, k, [.. operands], null, Check(place), place == null ? null : Invert(place), join));
         hasWarps |= place != null; // a new point context: needs the context-aware evaluator
         return nodes.Count - 1;
     }
@@ -209,7 +211,7 @@ public sealed class FrepField
         {
             var n = nodes[i];
             double d = v[Slot(n.Operands[0])];
-            for (int o = 1; o < n.Operands.Length; o++) d = Combine(n, d, v[Slot(n.Operands[o])]);
+            for (int o = 1; o < n.Operands.Length; o++) d = Combine(n, p, d, v[Slot(n.Operands[o])]);
             v[np + i] = d;
         }
         double result = double.PositiveInfinity;
@@ -219,12 +221,20 @@ public sealed class FrepField
 
     int Slot(FieldRef r) => r.IsNode ? prims.Count + r.Index : r.Index;
 
-    static double Combine(in Node n, double d, double t) => n.Op switch
+    static double Combine(in Node n, V3 p, double d, double t) => n.Join is { } join ? Join(n.Op, d, t, join.JoinRadius(p)) : n.Op switch
     {
         FieldOp.Union => Smin(d, t, n.K),
         FieldOp.Intersect => -Smin(-d, -t, n.K),
         _ => -Smin(-d, t, n.K),
     };
+
+    static double Join(FieldOp op, double d, double t, double r)
+    {
+        double a = op == FieldOp.Union ? -d : d, b = op == FieldOp.Intersect ? t : -t;
+        double hard = Math.Max(a, b);
+        double value = r <= 0 ? hard : Math.Max(hard, Math.Min(r, FilletField.Round(a, b, r)));
+        return op == FieldOp.Union ? -value : value;
+    }
 
     static int Push(ref double[] memo, ref int top, int stride)
     {
@@ -296,7 +306,7 @@ public sealed class FrepField
             else
             {
                 d = Eval(n.Operands[0], p, ctx, ref memo, ref top, stride);
-                for (int o = 1; o < n.Operands.Length; o++) d = Combine(n, d, Eval(n.Operands[o], p, ctx, ref memo, ref top, stride));
+                for (int o = 1; o < n.Operands.Length; o++) d = Combine(n, p, d, Eval(n.Operands[o], p, ctx, ref memo, ref top, stride));
             }
             if (n.Place is { } pl2) d *= pl2[3].X;
             top = outer;
@@ -452,6 +462,7 @@ public sealed class FrepField
         var d = world - s.O;
         if (s.Kind == FieldKind.Sphere) return d.Length - s.P.X;
         double x = V3.Dot(d, s.Ix), y = V3.Dot(d, s.Iy), z = V3.Dot(d, s.Iz);
+        double profile = s.Profile?.Distance(x, y) ?? 0;
         double value = s.Kind switch
         {
             FieldKind.Box => Box(x, y, z, s.P),
@@ -462,10 +473,22 @@ public sealed class FrepField
             FieldKind.Pyramid => Pyramid(x, y, z, s.P),
             FieldKind.User => UserValue(s, x, y, z),
             FieldKind.Brep => s.Solid!.Distance(new System.Numerics.Vector3((float)x, (float)y, (float)z)),
-            FieldKind.Extrude => ExtrudeValue(s.Profile!.Distance(x, y), Math.Abs(z) - s.P.X),
+            FieldKind.Extrude => ExtrudeValue(profile, Math.Abs(z) - s.P.X),
             _ => throw new ArgumentOutOfRangeException(nameof(s)),
         };
         // σ_min(A). Ellipsoid already folds its own scale in; its lip is 1.
+        if (s.Fillet is { } fillet)
+        {
+            var q = new V3(x, y, z);
+            value = s.Kind switch
+            {
+                FieldKind.Box => fillet.Box(q, s.P, value),
+                FieldKind.Cylinder => fillet.Rim(q, s.P.X, s.P.Y, s.P.Y, value),
+                FieldKind.Cone => fillet.Rim(q, s.P.X, s.P.Y, s.P.Z, value),
+                FieldKind.Extrude => fillet.Local(q, FilletField.Round(profile, Math.Abs(z) - s.P.X, Math.Min(s.P.X, fillet.CapRadius(q, z)))),
+                _ => fillet.Local(q, value)
+            };
+        }
         return value * s.Lip;
     }
 
@@ -587,7 +610,7 @@ public sealed class FrepField
                 continue;
             }
             if (n.Rows is { } w) { Ask(n.Operands[0], t * MaxLip(n.Op, w)); continue; }
-            double d = n.Op == FieldOp.Union && n.Operands.Length > 1 ? Math.Max(n.K, 0) * (n.Operands.Length > 2 ? 1.0 : 0.25) : 0;
+            double d = n.Join != null && n.Op == FieldOp.Union ? n.Join.Rows[0].X : n.Op == FieldOp.Union && n.Operands.Length > 1 ? Math.Max(n.K, 0) * (n.Operands.Length > 2 ? 1.0 : 0.25) : 0;
             foreach (var o in n.Operands) Ask(o, t + d);
         }
 

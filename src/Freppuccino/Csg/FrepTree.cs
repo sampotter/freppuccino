@@ -11,7 +11,7 @@ namespace Freppuccino.Csg;
 /// Offset: one child, a union, intersection, or difference; K moves its surface out (positive) or in.
 /// Twist/Bend/Repeat: domain warps of one operand, shaped by a referenced Rhino object
 /// (<see cref="FrepNode.Ref"/>: line for Twist/Bend, box for Repeat) + <see cref="FrepNode.Params"/>.
-public enum FrepOp { Union = 0, Intersect = 1, Difference = 2, Twist = 3, Bend = 4, Repeat = 5, Blend = 6, Offset = 7, Group = 8 }
+public enum FrepOp { Union = 0, Intersect = 1, Difference = 2, Twist = 3, Bend = 4, Repeat = 5, Blend = 6, Offset = 7, Group = 8, Fillet = 9 }
 
 public enum FrepMode { Add = 0, Subtract = 1, Intersect = 2 }
 
@@ -49,6 +49,7 @@ public static class FrepOps
         FrepOp.Twist => ["angle"],
         FrepOp.Bend => ["angle", "direction"],
         FrepOp.Repeat => ["x", "y", "z"],
+        FrepOp.Fillet => ["disabled", "region", "x", "y", "z", "size", "falloff"],
         _ => [],
     };
 }
@@ -156,12 +157,15 @@ public sealed record FrepTree(ImmutableList<FrepNode> Nodes, int NextId)
 
     /// Node of <paramref name="op"/> directly above <paramref name="childId"/>. Parents that used the child now use it.
     public (FrepTree Tree, FrepNode Node) WrapOver(FrepOp op, double k, int childId)
+        => WrapOperand(op, k, FrepOperand.Node(childId));
+
+    public (FrepTree Tree, FrepNode Node) WrapOperand(FrepOp op, double k, FrepOperand child)
     {
-        var (tree, node) = Add(op, k, [FrepOperand.Node(childId)]);
+        var (tree, node) = Add(op, k, [child]);
         var nodes = tree.Nodes.Select(n =>
         {
-            if (n.Id == node.Id || !n.Operands.Any(o => o.IsNode && o.NodeId == childId)) return n;
-            return n with { Operands = [.. n.Operands.Select(o => o.IsNode && o.NodeId == childId ? FrepOperand.Node(node.Id) : o)] };
+            if (n.Id == node.Id || !n.Operands.Any(o => o == child)) return n;
+            return n with { Operands = [.. n.Operands.Select(o => o == child ? FrepOperand.Node(node.Id) : o)] };
         }).ToImmutableList();
         return ((tree with { Nodes = nodes }).Sorted(), node);
     }
@@ -250,7 +254,7 @@ public sealed record FrepTree(ImmutableList<FrepNode> Nodes, int NextId)
 
     public FrepTree WithM(int id, Rhino.Geometry.Transform m) => Edit(id, n => n.WithM(m));
 
-    FrepTree Edit(int id, Func<FrepNode, FrepNode> f)
+    internal FrepTree Edit(int id, Func<FrepNode, FrepNode> f)
     {
         var i = Nodes.FindIndex(n => n.Id == id);
         return i < 0 ? this : this with { Nodes = Nodes.SetItem(i, f(Nodes[i])) };
@@ -370,6 +374,8 @@ public sealed record FrepTree(ImmutableList<FrepNode> Nodes, int NextId)
     void Check(FrepNode node, ImmutableArray<FrepOperand> operands)
     {
         if (operands.IsDefault) throw new ArgumentException("operands must not be default");
+        if (node.Op == FrepOp.Fillet && operands.Length != 1)
+            throw new ArgumentException($"{node.Name} takes one shape. Unwrap the fillet before replacing its shape.");
         if (node.Op.IsWarp() && operands.Length != 1)
             throw new ArgumentException(operands.Length == 0
                 ? $"{node.Name} is a {node.Op} warp and would lose its only operand; delete it, or move something into it to replace it"

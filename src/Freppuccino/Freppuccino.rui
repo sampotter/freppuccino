@@ -118,6 +118,12 @@
         </text>
         <left_macro_id>b057d412-7505-0b0e-6e00-651644dd401f</left_macro_id>
       </tool_bar_item>
+      <tool_bar_item guid="b2e96a78-b00e-45de-8b16-650bc5fa852c">
+        <text>
+          <locale_1033>Fillet</locale_1033>
+        </text>
+        <left_macro_id>c5701f2a-971e-49e3-8c2e-4317f420bced</left_macro_id>
+      </tool_bar_item>
       <tool_bar_item guid="8e3b71c5-2d94-4a6f-b580-6c1f9e2a7d43">
         <text>
           <locale_1033>Offset</locale_1033>
@@ -414,6 +420,12 @@
         <locale_1033>Offset a group's surface</locale_1033>
       </tooltip>
       <script>! _FOffset</script>
+    </macro_item>
+    <macro_item guid="c5701f2a-971e-49e3-8c2e-4317f420bced" bitmap_id="14e59e4d-7db1-41dc-a271-fb626a67bfd9">
+      <button_text><locale_1033>Fillet</locale_1033></button_text>
+      <menu_text><locale_1033>Fillet</locale_1033></menu_text>
+      <tooltip><locale_1033>Fillet selected edges or a Boolean join</locale_1033></tooltip>
+      <script>! _FFillet</script>
     </macro_item>
   </macros>
   <icons>
@@ -840,6 +852,10 @@
           </g>
         </svg>
       </dark>
+    </icon>
+    <icon guid="14e59e4d-7db1-41dc-a271-fb626a67bfd9">
+      <light><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path d="M3 21V3h18v5h-6a7 7 0 0 0-7 7v6Z" fill="#E0954A" stroke="#3B2620" stroke-width="1.7" stroke-linejoin="round"/><path d="M20 20l-8-8m.5 3.8L12 12l3.8.5" fill="none" stroke="#3B2620" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></light>
+      <dark><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path d="M3 21V3h18v5h-6a7 7 0 0 0-7 7v6Z" fill="#E0954A" stroke="#FFF1DE" stroke-width="1.7" stroke-linejoin="round"/><path d="M20 20l-8-8m.5 3.8L12 12l3.8.5" fill="none" stroke="#FFF1DE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></dark>
     </icon>
   </icons>
   <bitmaps>
