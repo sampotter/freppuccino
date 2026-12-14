@@ -218,6 +218,8 @@ public sealed record ClipboardRequest(string Action);
 
 public sealed record MeshRootRequest(string Id);
 
+public sealed record BakeExtrusionRequest(string Id, string[] Parents, string Output);
+
 public sealed record ModeRow(string Parent, string Child, string Mode);
 
 public sealed record SetDisplayRequest(string? Cutters = null, string? OtherShapes = null, string? Geometry = null, string? HiddenLines = null);

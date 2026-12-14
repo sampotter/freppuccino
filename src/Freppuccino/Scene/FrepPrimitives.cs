@@ -86,7 +86,7 @@ public static class FrepPrimitives
     }
 
     /// world = o + B · Rᵀ (x − o): frame coordinates re-mapped through the canonical-to-world columns.
-    static Transform FrameToBasis(Plane f, Sdf.SdfBasis b)
+    internal static Transform FrameToBasis(Plane f, Sdf.SdfBasis b)
     {
         Vector3d[] B = [b.X, b.Y, b.Z], R = [f.XAxis, f.YAxis, f.ZAxis];
         var a = Transform.Identity;

@@ -140,6 +140,7 @@ export type UiMessage =
   | { type: 'duplicate'; id: Id; parent?: Id }
   | { type: 'clipboard'; action: 'copy' | 'cut' | 'paste' }
   | { type: 'meshRoot'; id: Id }
+  | { type: 'bakeExtrusion'; id: Id; parents: Id[]; output: 'mesh' | 'curve' | 'brep' }
   | { type: 'setDisplay'; cutters?: ShapeDisplay; otherShapes?: ShapeDisplay; geometry?: GeometryDisplay; hiddenLines?: HiddenLineDisplay }
   | { type: 'tabShown' }
   /** AI agent tool call (src/ui/src/ai/tools.ts → Ai/AiTools.cs); answered by aiToolResult. */

@@ -604,6 +604,9 @@ public sealed class UiController : IDisposable
                 case "clipboard":
                     Clipboard(Parse<ClipboardRequest>(message));
                     break;
+                case "bakeExtrusion":
+                    BakeExtrusion(doc, Parse<BakeExtrusionRequest>(message));
+                    break;
                 case "meshRoot":
                     MeshRoot(doc, Parse<MeshRootRequest>(message));
                     break;
@@ -1308,6 +1311,55 @@ public sealed class UiController : IDisposable
     {
         RhinoApp.SetFocusToMainWindow();
         return RhinoApp.RunScript(script, false);
+    }
+
+    void BakeExtrusion(RhinoDoc doc, BakeExtrusionRequest request)
+    {
+        if (Command.InCommand())
+        {
+            web.Send(new NoticeMessage("warning", "Finish the current command before baking an extrusion."));
+            return;
+        }
+        if (request.Output is not ("mesh" or "curve" or "brep")) throw new JsonException("Unknown extrusion output.");
+        if (!Guid.TryParse(request.Id, out var id) || doc.Objects.FindId(id) is not { } obj ||
+            !Scene.FrepScene.TryRead(obj.Attributes, out var primitive) || primitive.Kind != Scene.SdKind.Extrude)
+        {
+            web.Send(new NoticeMessage("warning", "This extrusion is no longer available."));
+            return;
+        }
+
+        var tree = FrepTrees.Get(doc);
+        var operand = FrepOperand.Object(id);
+        var placement = Transform.Identity;
+        foreach (var key in Enumerable.Reverse(request.Parents))
+        {
+            if (!TryNode(tree, key, out var parent) || tree.Find(parent) is not { } node || !node.Operands.Contains(operand))
+                throw new JsonException("Invalid extrusion path.");
+            placement = node.M * placement;
+            operand = FrepOperand.Node(parent);
+        }
+        if (tree.IsReferenced(operand) || !Scene.FrepScene.TryTransform(primitive, placement, out var placed))
+        {
+            web.Send(new NoticeMessage("warning", "Could not resolve the extrusion placement."));
+            return;
+        }
+        if (request.Output == "mesh")
+        {
+            var instance = Selection.FrepSelection.Structure(doc).Instances.FirstOrDefault(i =>
+                i.Object == id && i.Root == operand && Selection.FrepInstances.Same(i.T, placement));
+            if (instance == null || obj.IsLocked)
+            {
+                web.Send(new NoticeMessage("warning", "Show and unlock the extrusion before meshing."));
+                return;
+            }
+            if (operand.IsNode) Selection.FrepSelection.SelectLeaf(doc, instance, false);
+            else Selection.FrepSelection.SelectRoot(doc, operand, false);
+            if (!RunInRhino("_FrepMesh")) web.Send(new NoticeMessage("warning", "Could not start FrepMesh."));
+            return;
+        }
+
+        try { Extrude.ExtrusionBake.Bake(doc, obj.Attributes, placed, request.Output == "brep"); }
+        catch (Exception ex) { web.Send(new NoticeMessage("error", $"Could not bake extrusion. {ex.Message}")); }
     }
 
     void MeshRoot(RhinoDoc doc, MeshRootRequest request)

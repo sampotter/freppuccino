@@ -249,6 +249,7 @@ export function createMockHost(): Transport {
         break
       }
       case 'clipboard':
+      case 'bakeExtrusion':
       case 'meshRoot':
         break
       case 'rename':

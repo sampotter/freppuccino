@@ -15,6 +15,8 @@ public class FExtrudeCommand : Command
 {
     public const string SdfType = "sdExtrude";
     public const string ProfileKey = "Freppuccino.ExtrudeProfile";
+    internal const string SourceFrameKey = "Freppuccino.ExtrudeSourceFrame";
+    internal const string BothSidesKey = "Freppuccino.ExtrudeBothSides";
     public const string SourceKey = "Freppuccino.ExtrudeSource";
     public const string ToleranceKey = "Freppuccino.ExtrudeTolerance";
     public const string DeviationKey = "Freppuccino.ExtrudeDeviation";
@@ -110,8 +112,7 @@ public class FExtrudeCommand : Command
         var result = FrepInput.AddPrimitive(doc, "FExtrude", "extrusion", brep, a =>
         {
             WriteSdf(a, built.Frame, built.HalfHeight, built.Profile, doc.ModelUnitSystem);
-            WriteAccuracy(a, built.Tolerance, built.MaxDeviation);
-            a.UserDictionary.Set(SourceKey, curves.Cast<GeometryBase>());
+            WriteSource(a, built, curves, bothSides);
         });
         if (result != Result.Success) return result;
         RhinoApp.WriteLine($"FExtrude: {built.Profile.SegmentCount} line/arc segments in {built.Profile.Loops.Count} loop(s), deviation bound {built.MaxDeviation:G3} (tolerance {tol:G3}).");
@@ -176,6 +177,16 @@ public class FExtrudeCommand : Command
         SdfUserText.WriteFloat(attributes, "h", halfHeight);
         attributes.SetUserString(SdfUserText.Prefix + HashKey, "sha256:" + profile.Hash);
         attributes.UserDictionary.Set(ProfileKey, profile.ToBytes());
+    }
+
+    internal static void WriteSource(ObjectAttributes attributes, ExtrudeInput built, IEnumerable<Curve> curves, bool bothSides)
+    {
+        WriteAccuracy(attributes, built.Tolerance, built.MaxDeviation);
+        var plane = built.Frame;
+        if (!bothSides) plane.Origin -= plane.ZAxis * built.HalfHeight;
+        attributes.UserDictionary.Set(SourceFrameKey, plane);
+        attributes.UserDictionary.Set(BothSidesKey, bothSides);
+        attributes.UserDictionary.Set(SourceKey, curves.Cast<GeometryBase>());
     }
 
     public static void WriteAccuracy(ObjectAttributes attributes, double tolerance, double deviation)

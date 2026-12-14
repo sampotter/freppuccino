@@ -490,9 +490,14 @@ public static class ExtrudeBuilder
     {
         var bottom = new Plane(frame.Origin - frame.ZAxis * halfHeight, frame.XAxis, frame.YAxis);
         var loops = profile.Loops.Select(l => (Curve)ProfileGeometry.LoopCurve(l, bottom)).ToArray();
+        return CreateBrep(loops, bottom.Origin, frame.Origin + frame.ZAxis * halfHeight, tol);
+    }
+
+    internal static Brep? CreateBrep(Curve[] loops, Point3d start, Point3d end, double tol)
+    {
         var caps = Brep.CreatePlanarBreps(loops, tol);
         if (caps == null || caps.Length == 0) return null;
-        var path = new LineCurve(bottom.Origin, frame.Origin + frame.ZAxis * halfHeight);
+        using var path = new LineCurve(start, end);
         var result = new Brep();
         foreach (var cap in caps)
             foreach (var face in cap.Faces)

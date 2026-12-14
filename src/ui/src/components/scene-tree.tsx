@@ -1,5 +1,5 @@
-import { Check, ChevronRight, Copy, Crown, Eye, EyeOff, FolderPlus, Grid3x3, Lock, Pencil, Trash2, Ungroup } from 'lucide-react'
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
+import { Box, Check, ChevronRight, Copy, Crown, Eye, EyeOff, FolderPlus, Grid3x3, Lock, PenTool, Pencil, Trash2, Ungroup } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import { cn } from '@/lib/utils'
 import { BrandIcon, NodeIcon } from '@/components/brand-icon'
 import { BlendHint } from '@/components/blend-hint'
@@ -12,7 +12,7 @@ import type { Id, RowMode, SceneNode, SelectMode } from '@/bridge/protocol'
 
 type ModeRow = { parent: Id; child: Id }
 type ModeMenu = { x: number; y: number; rows: ModeRow[]; current: RowMode; key: string }
-type RowMenu = { x: number; y: number; id: Id; path: string; operation: boolean; group: boolean; parent: Id | null; canBase: boolean }
+type RowMenu = { x: number; y: number; id: Id; path: string; operation: boolean; extrusion: boolean; group: boolean; parent: Id | null; canBase: boolean }
 
 function modeRows(scene: SceneNode[], selection: Set<Id>, clicked: ModeRow): ModeRow[] {
   if (!selection.has(clicked.child)) return [clicked]
@@ -129,6 +129,13 @@ export function SceneTree(props: {
   }
 
   const [menu, setMenu] = useState<RowMenu | null>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = menuRef.current
+    if (!el || !menu) return
+    el.style.left = `${Math.max(4, Math.min(menu.x, window.innerWidth - el.offsetWidth - 4))}px`
+    el.style.top = `${Math.max(4, Math.min(menu.y, window.innerHeight - el.offsetHeight - 4))}px`
+  }, [menu])
   const [modeMenu, setModeMenu] = useState<ModeMenu | null>(null)
   useEffect(() => {
     if (!menu && !modeMenu) return
@@ -211,8 +218,9 @@ export function SceneTree(props: {
       )}
       {menu && (
         <div
+          ref={menuRef}
           role="menu"
-          className="fixed z-50 min-w-36 rounded-md border border-input bg-popover p-1 text-popover-foreground shadow-float"
+          className="fixed z-50 max-h-[calc(100vh-8px)] min-w-36 overflow-y-auto rounded-md border border-input bg-popover p-1 text-popover-foreground shadow-float"
           style={{ left: menu.x, top: menu.y }}
           onPointerDown={(e) => e.stopPropagation()}
         >
@@ -251,7 +259,30 @@ export function SceneTree(props: {
               <FolderPlus className="size-3.5" /> Add Nested Group
             </button>
           )}
-          {menu.parent === null && (
+          {menu.extrusion && (
+            <div className="my-1 border-y border-input py-1">
+              {([
+                ['mesh', 'Mesh', Grid3x3],
+                ['curve', 'Curve', PenTool],
+                ['brep', 'Brep', Box],
+              ] as const).map(([output, label, Icon]) => (
+                <button
+                  key={output}
+                  type="button"
+                  role="menuitem"
+                  className="type-small flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left hover:bg-accent"
+                  onClick={() => {
+                    const parents = menu.path.split('/').slice(0, -1).map((part) => part.replace(/^\d+:/, ''))
+                    send({ type: 'bakeExtrusion', id: menu.id, parents, output })
+                    setMenu(null)
+                  }}
+                >
+                  <Icon className="size-3.5" /> {label}
+                </button>
+              ))}
+            </div>
+          )}
+          {!menu.extrusion && menu.parent === null && (
             <button
               type="button"
               role="menuitem"
@@ -424,6 +455,7 @@ function TreeRow(props: {
             id: node.id,
             path: props.path,
             operation: node.kind === 'operation',
+            extrusion: node.sdfType === 'sdExtrude',
             group: node.op === 'group',
             parent: parent?.id ?? null,
             canBase: parent?.op === 'group' && (index > 0 || rowMode(parent, index) !== 'add'),
