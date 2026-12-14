@@ -143,9 +143,15 @@ public static class FrepScene
 
     static void Dirty(object? sender, RhinoObjectEventArgs e) => dirty = true;
 
-    public static FrepSceneData Get(RhinoDoc doc)
+    internal static FrepSceneData Committed(RhinoDoc doc)
     {
         if (dirty || doc.RuntimeSerialNumber != docSerial) Rebuild(doc);
+        return scene;
+    }
+
+    public static FrepSceneData Get(RhinoDoc doc)
+    {
+        Committed(doc);
 
         // Blend carriers under a drag: their roots' matrices preview as drag × M (the tree is only written on commit).
         // Like the commit, a root wins over its descendants: leaves and warp references reachable from a dragged root

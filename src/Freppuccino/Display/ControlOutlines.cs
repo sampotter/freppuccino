@@ -46,7 +46,7 @@ public static class ControlOutlines
         int thickness = selected ? 2 : 1;
         // Base instance transforms from the committed tree: FrepScene.Get's tree already carries a dragged root's preview
         // matrix, and the real brep still sits at its committed primary placement. Each preview is applied once below.
-        var scene = Scene.FrepScene.Get(doc);
+        var scene = FrepScene.Committed(doc);
         var tree = Csg.FrepTrees.Get(doc);
         var (roots, instances) = FrepInstances.Compute(tree, scene.Ids);
         var cutterObjects = Cutters(tree, roots);
@@ -87,7 +87,7 @@ public static class ControlOutlines
                 // Not reached by any visible root (e.g. under a hidden node): its brep as is (following its own drag).
                 var alone = FrepDisplaySettings.OtherShapes;
                 if (objSelected == selected && cutters != true && (selected || alone != ShapeDisplay.Hidden))
-                    Draw(dp, o, leafDrag.TryGetValue(o.Id, out var own) ? own : null, vp, doc, color, thickness, alone == ShapeDisplay.Wireframe);
+                    Draw(dp, Outline(o, leafDrag.TryGetValue(o.Id, out var own) ? own : null, vp, doc, alone == ShapeDisplay.Wireframe), color, thickness);
                 continue;
             }
             var primary = list[0];
@@ -109,7 +109,7 @@ public static class ControlOutlines
                 else if (leafDrag.TryGetValue(o.Id, out var lx)) eff = inst.T * primaryInv * lx;
                 else eff = inst.T * primaryInv;
                 LastDrawn[(o.Id, inst.Root, string.Join(",", inst.Path))] = eff;
-                Draw(dp, o, Placement.IsIdentity(eff, 1e-12) ? null : eff, vp, doc, color, thickness, mode == ShapeDisplay.Wireframe);
+                Draw(dp, InstanceOutline(scene, o, inst, primary.T, eff, vp, doc, mode), color, thickness);
             }
         }
     }
@@ -152,7 +152,7 @@ public static class ControlOutlines
 
     public static List<(FrepInstance Instance, Curve[] Curves)> Pickable(RhinoDoc doc, RhinoViewport vp)
     {
-        var scene = Scene.FrepScene.Get(doc);
+        var scene = FrepScene.Committed(doc);
         var tree = Csg.FrepTrees.Get(doc);
         var (roots, instances) = FrepInstances.Compute(tree, scene.Ids);
         var cutterObjects = Cutters(tree, roots);
@@ -162,20 +162,28 @@ public static class ControlOutlines
             if (doc.Objects.FindId(group.Key) is not { IsLocked: false, IsHidden: false, Visible: true } o || !IsControl(o)) continue;
             var mode = FrepDisplaySettings.For(cutterObjects.Contains(group.Key));
             if (mode == ShapeDisplay.Hidden) continue;
-            if (!group.First().T.TryGetInverse(out var primaryInv)) continue;
+            var primary = group.First().T;
+            if (!primary.TryGetInverse(out var primaryInv)) continue;
             foreach (var inst in group)
             {
                 var eff = inst.T * primaryInv;
-                result.Add((inst, Outline(o, Placement.IsIdentity(eff, 1e-12) ? null : eff, vp, doc, mode == ShapeDisplay.Wireframe)));
+                result.Add((inst, InstanceOutline(scene, o, inst, primary, eff, vp, doc, mode)));
             }
         }
         return result;
     }
 
-    static void Draw(DisplayPipeline dp, RhinoObject o, Transform? rel, RhinoViewport vp, RhinoDoc doc, System.Drawing.Color color, int thickness, bool wire = false)
+    static Curve[] InstanceOutline(FrepSceneData scene, RhinoObject o, FrepInstance instance, Transform primary, Transform eff, RhinoViewport vp, RhinoDoc doc, ShapeDisplay mode)
     {
-        if (sink != null) { sink.AddRange(Outline(o, rel, vp, doc, wire)); return; }
-        foreach (var c in Outline(o, rel, vp, doc, wire)) dp.DrawCurve(c, color, thickness);
+        bool wire = mode == ShapeDisplay.Wireframe;
+        if (ExtrusionOutline.Get(scene, instance, eff * primary, vp, doc.ModelAngleToleranceRadians, wire) is { } curves) return curves;
+        return Outline(o, Placement.IsIdentity(eff) ? null : eff, vp, doc, wire);
+    }
+
+    static void Draw(DisplayPipeline dp, Curve[] curves, System.Drawing.Color color, int thickness)
+    {
+        if (sink != null) { sink.AddRange(curves); return; }
+        foreach (var c in curves) dp.DrawCurve(c, color, thickness);
     }
 
     static List<Curve>? sink;
