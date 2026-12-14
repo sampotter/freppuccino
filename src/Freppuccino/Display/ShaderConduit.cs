@@ -221,6 +221,7 @@ public sealed class ShaderConduit : DisplayConduit
         {
             // Selected leaves: their outline in the selection colour, over the blends.
             ControlOutlines.Draw(dp, e.RhinoDoc, selected: true);
+            Selection.FilletPicker.DrawSelected(e.RhinoDoc, dp);
             var (r, _) = BadgeRect(dp);
             dp.Draw2dText(Badge, System.Drawing.Color.FromArgb(30, 30, 30), new Point2d((r.Left + r.Right) * 0.5, (r.Top + r.Bottom) * 0.5), true, BadgeTextHeight, "Arial");
             if (FrepScene.Get(e.RhinoDoc).Program is { } program && GpuBackends.For(dp)!.Building(program))

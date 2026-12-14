@@ -54,7 +54,7 @@ export function rowMode(parent: SceneNode, index: number): RowMode {
 
 export function rowIdle(parent: SceneNode, index: number): boolean {
   if (rowMode(parent, index) === 'add') return false
-  return !(parent.children ?? []).slice(0, index).some((c, i) => rowMode(parent, i) === 'add' && c.visible && !c.missing)
+  return !(parent.children ?? []).slice(0, index).some((c, i) => rowMode(parent, i) === 'add' && (c.visible || c.op === 'fillet') && !c.missing)
 }
 
 /** Commands take the selected object / node, then ask for the line / box. Angles in degrees. */
@@ -70,6 +70,7 @@ export function isDeform(op: SceneNode['op']): op is DeformKind {
 
 export function nodeIconName(node: SceneNode): BrandIconName | undefined {
   if (node.op === 'blend') return 'blend'
+  if (node.op === 'fillet') return 'fillet'
   if (node.op === 'offset') return 'offset'
   if (node.op === 'group') return 'group'
   if (node.kind === 'operation') return !node.op ? undefined : isDeform(node.op) ? DEFORMS[node.op].icon : undefined
@@ -78,6 +79,7 @@ export function nodeIconName(node: SceneNode): BrandIconName | undefined {
 
 export function typeLabel(node: SceneNode): string {
   if (node.op === 'blend') return 'Blend'
+  if (node.op === 'fillet') return 'Fillet'
   if (node.op === 'offset') return 'Offset'
   if (node.op === 'group') return 'Group'
   if (node.kind === 'operation') return !node.op ? 'Operation' : isDeform(node.op) ? DEFORMS[node.op].label : 'Operation'

@@ -27,7 +27,7 @@ public sealed class UiController : IDisposable
     static readonly HashSet<string> AllowedCommands = new(StringComparer.OrdinalIgnoreCase)
     {
         "FBox", "FSphere", "FCylinder", "FCone", "FPyramid", "FEllipsoid", "FTorus", "FExtrude", "ToFRep",
-        "FFunction", "FTwist", "FBend", "FRepeat", "Freppuccino",
+        "FFunction", "FTwist", "FBend", "FRepeat", "Freppuccino", "FFillet", "FEditFillet",
     };
 
     /// Selected operation nodes per doc (runtime serial), in pick order.
@@ -340,6 +340,7 @@ public sealed class UiController : IDisposable
         FrepOp.Repeat => OperationKind.Repeat,
         FrepOp.Blend => OperationKind.Blend,
         FrepOp.Offset => OperationKind.Offset,
+        FrepOp.Fillet => "fillet",
         _ => throw new ArgumentOutOfRangeException(nameof(op)),
     };
 
@@ -376,6 +377,18 @@ public sealed class UiController : IDisposable
             var children = n.Operands.Select(o => o.IsNode
                 ? (tree.Find(o.NodeId) is { } child ? Node(child) : Missing(NodeKey(o.NodeId)))
                 : Primitive(doc, o.ObjectId, placements.FirstOrDefault(Transform.Identity))).ToList();
+            if (n.Op == FrepOp.Fillet)
+            {
+                var values = n.Op.ParamNames().Select((key, i) => (key, i)).ToDictionary(x => x.key, x => n.Param(x.i));
+                values["edges"] = Scene.FilletPlan.Edges(n).Count();
+                values["join"] = n.Param(Scene.FilletPlan.Header) == Scene.FilletPlan.Join ? 1 : 0;
+                if (values["join"] == 0 && n.Operands.Length == 1 && Scene.FilletPlan.Target(tree, n.Operands[0]) is { IsNode: false } target
+                    && doc.Objects.FindId(target.ObjectId) is { } source && SdfUserText.ReadType(source.Attributes) is FBoxCommand.SdfType or FCylinderCommand.SdfType or FConeCommand.SdfType
+                    && Scene.FrepScene.TryRead(source.Attributes, out var prim))
+                    values["limit"] = Scene.FilletPlan.Limit(prim, Scene.FilletPlan.Edges(n));
+                return built[n.Id] = new SceneNode(NodeKey(n.Id), SceneNodeKind.Operation, n.Label ?? $"Fillet {n.Id}",
+                    n.Param(0) == 0, false, Params: values, Op: ToKind(n.Op), K: n.K, Children: children);
+            }
             if (n.Op.IsWarp())
             {
                 var names = n.Op.ParamNames();
@@ -752,6 +765,11 @@ public sealed class UiController : IDisposable
         var tree = FrepTrees.Get(doc);
         if (TryNode(tree, request.Id, out var n))
         {
+            if (tree.Find(n)!.Op == FrepOp.Fillet)
+            {
+                FrepTrees.Set(doc, tree.WithParam(n, 0, request.Visible ? 0 : 1), "Toggle fillet");
+                return;
+            }
             if (tree.Find(n)!.Hidden == !request.Visible) return;
             FrepTrees.Set(doc, tree.WithHidden(n, !request.Visible), $"{(request.Visible ? "Show" : "Hide")} {FrepTree.NodeName(n)}");
             return;
@@ -1024,10 +1042,10 @@ public sealed class UiController : IDisposable
             return;
         }
         var k = Math.Max(0, request.K);
-        if (node.Op == FrepOp.Blend)
+        if (node.Op is FrepOp.Blend or FrepOp.Fillet)
         {
             // The slider only changes this node's fillet. It is not a union/subtract/intersect.
-            if (request.Op != OperationKind.Blend) return;
+            if (request.Op != ToKind(node.Op) || !double.IsFinite(k)) return;
             if (node.K != k) FrepTrees.Preview(doc, tree.WithK(id, k), $"Edit {node.Name}");
             if (!request.Preview) FrepTrees.Commit(doc);
             return;
@@ -1068,6 +1086,8 @@ public sealed class UiController : IDisposable
         if (!TryNode(tree, request.Id, out var id) || tree.Find(id) is not { } node) return;
         int i = node.Op.ParamNames().ToList().IndexOf(request.Name);
         if (i < 0 || !double.IsFinite(request.Value)) throw new JsonException($"bad param '{request.Name}' for {node.Name}");
+        if (node.Op == FrepOp.Fillet && (i == 0 || i == 1 && request.Value is not (0 or 1 or 2)
+            || i == 5 && request.Value <= 0 || i == 6 && request.Value < 0)) return;
         if (node.Param(i) != request.Value) FrepTrees.Preview(doc, tree.WithParam(id, i, request.Value), $"Edit {node.Name}");
         if (!request.Preview) FrepTrees.Commit(doc);
     }

@@ -55,6 +55,16 @@ Freppuccino saves a snapshot of the converted solid and rebuilds its distance fi
 
 The viewport samples an adaptive grid. Its finest cells can reach 1/1024 of the longest side, with less detail when the field reaches its memory limit. Very thin walls and tight gaps can disappear, sharp edges can soften, and large offsets can differ from the bake. Picking and `FrepMesh` use distances to the underlying triangles. Choose a fine enough mesh resolution for the features you need.
 
+## Fillets
+
+Run `FFillet` from the toolbar or **Fillet edges** in the panel. Preselect a shape or a nested component to narrow the guides. Click an edge, Shift-click to add, Ctrl-click to remove, or drag a window from left to right. Drag the other way to include crossing edges. Double-click for a tangent chain. Use **Parallel** or **FaceEdges** on a box, or **Top**, **Bottom** and **Vertical** on an extrusion.
+
+Drag the orange radius handle or enter a radius in model units. **ByRegion** limits the effect to a sphere or box. Drag the teal center in the view plane, then fine-tune the center, size and falloff in the panel. Enter commits the preview and Esc cancels. Select a fillet in the tree to edit it with `FEditFillet`, use the eye to bypass it, or choose **Remove fillet** to keep the underlying shape.
+
+For a Boolean join, select a row in a group and choose **ByObjects**. This rounds its join with the preceding result. Selecting a whole group targets eligible joins. Selecting separate top-level shapes and using **ByObjects** creates a union. A simple two-primitive group with one closed intersection can also show a purple seam guide. A join applies to the entire relationship. Use a region to limit its extent.
+
+Box edges, cylinder and cone rims, and full extrusion perimeters use circular sections. The requested radius is local to the shape and can be limited by its size. Nonuniform scaling stretches a round. Boolean joins are most accurate at right angles. Nearby surfaces can blend across small gaps. Converted geometry, individual profile spans and sampled FFunction creases use local approximations. Check the result after topology changes, at crowded corners, and when the radius approaches the wall thickness. Pick a `FrepMesh` resolution fine enough to resolve the radius.
+
 ## Commands
 
 | Command | What it does |
@@ -64,6 +74,7 @@ The viewport samples an adaptive grid. Its finest cells can reach 1/1024 of the 
 | `FExtrude` | Extrudes closed planar curves into an F-rep prism. Overlapping and nested curves fill even-odd (a curve inside another is a hole); lines and arcs stay exact, free-form curves are converted within the tolerance. Options: `BothSides`, `DeleteInput`, `Tolerance` |
 | `ToFRep` | Converts Breps, surfaces, extrusions and meshes to F-reps in place. Prompts for thickness on open inputs |
 | `FFunction` | Creates an F-rep from your own SDF code |
+| `FFillet` `FEditFillet` | Creates and edits edge or Boolean fillets with optional influence regions |
 | `FUnion` `FDifference` `FIntersect` | Combines F-reps, optionally with a smooth blend |
 | `FTwist` `FBend` `FRepeat` `FOffset` | Twists, bends, repeats or offsets an F-rep or group |
 | `FrepMesh` | Meshes F-reps into a Rhino mesh |

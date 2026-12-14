@@ -288,7 +288,7 @@ public static partial class AiTools
         if (!operand.IsNode) throw new AiToolException("edit_operation takes an operation node (N…); use update_primitive for primitives");
         var node = tree.Find(operand.NodeId)!;
         if (node.Op.IsWarp()) return EditWarp(doc, tree, node, args);
-        if (node.Op is FrepOp.Blend or FrepOp.Offset) return EditWrap(doc, tree, node, args);
+        if (node.Op is FrepOp.Blend or FrepOp.Offset or FrepOp.Fillet) return EditWrap(doc, tree, node, args);
         if (args.Select(kv => kv.Key).Where(key => key is not ("ref" or "op" or "k")).ToList() is { Count: > 0 } extra)
             throw new AiToolException($"{node.Name} is a {OpName(node.Op)}: it only takes op and k (got {string.Join(", ", extra)}); " +
                                       "deform fields apply to twist / bend / repeat nodes");
