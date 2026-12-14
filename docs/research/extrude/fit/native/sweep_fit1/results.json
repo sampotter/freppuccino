@@ -1,0 +1,4624 @@
+{
+ "tolerance": 2e-05,
+ "cases": [
+  {
+   "profile": "blob12",
+   "k": 0,
+   "gap": 0.6,
+   "curvature_toward_inside": 1.6282849151547834,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 0,
+   "gap": 0.7,
+   "curvature_toward_inside": 1.6282849151547834,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 0,
+   "gap": 0.8,
+   "curvature_toward_inside": 1.6282849151547834,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 0,
+   "gap": 0.9,
+   "curvature_toward_inside": 1.6282849151547834,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 0,
+   "gap": 1.0,
+   "curvature_toward_inside": 1.6282849151547834,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 0,
+   "gap": 1.1,
+   "curvature_toward_inside": 1.6282849151547834,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 0,
+   "gap": 1.25,
+   "curvature_toward_inside": 1.6282849151547834,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 1,
+   "gap": 0.6,
+   "curvature_toward_inside": 0.5272449902842169,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 1,
+   "gap": 0.7,
+   "curvature_toward_inside": 0.5272449902842169,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 1,
+   "gap": 0.8,
+   "curvature_toward_inside": 0.5272449902842169,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 1,
+   "gap": 0.9,
+   "curvature_toward_inside": 0.5272449902842169,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 1,
+   "gap": 1.0,
+   "curvature_toward_inside": 0.5272449902842169,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 1,
+   "gap": 1.1,
+   "curvature_toward_inside": 0.5272449902842169,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 1,
+   "gap": 1.25,
+   "curvature_toward_inside": 0.5272449902842169,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 2,
+   "gap": 0.6,
+   "curvature_toward_inside": -0.292795289337005,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 2,
+   "gap": 0.7,
+   "curvature_toward_inside": -0.292795289337005,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 2,
+   "gap": 0.8,
+   "curvature_toward_inside": -0.292795289337005,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 2,
+   "gap": 0.9,
+   "curvature_toward_inside": -0.292795289337005,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 2,
+   "gap": 1.0,
+   "curvature_toward_inside": -0.292795289337005,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 2,
+   "gap": 1.1,
+   "curvature_toward_inside": -0.292795289337005,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 2,
+   "gap": 1.25,
+   "curvature_toward_inside": -0.292795289337005,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 3,
+   "gap": 0.6,
+   "curvature_toward_inside": 0.3164104403874365,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 3,
+   "gap": 0.7,
+   "curvature_toward_inside": 0.3164104403874365,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 3,
+   "gap": 0.8,
+   "curvature_toward_inside": 0.3164104403874365,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 3,
+   "gap": 0.9,
+   "curvature_toward_inside": 0.3164104403874365,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 3,
+   "gap": 1.0,
+   "curvature_toward_inside": 0.3164104403874365,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 3,
+   "gap": 1.1,
+   "curvature_toward_inside": 0.3164104403874365,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 3,
+   "gap": 1.25,
+   "curvature_toward_inside": 0.3164104403874365,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 4,
+   "gap": 0.6,
+   "curvature_toward_inside": 1.7994271283853802,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 4,
+   "gap": 0.7,
+   "curvature_toward_inside": 1.7994271283853802,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 4,
+   "gap": 0.8,
+   "curvature_toward_inside": 1.7994271283853802,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 4,
+   "gap": 0.9,
+   "curvature_toward_inside": 1.7994271283853802,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 4,
+   "gap": 1.0,
+   "curvature_toward_inside": 1.7994271283853802,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 4,
+   "gap": 1.1,
+   "curvature_toward_inside": 1.7994271283853802,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 4,
+   "gap": 1.25,
+   "curvature_toward_inside": 1.7994271283853802,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 5,
+   "gap": 0.6,
+   "curvature_toward_inside": 3.2279867180781903,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 5,
+   "gap": 0.7,
+   "curvature_toward_inside": 3.2279867180781903,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 5,
+   "gap": 0.8,
+   "curvature_toward_inside": 3.2279867180781903,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 5,
+   "gap": 0.9,
+   "curvature_toward_inside": 3.2279867180781903,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 5,
+   "gap": 1.0,
+   "curvature_toward_inside": 3.2279867180781903,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 5,
+   "gap": 1.1,
+   "curvature_toward_inside": 3.2279867180781903,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 5,
+   "gap": 1.25,
+   "curvature_toward_inside": 3.2279867180781903,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 6,
+   "gap": 0.6,
+   "curvature_toward_inside": 1.0690771523765505,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 6,
+   "gap": 0.7,
+   "curvature_toward_inside": 1.0690771523765505,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 6,
+   "gap": 0.8,
+   "curvature_toward_inside": 1.0690771523765505,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 6,
+   "gap": 0.9,
+   "curvature_toward_inside": 1.0690771523765505,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 6,
+   "gap": 1.0,
+   "curvature_toward_inside": 1.0690771523765505,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 6,
+   "gap": 1.1,
+   "curvature_toward_inside": 1.0690771523765505,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 6,
+   "gap": 1.25,
+   "curvature_toward_inside": 1.0690771523765505,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 7,
+   "gap": 0.6,
+   "curvature_toward_inside": -0.15203151787447047,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 7,
+   "gap": 0.7,
+   "curvature_toward_inside": -0.15203151787447047,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 7,
+   "gap": 0.8,
+   "curvature_toward_inside": -0.15203151787447047,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 7,
+   "gap": 0.9,
+   "curvature_toward_inside": -0.15203151787447047,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 7,
+   "gap": 1.0,
+   "curvature_toward_inside": -0.15203151787447047,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 7,
+   "gap": 1.1,
+   "curvature_toward_inside": -0.15203151787447047,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 7,
+   "gap": 1.25,
+   "curvature_toward_inside": -0.15203151787447047,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 8,
+   "gap": 0.6,
+   "curvature_toward_inside": -0.23728131736270017,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 8,
+   "gap": 0.7,
+   "curvature_toward_inside": -0.23728131736270017,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 8,
+   "gap": 0.8,
+   "curvature_toward_inside": -0.23728131736270017,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 8,
+   "gap": 0.9,
+   "curvature_toward_inside": -0.23728131736270017,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 8,
+   "gap": 1.0,
+   "curvature_toward_inside": -0.23728131736270017,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 8,
+   "gap": 1.1,
+   "curvature_toward_inside": -0.23728131736270017,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 8,
+   "gap": 1.25,
+   "curvature_toward_inside": -0.23728131736270017,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 9,
+   "gap": 0.6,
+   "curvature_toward_inside": 0.6520871866272605,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 9,
+   "gap": 0.7,
+   "curvature_toward_inside": 0.6520871866272605,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 9,
+   "gap": 0.8,
+   "curvature_toward_inside": 0.6520871866272605,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 9,
+   "gap": 0.9,
+   "curvature_toward_inside": 0.6520871866272605,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 9,
+   "gap": 1.0,
+   "curvature_toward_inside": 0.6520871866272605,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 9,
+   "gap": 1.1,
+   "curvature_toward_inside": 0.6520871866272605,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 9,
+   "gap": 1.25,
+   "curvature_toward_inside": 0.6520871866272605,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 10,
+   "gap": 0.6,
+   "curvature_toward_inside": 1.6776014106635675,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 10,
+   "gap": 0.7,
+   "curvature_toward_inside": 1.6776014106635675,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 10,
+   "gap": 0.8,
+   "curvature_toward_inside": 1.6776014106635675,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 10,
+   "gap": 0.9,
+   "curvature_toward_inside": 1.6776014106635675,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 10,
+   "gap": 1.0,
+   "curvature_toward_inside": 1.6776014106635675,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 10,
+   "gap": 1.1,
+   "curvature_toward_inside": 1.6776014106635675,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 10,
+   "gap": 1.25,
+   "curvature_toward_inside": 1.6776014106635675,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 11,
+   "gap": 0.6,
+   "curvature_toward_inside": 1.6009633322979553,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 11,
+   "gap": 0.7,
+   "curvature_toward_inside": 1.6009633322979553,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 11,
+   "gap": 0.8,
+   "curvature_toward_inside": 1.6009633322979553,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 11,
+   "gap": 0.9,
+   "curvature_toward_inside": 1.6009633322979553,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 11,
+   "gap": 1.0,
+   "curvature_toward_inside": 1.6009633322979553,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 11,
+   "gap": 1.1,
+   "curvature_toward_inside": 1.6009633322979553,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 11,
+   "gap": 1.25,
+   "curvature_toward_inside": 1.6009633322979553,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 12,
+   "gap": 0.6,
+   "curvature_toward_inside": 1.5709012749250026,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 12,
+   "gap": 0.7,
+   "curvature_toward_inside": 1.5709012749250026,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 12,
+   "gap": 0.8,
+   "curvature_toward_inside": 1.5709012749250026,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 12,
+   "gap": 0.9,
+   "curvature_toward_inside": 1.5709012749250026,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 12,
+   "gap": 1.0,
+   "curvature_toward_inside": 1.5709012749250026,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 12,
+   "gap": 1.1,
+   "curvature_toward_inside": 1.5709012749250026,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 12,
+   "gap": 1.25,
+   "curvature_toward_inside": 1.5709012749250026,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 13,
+   "gap": 0.6,
+   "curvature_toward_inside": 1.621683028982419,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 13,
+   "gap": 0.7,
+   "curvature_toward_inside": 1.621683028982419,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 13,
+   "gap": 0.8,
+   "curvature_toward_inside": 1.621683028982419,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 13,
+   "gap": 0.9,
+   "curvature_toward_inside": 1.621683028982419,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 13,
+   "gap": 1.0,
+   "curvature_toward_inside": 1.621683028982419,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 13,
+   "gap": 1.1,
+   "curvature_toward_inside": 1.621683028982419,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 13,
+   "gap": 1.25,
+   "curvature_toward_inside": 1.621683028982419,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 14,
+   "gap": 0.6,
+   "curvature_toward_inside": 0.8545117723722165,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 14,
+   "gap": 0.7,
+   "curvature_toward_inside": 0.8545117723722165,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 14,
+   "gap": 0.8,
+   "curvature_toward_inside": 0.8545117723722165,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 14,
+   "gap": 0.9,
+   "curvature_toward_inside": 0.8545117723722165,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 14,
+   "gap": 1.0,
+   "curvature_toward_inside": 0.8545117723722165,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 14,
+   "gap": 1.1,
+   "curvature_toward_inside": 0.8545117723722165,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 14,
+   "gap": 1.25,
+   "curvature_toward_inside": 0.8545117723722165,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 15,
+   "gap": 0.6,
+   "curvature_toward_inside": 0.2346704318557188,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 15,
+   "gap": 0.7,
+   "curvature_toward_inside": 0.2346704318557188,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 15,
+   "gap": 0.8,
+   "curvature_toward_inside": 0.2346704318557188,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 15,
+   "gap": 0.9,
+   "curvature_toward_inside": 0.2346704318557188,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 15,
+   "gap": 1.0,
+   "curvature_toward_inside": 0.2346704318557188,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 15,
+   "gap": 1.1,
+   "curvature_toward_inside": 0.2346704318557188,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 15,
+   "gap": 1.25,
+   "curvature_toward_inside": 0.2346704318557188,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 16,
+   "gap": 0.6,
+   "curvature_toward_inside": 0.3334686177823247,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 16,
+   "gap": 0.7,
+   "curvature_toward_inside": 0.3334686177823247,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 16,
+   "gap": 0.8,
+   "curvature_toward_inside": 0.3334686177823247,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 16,
+   "gap": 0.9,
+   "curvature_toward_inside": 0.3334686177823247,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 16,
+   "gap": 1.0,
+   "curvature_toward_inside": 0.3334686177823247,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 16,
+   "gap": 1.1,
+   "curvature_toward_inside": 0.3334686177823247,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 16,
+   "gap": 1.25,
+   "curvature_toward_inside": 0.3334686177823247,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 17,
+   "gap": 0.6,
+   "curvature_toward_inside": 1.3432298801952944,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 17,
+   "gap": 0.7,
+   "curvature_toward_inside": 1.3432298801952944,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 17,
+   "gap": 0.8,
+   "curvature_toward_inside": 1.3432298801952944,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 17,
+   "gap": 0.9,
+   "curvature_toward_inside": 1.3432298801952944,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 17,
+   "gap": 1.0,
+   "curvature_toward_inside": 1.3432298801952944,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 17,
+   "gap": 1.1,
+   "curvature_toward_inside": 1.3432298801952944,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 17,
+   "gap": 1.25,
+   "curvature_toward_inside": 1.3432298801952944,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 18,
+   "gap": 0.6,
+   "curvature_toward_inside": 3.1678071820322695,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 18,
+   "gap": 0.7,
+   "curvature_toward_inside": 3.1678071820322695,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 18,
+   "gap": 0.8,
+   "curvature_toward_inside": 3.1678071820322695,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 18,
+   "gap": 0.9,
+   "curvature_toward_inside": 3.1678071820322695,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 18,
+   "gap": 1.0,
+   "curvature_toward_inside": 3.1678071820322695,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 18,
+   "gap": 1.1,
+   "curvature_toward_inside": 3.1678071820322695,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 18,
+   "gap": 1.25,
+   "curvature_toward_inside": 3.1678071820322695,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 19,
+   "gap": 0.6,
+   "curvature_toward_inside": 1.530859459423016,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 19,
+   "gap": 0.7,
+   "curvature_toward_inside": 1.530859459423016,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 19,
+   "gap": 0.8,
+   "curvature_toward_inside": 1.530859459423016,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 19,
+   "gap": 0.9,
+   "curvature_toward_inside": 1.530859459423016,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 19,
+   "gap": 1.0,
+   "curvature_toward_inside": 1.530859459423016,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 19,
+   "gap": 1.1,
+   "curvature_toward_inside": 1.530859459423016,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 19,
+   "gap": 1.25,
+   "curvature_toward_inside": 1.530859459423016,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 20,
+   "gap": 0.6,
+   "curvature_toward_inside": 0.13046693894896064,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 20,
+   "gap": 0.7,
+   "curvature_toward_inside": 0.13046693894896064,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 20,
+   "gap": 0.8,
+   "curvature_toward_inside": 0.13046693894896064,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 20,
+   "gap": 0.9,
+   "curvature_toward_inside": 0.13046693894896064,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 20,
+   "gap": 1.0,
+   "curvature_toward_inside": 0.13046693894896064,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 20,
+   "gap": 1.1,
+   "curvature_toward_inside": 0.13046693894896064,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 20,
+   "gap": 1.25,
+   "curvature_toward_inside": 0.13046693894896064,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 21,
+   "gap": 0.6,
+   "curvature_toward_inside": -0.5600445067643703,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 21,
+   "gap": 0.7,
+   "curvature_toward_inside": -0.5600445067643703,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 21,
+   "gap": 0.8,
+   "curvature_toward_inside": -0.5600445067643703,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 21,
+   "gap": 0.9,
+   "curvature_toward_inside": -0.5600445067643703,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 21,
+   "gap": 1.0,
+   "curvature_toward_inside": -0.5600445067643703,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 21,
+   "gap": 1.1,
+   "curvature_toward_inside": -0.5600445067643703,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 21,
+   "gap": 1.25,
+   "curvature_toward_inside": -0.5600445067643703,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 22,
+   "gap": 0.6,
+   "curvature_toward_inside": 0.3060455860709793,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 22,
+   "gap": 0.7,
+   "curvature_toward_inside": 0.3060455860709793,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 22,
+   "gap": 0.8,
+   "curvature_toward_inside": 0.3060455860709793,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 22,
+   "gap": 0.9,
+   "curvature_toward_inside": 0.3060455860709793,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 22,
+   "gap": 1.0,
+   "curvature_toward_inside": 0.3060455860709793,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 22,
+   "gap": 1.1,
+   "curvature_toward_inside": 0.3060455860709793,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 22,
+   "gap": 1.25,
+   "curvature_toward_inside": 0.3060455860709793,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 23,
+   "gap": 0.6,
+   "curvature_toward_inside": 1.4750423075101848,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 23,
+   "gap": 0.7,
+   "curvature_toward_inside": 1.4750423075101848,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 23,
+   "gap": 0.8,
+   "curvature_toward_inside": 1.4750423075101848,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 23,
+   "gap": 0.9,
+   "curvature_toward_inside": 1.4750423075101848,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 23,
+   "gap": 1.0,
+   "curvature_toward_inside": 1.4750423075101848,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 1.1E-05 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 23,
+   "gap": 1.1,
+   "curvature_toward_inside": 1.4750423075101848,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 23,
+   "gap": 1.25,
+   "curvature_toward_inside": 1.4750423075101848,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 24,
+   "gap": 0.6,
+   "curvature_toward_inside": 1.8037677488472457,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 24,
+   "gap": 0.7,
+   "curvature_toward_inside": 1.8037677488472457,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 24,
+   "gap": 0.8,
+   "curvature_toward_inside": 1.8037677488472457,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 24,
+   "gap": 0.9,
+   "curvature_toward_inside": 1.8037677488472457,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 24,
+   "gap": 1.0,
+   "curvature_toward_inside": 1.8037677488472457,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 24,
+   "gap": 1.1,
+   "curvature_toward_inside": 1.8037677488472457,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 24,
+   "gap": 1.25,
+   "curvature_toward_inside": 1.8037677488472457,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 25,
+   "gap": 0.6,
+   "curvature_toward_inside": 1.2702035465758887,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 25,
+   "gap": 0.7,
+   "curvature_toward_inside": 1.2702035465758887,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 25,
+   "gap": 0.8,
+   "curvature_toward_inside": 1.2702035465758887,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 25,
+   "gap": 0.9,
+   "curvature_toward_inside": 1.2702035465758887,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 25,
+   "gap": 1.0,
+   "curvature_toward_inside": 1.2702035465758887,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 25,
+   "gap": 1.1,
+   "curvature_toward_inside": 1.2702035465758887,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 25,
+   "gap": 1.25,
+   "curvature_toward_inside": 1.2702035465758887,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 26,
+   "gap": 0.6,
+   "curvature_toward_inside": 1.0065744507377758,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 26,
+   "gap": 0.7,
+   "curvature_toward_inside": 1.0065744507377758,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 26,
+   "gap": 0.8,
+   "curvature_toward_inside": 1.0065744507377758,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 26,
+   "gap": 0.9,
+   "curvature_toward_inside": 1.0065744507377758,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 26,
+   "gap": 1.0,
+   "curvature_toward_inside": 1.0065744507377758,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 26,
+   "gap": 1.1,
+   "curvature_toward_inside": 1.0065744507377758,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 26,
+   "gap": 1.25,
+   "curvature_toward_inside": 1.0065744507377758,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 27,
+   "gap": 0.6,
+   "curvature_toward_inside": 0.9112424033050548,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 27,
+   "gap": 0.7,
+   "curvature_toward_inside": 0.9112424033050548,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 27,
+   "gap": 0.8,
+   "curvature_toward_inside": 0.9112424033050548,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 27,
+   "gap": 0.9,
+   "curvature_toward_inside": 0.9112424033050548,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 27,
+   "gap": 1.0,
+   "curvature_toward_inside": 0.9112424033050548,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 27,
+   "gap": 1.1,
+   "curvature_toward_inside": 0.9112424033050548,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 27,
+   "gap": 1.25,
+   "curvature_toward_inside": 0.9112424033050548,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 28,
+   "gap": 0.6,
+   "curvature_toward_inside": 0.8241031389058568,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 28,
+   "gap": 0.7,
+   "curvature_toward_inside": 0.8241031389058568,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 28,
+   "gap": 0.8,
+   "curvature_toward_inside": 0.8241031389058568,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 28,
+   "gap": 0.9,
+   "curvature_toward_inside": 0.8241031389058568,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 28,
+   "gap": 1.0,
+   "curvature_toward_inside": 0.8241031389058568,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 28,
+   "gap": 1.1,
+   "curvature_toward_inside": 0.8241031389058568,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 28,
+   "gap": 1.25,
+   "curvature_toward_inside": 0.8241031389058568,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 29,
+   "gap": 0.6,
+   "curvature_toward_inside": 0.8103012667545001,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 29,
+   "gap": 0.7,
+   "curvature_toward_inside": 0.8103012667545001,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 29,
+   "gap": 0.8,
+   "curvature_toward_inside": 0.8103012667545001,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 29,
+   "gap": 0.9,
+   "curvature_toward_inside": 0.8103012667545001,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 29,
+   "gap": 1.0,
+   "curvature_toward_inside": 0.8103012667545001,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 29,
+   "gap": 1.1,
+   "curvature_toward_inside": 0.8103012667545001,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 29,
+   "gap": 1.25,
+   "curvature_toward_inside": 0.8103012667545001,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 30,
+   "gap": 0.6,
+   "curvature_toward_inside": 1.1903441193753495,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 30,
+   "gap": 0.7,
+   "curvature_toward_inside": 1.1903441193753495,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 30,
+   "gap": 0.8,
+   "curvature_toward_inside": 1.1903441193753495,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 30,
+   "gap": 0.9,
+   "curvature_toward_inside": 1.1903441193753495,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 30,
+   "gap": 1.0,
+   "curvature_toward_inside": 1.1903441193753495,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 30,
+   "gap": 1.1,
+   "curvature_toward_inside": 1.1903441193753495,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 30,
+   "gap": 1.25,
+   "curvature_toward_inside": 1.1903441193753495,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 31,
+   "gap": 0.6,
+   "curvature_toward_inside": 1.871605523499785,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 31,
+   "gap": 0.7,
+   "curvature_toward_inside": 1.871605523499785,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 31,
+   "gap": 0.8,
+   "curvature_toward_inside": 1.871605523499785,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 31,
+   "gap": 0.9,
+   "curvature_toward_inside": 1.871605523499785,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 31,
+   "gap": 1.0,
+   "curvature_toward_inside": 1.871605523499785,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (0.9, 0.5, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 31,
+   "gap": 1.1,
+   "curvature_toward_inside": 1.871605523499785,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob12",
+   "k": 31,
+   "gap": 1.25,
+   "curvature_toward_inside": 1.871605523499785,
+   "created": 1,
+   "history": [
+    "FExtrude: 243 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 3.8E-14 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 0,
+   "gap": 0.6,
+   "curvature_toward_inside": -1.9724713945828862,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 0,
+   "gap": 0.7,
+   "curvature_toward_inside": -1.9724713945828862,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 0,
+   "gap": 0.8,
+   "curvature_toward_inside": -1.9724713945828862,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 0,
+   "gap": 0.9,
+   "curvature_toward_inside": -1.9724713945828862,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 0,
+   "gap": 1.0,
+   "curvature_toward_inside": -1.9724713945828862,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 0,
+   "gap": 1.1,
+   "curvature_toward_inside": -1.9724713945828862,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 0,
+   "gap": 1.25,
+   "curvature_toward_inside": -1.9724713945828862,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 1,
+   "gap": 0.6,
+   "curvature_toward_inside": 4.219951587936806,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 1,
+   "gap": 0.7,
+   "curvature_toward_inside": 4.219951587936806,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 1,
+   "gap": 0.8,
+   "curvature_toward_inside": 4.219951587936806,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 1,
+   "gap": 0.9,
+   "curvature_toward_inside": 4.219951587936806,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 1,
+   "gap": 1.0,
+   "curvature_toward_inside": 4.219951587936806,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 1,
+   "gap": 1.1,
+   "curvature_toward_inside": 4.219951587936806,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 1,
+   "gap": 1.25,
+   "curvature_toward_inside": 4.219951587936806,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 2,
+   "gap": 0.6,
+   "curvature_toward_inside": 0.8968480424131637,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 2,
+   "gap": 0.7,
+   "curvature_toward_inside": 0.8968480424131637,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 2,
+   "gap": 0.8,
+   "curvature_toward_inside": 0.8968480424131637,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 2,
+   "gap": 0.9,
+   "curvature_toward_inside": 0.8968480424131637,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 2,
+   "gap": 1.0,
+   "curvature_toward_inside": 0.8968480424131637,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 2,
+   "gap": 1.1,
+   "curvature_toward_inside": 0.8968480424131637,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 2,
+   "gap": 1.25,
+   "curvature_toward_inside": 0.8968480424131637,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 3,
+   "gap": 0.6,
+   "curvature_toward_inside": -0.45653007745753227,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 3,
+   "gap": 0.7,
+   "curvature_toward_inside": -0.45653007745753227,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 3,
+   "gap": 0.8,
+   "curvature_toward_inside": -0.45653007745753227,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 3,
+   "gap": 0.9,
+   "curvature_toward_inside": -0.45653007745753227,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 3,
+   "gap": 1.0,
+   "curvature_toward_inside": -0.45653007745753227,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 1.1E-05 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 3,
+   "gap": 1.1,
+   "curvature_toward_inside": -0.45653007745753227,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 3,
+   "gap": 1.25,
+   "curvature_toward_inside": -0.45653007745753227,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 4,
+   "gap": 0.6,
+   "curvature_toward_inside": 4.203750550742373,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 4,
+   "gap": 0.7,
+   "curvature_toward_inside": 4.203750550742373,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 4,
+   "gap": 0.8,
+   "curvature_toward_inside": 4.203750550742373,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 4,
+   "gap": 0.9,
+   "curvature_toward_inside": 4.203750550742373,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 4,
+   "gap": 1.0,
+   "curvature_toward_inside": 4.203750550742373,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 4,
+   "gap": 1.1,
+   "curvature_toward_inside": 4.203750550742373,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 4,
+   "gap": 1.25,
+   "curvature_toward_inside": 4.203750550742373,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 5,
+   "gap": 0.6,
+   "curvature_toward_inside": -5.821644813121728,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 5,
+   "gap": 0.7,
+   "curvature_toward_inside": -5.821644813121728,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 5,
+   "gap": 0.8,
+   "curvature_toward_inside": -5.821644813121728,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 5,
+   "gap": 0.9,
+   "curvature_toward_inside": -5.821644813121728,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 5,
+   "gap": 1.0,
+   "curvature_toward_inside": -5.821644813121728,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 5,
+   "gap": 1.1,
+   "curvature_toward_inside": -5.821644813121728,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 5,
+   "gap": 1.25,
+   "curvature_toward_inside": -5.821644813121728,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 6,
+   "gap": 0.6,
+   "curvature_toward_inside": 4.469445102910433,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 6,
+   "gap": 0.7,
+   "curvature_toward_inside": 4.469445102910433,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 6,
+   "gap": 0.8,
+   "curvature_toward_inside": 4.469445102910433,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 6,
+   "gap": 0.9,
+   "curvature_toward_inside": 4.469445102910433,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 6,
+   "gap": 1.0,
+   "curvature_toward_inside": 4.469445102910433,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 6,
+   "gap": 1.1,
+   "curvature_toward_inside": 4.469445102910433,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 6,
+   "gap": 1.25,
+   "curvature_toward_inside": 4.469445102910433,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 7,
+   "gap": 0.6,
+   "curvature_toward_inside": 2.6372528473729413,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 7,
+   "gap": 0.7,
+   "curvature_toward_inside": 2.6372528473729413,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 7,
+   "gap": 0.8,
+   "curvature_toward_inside": 2.6372528473729413,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 7,
+   "gap": 0.9,
+   "curvature_toward_inside": 2.6372528473729413,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 7,
+   "gap": 1.0,
+   "curvature_toward_inside": 2.6372528473729413,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 7,
+   "gap": 1.1,
+   "curvature_toward_inside": 2.6372528473729413,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 7,
+   "gap": 1.25,
+   "curvature_toward_inside": 2.6372528473729413,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 8,
+   "gap": 0.6,
+   "curvature_toward_inside": -3.7632633788134804,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 8,
+   "gap": 0.7,
+   "curvature_toward_inside": -3.7632633788134804,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 8,
+   "gap": 0.8,
+   "curvature_toward_inside": -3.7632633788134804,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 8,
+   "gap": 0.9,
+   "curvature_toward_inside": -3.7632633788134804,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 8,
+   "gap": 1.0,
+   "curvature_toward_inside": -3.7632633788134804,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 8,
+   "gap": 1.1,
+   "curvature_toward_inside": -3.7632633788134804,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 8,
+   "gap": 1.25,
+   "curvature_toward_inside": -3.7632633788134804,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 9,
+   "gap": 0.6,
+   "curvature_toward_inside": 11.05615029655905,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 9,
+   "gap": 0.7,
+   "curvature_toward_inside": 11.05615029655905,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 9,
+   "gap": 0.8,
+   "curvature_toward_inside": 11.05615029655905,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 9,
+   "gap": 0.9,
+   "curvature_toward_inside": 11.05615029655905,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 9,
+   "gap": 1.0,
+   "curvature_toward_inside": 11.05615029655905,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 9,
+   "gap": 1.1,
+   "curvature_toward_inside": 11.05615029655905,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 9,
+   "gap": 1.25,
+   "curvature_toward_inside": 11.05615029655905,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 10,
+   "gap": 0.6,
+   "curvature_toward_inside": -6.645136264461167,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 10,
+   "gap": 0.7,
+   "curvature_toward_inside": -6.645136264461167,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 10,
+   "gap": 0.8,
+   "curvature_toward_inside": -6.645136264461167,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 10,
+   "gap": 0.9,
+   "curvature_toward_inside": -6.645136264461167,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 10,
+   "gap": 1.0,
+   "curvature_toward_inside": -6.645136264461167,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 10,
+   "gap": 1.1,
+   "curvature_toward_inside": -6.645136264461167,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 10,
+   "gap": 1.25,
+   "curvature_toward_inside": -6.645136264461167,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 11,
+   "gap": 0.6,
+   "curvature_toward_inside": 4.819946950997951,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 11,
+   "gap": 0.7,
+   "curvature_toward_inside": 4.819946950997951,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 11,
+   "gap": 0.8,
+   "curvature_toward_inside": 4.819946950997951,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 11,
+   "gap": 0.9,
+   "curvature_toward_inside": 4.819946950997951,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 11,
+   "gap": 1.0,
+   "curvature_toward_inside": 4.819946950997951,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 11,
+   "gap": 1.1,
+   "curvature_toward_inside": 4.819946950997951,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 11,
+   "gap": 1.25,
+   "curvature_toward_inside": 4.819946950997951,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 12,
+   "gap": 0.6,
+   "curvature_toward_inside": -0.852824032798616,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 12,
+   "gap": 0.7,
+   "curvature_toward_inside": -0.852824032798616,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 12,
+   "gap": 0.8,
+   "curvature_toward_inside": -0.852824032798616,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 12,
+   "gap": 0.9,
+   "curvature_toward_inside": -0.852824032798616,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 12,
+   "gap": 1.0,
+   "curvature_toward_inside": -0.852824032798616,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 12,
+   "gap": 1.1,
+   "curvature_toward_inside": -0.852824032798616,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 12,
+   "gap": 1.25,
+   "curvature_toward_inside": -0.852824032798616,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 13,
+   "gap": 0.6,
+   "curvature_toward_inside": -0.730307601055803,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 13,
+   "gap": 0.7,
+   "curvature_toward_inside": -0.730307601055803,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 13,
+   "gap": 0.8,
+   "curvature_toward_inside": -0.730307601055803,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 13,
+   "gap": 0.9,
+   "curvature_toward_inside": -0.730307601055803,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 13,
+   "gap": 1.0,
+   "curvature_toward_inside": -0.730307601055803,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 13,
+   "gap": 1.1,
+   "curvature_toward_inside": -0.730307601055803,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 13,
+   "gap": 1.25,
+   "curvature_toward_inside": -0.730307601055803,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 14,
+   "gap": 0.6,
+   "curvature_toward_inside": 4.27264111346296,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 14,
+   "gap": 0.7,
+   "curvature_toward_inside": 4.27264111346296,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 14,
+   "gap": 0.8,
+   "curvature_toward_inside": 4.27264111346296,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 14,
+   "gap": 0.9,
+   "curvature_toward_inside": 4.27264111346296,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 14,
+   "gap": 1.0,
+   "curvature_toward_inside": 4.27264111346296,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 14,
+   "gap": 1.1,
+   "curvature_toward_inside": 4.27264111346296,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 14,
+   "gap": 1.25,
+   "curvature_toward_inside": 4.27264111346296,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 15,
+   "gap": 0.6,
+   "curvature_toward_inside": 0.2641832748178521,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 15,
+   "gap": 0.7,
+   "curvature_toward_inside": 0.2641832748178521,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 15,
+   "gap": 0.8,
+   "curvature_toward_inside": 0.2641832748178521,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 15,
+   "gap": 0.9,
+   "curvature_toward_inside": 0.2641832748178521,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 15,
+   "gap": 1.0,
+   "curvature_toward_inside": 0.2641832748178521,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 15,
+   "gap": 1.1,
+   "curvature_toward_inside": 0.2641832748178521,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 15,
+   "gap": 1.25,
+   "curvature_toward_inside": 0.2641832748178521,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 16,
+   "gap": 0.6,
+   "curvature_toward_inside": 4.145615392486135,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 16,
+   "gap": 0.7,
+   "curvature_toward_inside": 4.145615392486135,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 16,
+   "gap": 0.8,
+   "curvature_toward_inside": 4.145615392486135,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 16,
+   "gap": 0.9,
+   "curvature_toward_inside": 4.145615392486135,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 16,
+   "gap": 1.0,
+   "curvature_toward_inside": 4.145615392486135,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 16,
+   "gap": 1.1,
+   "curvature_toward_inside": 4.145615392486135,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 16,
+   "gap": 1.25,
+   "curvature_toward_inside": 4.145615392486135,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 17,
+   "gap": 0.6,
+   "curvature_toward_inside": -5.834152013338276,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 17,
+   "gap": 0.7,
+   "curvature_toward_inside": -5.834152013338276,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 17,
+   "gap": 0.8,
+   "curvature_toward_inside": -5.834152013338276,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 17,
+   "gap": 0.9,
+   "curvature_toward_inside": -5.834152013338276,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 17,
+   "gap": 1.0,
+   "curvature_toward_inside": -5.834152013338276,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 17,
+   "gap": 1.1,
+   "curvature_toward_inside": -5.834152013338276,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 17,
+   "gap": 1.25,
+   "curvature_toward_inside": -5.834152013338276,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 18,
+   "gap": 0.6,
+   "curvature_toward_inside": 8.884435070514577,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 18,
+   "gap": 0.7,
+   "curvature_toward_inside": 8.884435070514577,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 18,
+   "gap": 0.8,
+   "curvature_toward_inside": 8.884435070514577,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 18,
+   "gap": 0.9,
+   "curvature_toward_inside": 8.884435070514577,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 18,
+   "gap": 1.0,
+   "curvature_toward_inside": 8.884435070514577,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 18,
+   "gap": 1.1,
+   "curvature_toward_inside": 8.884435070514577,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 18,
+   "gap": 1.25,
+   "curvature_toward_inside": 8.884435070514577,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 19,
+   "gap": 0.6,
+   "curvature_toward_inside": -3.068569279339496,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 19,
+   "gap": 0.7,
+   "curvature_toward_inside": -3.068569279339496,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 19,
+   "gap": 0.8,
+   "curvature_toward_inside": -3.068569279339496,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 19,
+   "gap": 0.9,
+   "curvature_toward_inside": -3.068569279339496,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 19,
+   "gap": 1.0,
+   "curvature_toward_inside": -3.068569279339496,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 19,
+   "gap": 1.1,
+   "curvature_toward_inside": -3.068569279339496,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 19,
+   "gap": 1.25,
+   "curvature_toward_inside": -3.068569279339496,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 20,
+   "gap": 0.6,
+   "curvature_toward_inside": 3.288623899504292,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 20,
+   "gap": 0.7,
+   "curvature_toward_inside": 3.288623899504292,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 20,
+   "gap": 0.8,
+   "curvature_toward_inside": 3.288623899504292,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 20,
+   "gap": 0.9,
+   "curvature_toward_inside": 3.288623899504292,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 20,
+   "gap": 1.0,
+   "curvature_toward_inside": 3.288623899504292,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 20,
+   "gap": 1.1,
+   "curvature_toward_inside": 3.288623899504292,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 20,
+   "gap": 1.25,
+   "curvature_toward_inside": 3.288623899504292,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 21,
+   "gap": 0.6,
+   "curvature_toward_inside": -4.111867049440076,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 21,
+   "gap": 0.7,
+   "curvature_toward_inside": -4.111867049440076,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 21,
+   "gap": 0.8,
+   "curvature_toward_inside": -4.111867049440076,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 21,
+   "gap": 0.9,
+   "curvature_toward_inside": -4.111867049440076,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 21,
+   "gap": 1.0,
+   "curvature_toward_inside": -4.111867049440076,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 21,
+   "gap": 1.1,
+   "curvature_toward_inside": -4.111867049440076,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 21,
+   "gap": 1.25,
+   "curvature_toward_inside": -4.111867049440076,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 22,
+   "gap": 0.6,
+   "curvature_toward_inside": 4.638820388343964,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 22,
+   "gap": 0.7,
+   "curvature_toward_inside": 4.638820388343964,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 22,
+   "gap": 0.8,
+   "curvature_toward_inside": 4.638820388343964,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 22,
+   "gap": 0.9,
+   "curvature_toward_inside": 4.638820388343964,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 22,
+   "gap": 1.0,
+   "curvature_toward_inside": 4.638820388343964,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 22,
+   "gap": 1.1,
+   "curvature_toward_inside": 4.638820388343964,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 22,
+   "gap": 1.25,
+   "curvature_toward_inside": 4.638820388343964,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 23,
+   "gap": 0.6,
+   "curvature_toward_inside": -0.8827048148822527,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 23,
+   "gap": 0.7,
+   "curvature_toward_inside": -0.8827048148822527,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 23,
+   "gap": 0.8,
+   "curvature_toward_inside": -0.8827048148822527,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 23,
+   "gap": 0.9,
+   "curvature_toward_inside": -0.8827048148822527,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 23,
+   "gap": 1.0,
+   "curvature_toward_inside": -0.8827048148822527,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 23,
+   "gap": 1.1,
+   "curvature_toward_inside": -0.8827048148822527,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 23,
+   "gap": 1.25,
+   "curvature_toward_inside": -0.8827048148822527,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 24,
+   "gap": 0.6,
+   "curvature_toward_inside": 1.1065155399884705,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 24,
+   "gap": 0.7,
+   "curvature_toward_inside": 1.1065155399884705,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 24,
+   "gap": 0.8,
+   "curvature_toward_inside": 1.1065155399884705,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 24,
+   "gap": 0.9,
+   "curvature_toward_inside": 1.1065155399884705,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 24,
+   "gap": 1.0,
+   "curvature_toward_inside": 1.1065155399884705,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 24,
+   "gap": 1.1,
+   "curvature_toward_inside": 1.1065155399884705,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 24,
+   "gap": 1.25,
+   "curvature_toward_inside": 1.1065155399884705,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 25,
+   "gap": 0.6,
+   "curvature_toward_inside": 4.337886423616035,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 25,
+   "gap": 0.7,
+   "curvature_toward_inside": 4.337886423616035,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 25,
+   "gap": 0.8,
+   "curvature_toward_inside": 4.337886423616035,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 25,
+   "gap": 0.9,
+   "curvature_toward_inside": 4.337886423616035,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 25,
+   "gap": 1.0,
+   "curvature_toward_inside": 4.337886423616035,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 25,
+   "gap": 1.1,
+   "curvature_toward_inside": 4.337886423616035,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 25,
+   "gap": 1.25,
+   "curvature_toward_inside": 4.337886423616035,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 26,
+   "gap": 0.6,
+   "curvature_toward_inside": -2.1762905677335227,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 26,
+   "gap": 0.7,
+   "curvature_toward_inside": -2.1762905677335227,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 26,
+   "gap": 0.8,
+   "curvature_toward_inside": -2.1762905677335227,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 26,
+   "gap": 0.9,
+   "curvature_toward_inside": -2.1762905677335227,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 26,
+   "gap": 1.0,
+   "curvature_toward_inside": -2.1762905677335227,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 26,
+   "gap": 1.1,
+   "curvature_toward_inside": -2.1762905677335227,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 26,
+   "gap": 1.25,
+   "curvature_toward_inside": -2.1762905677335227,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 27,
+   "gap": 0.6,
+   "curvature_toward_inside": -0.1814507041297058,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 27,
+   "gap": 0.7,
+   "curvature_toward_inside": -0.1814507041297058,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 27,
+   "gap": 0.8,
+   "curvature_toward_inside": -0.1814507041297058,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 27,
+   "gap": 0.9,
+   "curvature_toward_inside": -0.1814507041297058,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 27,
+   "gap": 1.0,
+   "curvature_toward_inside": -0.1814507041297058,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 1.1E-05 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 27,
+   "gap": 1.1,
+   "curvature_toward_inside": -0.1814507041297058,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 27,
+   "gap": 1.25,
+   "curvature_toward_inside": -0.1814507041297058,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 28,
+   "gap": 0.6,
+   "curvature_toward_inside": -0.09526580400339331,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 28,
+   "gap": 0.7,
+   "curvature_toward_inside": -0.09526580400339331,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 28,
+   "gap": 0.8,
+   "curvature_toward_inside": -0.09526580400339331,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 28,
+   "gap": 0.9,
+   "curvature_toward_inside": -0.09526580400339331,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 28,
+   "gap": 1.0,
+   "curvature_toward_inside": -0.09526580400339331,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 28,
+   "gap": 1.1,
+   "curvature_toward_inside": -0.09526580400339331,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 28,
+   "gap": 1.25,
+   "curvature_toward_inside": -0.09526580400339331,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 29,
+   "gap": 0.6,
+   "curvature_toward_inside": 6.9130270958771876,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 29,
+   "gap": 0.7,
+   "curvature_toward_inside": 6.9130270958771876,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 29,
+   "gap": 0.8,
+   "curvature_toward_inside": 6.9130270958771876,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 29,
+   "gap": 0.9,
+   "curvature_toward_inside": 6.9130270958771876,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 29,
+   "gap": 1.0,
+   "curvature_toward_inside": 6.9130270958771876,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 29,
+   "gap": 1.1,
+   "curvature_toward_inside": 6.9130270958771876,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 29,
+   "gap": 1.25,
+   "curvature_toward_inside": 6.9130270958771876,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 30,
+   "gap": 0.6,
+   "curvature_toward_inside": -1.9347538761226866,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 30,
+   "gap": 0.7,
+   "curvature_toward_inside": -1.9347538761226866,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 30,
+   "gap": 0.8,
+   "curvature_toward_inside": -1.9347538761226866,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 30,
+   "gap": 0.9,
+   "curvature_toward_inside": -1.9347538761226866,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 30,
+   "gap": 1.0,
+   "curvature_toward_inside": -1.9347538761226866,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 30,
+   "gap": 1.1,
+   "curvature_toward_inside": -1.9347538761226866,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 30,
+   "gap": 1.25,
+   "curvature_toward_inside": -1.9347538761226866,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 31,
+   "gap": 0.6,
+   "curvature_toward_inside": 0.7370100732585471,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 31,
+   "gap": 0.7,
+   "curvature_toward_inside": 0.7370100732585471,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 31,
+   "gap": 0.8,
+   "curvature_toward_inside": 0.7370100732585471,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 31,
+   "gap": 0.9,
+   "curvature_toward_inside": 0.7370100732585471,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 31,
+   "gap": 1.0,
+   "curvature_toward_inside": 0.7370100732585471,
+   "created": 0,
+   "history": [
+    "FExtrude: could not find a point inside the region bounded at (1.013, 0.16, 0); it may be thinner than the tolerance."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 31,
+   "gap": 1.1,
+   "curvature_toward_inside": 0.7370100732585471,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  },
+  {
+   "profile": "blob40",
+   "k": 31,
+   "gap": 1.25,
+   "curvature_toward_inside": 0.7370100732585471,
+   "created": 1,
+   "history": [
+    "FExtrude: 645 line/arc segments in 2 loop(s), deviation bound 7.02E-06 (tolerance 2E-05).",
+    "FExtrude: largest tangent mismatch between fitted arcs 1.5E-13 rad."
+   ]
+  }
+ ]
+}

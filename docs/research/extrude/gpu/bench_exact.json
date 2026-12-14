@@ -1,0 +1,1071 @@
+{
+ "W": 3840,
+ "H": 2160,
+ "profiles": {
+  "gear24": {
+   "segs": 110,
+   "runs": [
+    {
+     "res": 64,
+     "exactKB": 447,
+     "exactMaxList": 9,
+     "flatKB": 447,
+     "indexedKB": 139,
+     "meanList": 2.99,
+     "ms": {
+      "iso": {
+       "box": 0.362,
+       "flat": 0.985,
+       "exact": 1.063,
+       "baked": 0.47
+      },
+      "top": {
+       "box": 0.305,
+       "flat": 1.305,
+       "exact": 1.278,
+       "baked": 0.525
+      },
+      "graze": {
+       "box": 0.33,
+       "flat": 1.232,
+       "exact": 1.31,
+       "baked": 0.42
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 2.65e-7,
+       "maxAbsVsRefRel": 8.86e-8,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 2.65e-7,
+       "maxAbsVsRefRel": 8.86e-8,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    },
+    {
+     "res": 128,
+     "exactKB": 1457,
+     "exactMaxList": 6,
+     "flatKB": 1457,
+     "indexedKB": 516,
+     "meanList": 2.34,
+     "ms": {
+      "iso": {
+       "flat": 0.993,
+       "exact": 1.067
+      },
+      "top": {
+       "flat": 1.26,
+       "exact": 1.23
+      },
+      "graze": {
+       "flat": 1.025,
+       "exact": 1.152
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 2.65e-7,
+       "maxAbsVsRefRel": 8.86e-8,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 2.65e-7,
+       "maxAbsVsRefRel": 8.86e-8,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    }
+   ]
+  },
+  "gear120": {
+   "segs": 482,
+   "runs": [
+    {
+     "res": 64,
+     "exactKB": 1499,
+     "exactMaxList": 22,
+     "flatKB": 1499,
+     "indexedKB": 282,
+     "meanList": 11.21,
+     "ms": {
+      "iso": {
+       "box": 0.323,
+       "flat": 2.097,
+       "exact": 2.462,
+       "baked": 0.41
+      },
+      "top": {
+       "box": 0.26,
+       "flat": 2.792,
+       "exact": 2.9,
+       "baked": 0.517
+      },
+      "graze": {
+       "box": 0.317,
+       "flat": 2.685,
+       "exact": 3.4,
+       "baked": 0.442
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 2.72e-7,
+       "maxAbsVsRefRel": 9.3e-8,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 2.72e-7,
+       "maxAbsVsRefRel": 9.3e-8,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    },
+    {
+     "res": 128,
+     "exactKB": 4107,
+     "exactMaxList": 16,
+     "flatKB": 4107,
+     "indexedKB": 871,
+     "meanList": 7.52,
+     "ms": {
+      "iso": {
+       "flat": 1.788,
+       "exact": 2.05
+      },
+      "top": {
+       "flat": 2.112,
+       "exact": 2.417
+      },
+      "graze": {
+       "flat": 2.25,
+       "exact": 2.663
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 2.72e-7,
+       "maxAbsVsRefRel": 9.3e-8,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 2.72e-7,
+       "maxAbsVsRefRel": 9.3e-8,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    }
+   ]
+  },
+  "blob64": {
+   "segs": 96,
+   "runs": [
+    {
+     "res": 64,
+     "exactKB": 444,
+     "exactMaxList": 13,
+     "flatKB": 444,
+     "indexedKB": 134,
+     "meanList": 3.02,
+     "ms": {
+      "iso": {
+       "box": 0.305,
+       "flat": 1.08,
+       "exact": 1.075,
+       "baked": 0.39
+      },
+      "top": {
+       "box": 0.255,
+       "flat": 1.045,
+       "exact": 1.092,
+       "baked": 0.41
+      },
+      "graze": {
+       "box": 0.373,
+       "flat": 1.343,
+       "exact": 1.53,
+       "baked": 0.44
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 7.14e-7,
+       "maxAbsVsRefRel": 4.06e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 7.14e-7,
+       "maxAbsVsRefRel": 4.06e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    },
+    {
+     "res": 128,
+     "exactKB": 1392,
+     "exactMaxList": 9,
+     "flatKB": 1392,
+     "indexedKB": 509,
+     "meanList": 2.28,
+     "ms": {
+      "iso": {
+       "flat": 1.02,
+       "exact": 1.082
+      },
+      "top": {
+       "flat": 0.963,
+       "exact": 0.98
+      },
+      "graze": {
+       "flat": 1.153,
+       "exact": 1.258
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 5.34e-7,
+       "maxAbsVsRefRel": 1.93e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 5.34e-7,
+       "maxAbsVsRefRel": 1.93e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    }
+   ]
+  },
+  "blob1k": {
+   "segs": 1000,
+   "runs": [
+    {
+     "res": 64,
+     "exactKB": 2400,
+     "exactMaxList": 90,
+     "flatKB": 1434,
+     "indexedKB": 276,
+     "meanList": 16.12,
+     "ms": {
+      "iso": {
+       "box": 0.377,
+       "flat": 3.7,
+       "exact": 5.505,
+       "baked": 0.44
+      },
+      "top": {
+       "box": 0.245,
+       "flat": 3.055,
+       "exact": 4.953,
+       "baked": 0.43
+      },
+      "graze": {
+       "box": 0.345,
+       "flat": 4.65,
+       "exact": 7.824,
+       "baked": 0.487
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 4.64e-7,
+       "maxAbsVsRefRel": 0.0287,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 0.074,
+       "maxAbsVsRefRel": 1.51e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    },
+    {
+     "res": 128,
+     "exactKB": 6036,
+     "exactMaxList": 70,
+     "flatKB": 5162,
+     "indexedKB": 949,
+     "meanList": 11.86,
+     "ms": {
+      "iso": {
+       "flat": 3.38,
+       "exact": 4.047
+      },
+      "top": {
+       "flat": 2.692,
+       "exact": 3.415
+      },
+      "graze": {
+       "flat": 4.575,
+       "exact": 5.525
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 5.06e-7,
+       "maxAbsVsRefRel": 0.013,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 0.0334,
+       "maxAbsVsRefRel": 1.48e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    }
+   ]
+  },
+  "islands": {
+   "segs": 1366,
+   "runs": [
+    {
+     "res": 64,
+     "exactKB": 785,
+     "exactMaxList": 24,
+     "flatKB": 785,
+     "indexedKB": 221,
+     "meanList": 5.64,
+     "ms": {
+      "iso": {
+       "box": 0.29,
+       "flat": 1.845,
+       "exact": 2.07,
+       "baked": 0.417
+      },
+      "top": {
+       "box": 0.248,
+       "flat": 4.792,
+       "exact": 4.688,
+       "baked": 0.993
+      },
+      "graze": {
+       "box": 0.317,
+       "flat": 2.28,
+       "exact": 2.61,
+       "baked": 0.442
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 4.29e-7,
+       "maxAbsVsRefRel": 1.94e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 4.29e-7,
+       "maxAbsVsRefRel": 1.94e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    },
+    {
+     "res": 128,
+     "exactKB": 2088,
+     "exactMaxList": 24,
+     "flatKB": 2088,
+     "indexedKB": 622,
+     "meanList": 3.58,
+     "ms": {
+      "iso": {
+       "flat": 1.452,
+       "exact": 1.628
+      },
+      "top": {
+       "flat": 3.385,
+       "exact": 3.313
+      },
+      "graze": {
+       "flat": 1.733,
+       "exact": 2.038
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 4.29e-7,
+       "maxAbsVsRefRel": 1.94e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 4.29e-7,
+       "maxAbsVsRefRel": 1.94e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    }
+   ]
+  },
+  "polyCircle1k": {
+   "segs": 1000,
+   "runs": [
+    {
+     "res": 64,
+     "exactKB": 5862,
+     "exactMaxList": 1000,
+     "flatKB": 325,
+     "indexedKB": 130,
+     "meanList": 20.47,
+     "ms": {
+      "iso": {
+       "box": 0.287,
+       "flat": 2.615,
+       "exact": 11.108,
+       "baked": 0.442
+      },
+      "top": {
+       "box": 0.265,
+       "flat": 1.483,
+       "exact": 8.724,
+       "baked": 0.375
+      },
+      "graze": {
+       "box": 0.338,
+       "flat": 2.967,
+       "exact": 18.113,
+       "baked": 0.5
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 5.07e-8,
+       "maxAbsVsRefRel": 0.0249,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 0.0497,
+       "maxAbsVsRefRel": 7.52e-8,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    },
+    {
+     "res": 128,
+     "exactKB": 15662,
+     "exactMaxList": 1000,
+     "flatKB": 4040,
+     "indexedKB": 792,
+     "meanList": 18.73,
+     "ms": {
+      "iso": {
+       "flat": 3.03,
+       "exact": 7.611
+      },
+      "top": {
+       "flat": 2.36,
+       "exact": 6.16
+      },
+      "graze": {
+       "flat": 3.938,
+       "exact": 13.241
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 5.4e-8,
+       "maxAbsVsRefRel": 0.00829,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 0.0166,
+       "maxAbsVsRefRel": 7.52e-8,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    }
+   ]
+  },
+  "star400": {
+   "segs": 400,
+   "runs": [
+    {
+     "res": 64,
+     "exactKB": 2077,
+     "exactMaxList": 400,
+     "flatKB": 1573,
+     "indexedKB": 281,
+     "meanList": 12.83,
+     "ms": {
+      "iso": {
+       "box": 0.253,
+       "flat": 2.505,
+       "exact": 5.19,
+       "baked": 0.49
+      },
+      "top": {
+       "box": 0.26,
+       "flat": 7.618,
+       "exact": 8.846,
+       "baked": 1.253
+      },
+      "graze": {
+       "box": 0.33,
+       "flat": 3.123,
+       "exact": 7.491,
+       "baked": 0.533
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 1.9e-7,
+       "maxAbsVsRefRel": 0.0249,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 0.0497,
+       "maxAbsVsRefRel": 9.06e-8,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    },
+    {
+     "res": 128,
+     "exactKB": 5499,
+     "exactMaxList": 400,
+     "flatKB": 4655,
+     "indexedKB": 872,
+     "meanList": 8.95,
+     "ms": {
+      "iso": {
+       "flat": 2.125,
+       "exact": 3.822
+      },
+      "top": {
+       "flat": 5.94,
+       "exact": 6.667
+      },
+      "graze": {
+       "flat": 2.79,
+       "exact": 5.83
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 1.9e-7,
+       "maxAbsVsRefRel": 0.00829,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 0.0166,
+       "maxAbsVsRefRel": 9.06e-8,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    }
+   ]
+  },
+  "flower12": {
+   "segs": 12,
+   "runs": [
+    {
+     "res": 64,
+     "exactKB": 254,
+     "exactMaxList": 12,
+     "flatKB": 254,
+     "indexedKB": 129,
+     "meanList": 1.48,
+     "ms": {
+      "iso": {
+       "box": 0.305,
+       "flat": 0.797,
+       "exact": 0.838,
+       "baked": 0.425
+      },
+      "top": {
+       "box": 0.267,
+       "flat": 0.613,
+       "exact": 0.647,
+       "baked": 0.348
+      },
+      "graze": {
+       "box": 0.328,
+       "flat": 0.902,
+       "exact": 0.975,
+       "baked": 0.497
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 3.25e-7,
+       "maxAbsVsRefRel": 1.11e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 3.25e-7,
+       "maxAbsVsRefRel": 1.11e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    },
+    {
+     "res": 128,
+     "exactKB": 952,
+     "exactMaxList": 12,
+     "flatKB": 952,
+     "indexedKB": 513,
+     "meanList": 1.36,
+     "ms": {
+      "iso": {
+       "flat": 0.815,
+       "exact": 0.86
+      },
+      "top": {
+       "flat": 0.642,
+       "exact": 0.662
+      },
+      "graze": {
+       "flat": 0.917,
+       "exact": 0.98
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 3.25e-7,
+       "maxAbsVsRefRel": 1.11e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 3.25e-7,
+       "maxAbsVsRefRel": 1.11e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    }
+   ]
+  },
+  "flower90": {
+   "segs": 90,
+   "runs": [
+    {
+     "res": 64,
+     "exactKB": 671,
+     "exactMaxList": 90,
+     "flatKB": 653,
+     "indexedKB": 154,
+     "meanList": 4.61,
+     "ms": {
+      "iso": {
+       "box": 0.313,
+       "flat": 1.222,
+       "exact": 1.435,
+       "baked": 0.39
+      },
+      "top": {
+       "box": 0.255,
+       "flat": 0.97,
+       "exact": 1.195,
+       "baked": 0.35
+      },
+      "graze": {
+       "box": 0.338,
+       "flat": 1.857,
+       "exact": 2.06,
+       "baked": 0.44
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 2.64e-7,
+       "maxAbsVsRefRel": 0.0249,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 0.0497,
+       "maxAbsVsRefRel": 9.57e-8,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    },
+    {
+     "res": 128,
+     "exactKB": 1933,
+     "exactMaxList": 90,
+     "flatKB": 1916,
+     "indexedKB": 558,
+     "meanList": 3.24,
+     "ms": {
+      "iso": {
+       "flat": 1.122,
+       "exact": 1.238
+      },
+      "top": {
+       "flat": 0.842,
+       "exact": 0.988
+      },
+      "graze": {
+       "flat": 1.442,
+       "exact": 1.925
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 2.64e-7,
+       "maxAbsVsRefRel": 0.00829,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 0.0166,
+       "maxAbsVsRefRel": 9.57e-8,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    }
+   ]
+  },
+  "stamp16": {
+   "segs": 32,
+   "runs": [
+    {
+     "res": 64,
+     "exactKB": 330,
+     "exactMaxList": 16,
+     "flatKB": 330,
+     "indexedKB": 129,
+     "meanList": 2.08,
+     "ms": {
+      "iso": {
+       "box": 0.25,
+       "flat": 0.877,
+       "exact": 0.895,
+       "baked": 0.362
+      },
+      "top": {
+       "box": 0.235,
+       "flat": 0.917,
+       "exact": 0.915,
+       "baked": 0.44
+      },
+      "graze": {
+       "box": 0.333,
+       "flat": 0.963,
+       "exact": 1.18,
+       "baked": 0.465
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 2.07e-7,
+       "maxAbsVsRefRel": 1.12e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 2.07e-7,
+       "maxAbsVsRefRel": 1.12e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    },
+    {
+     "res": 128,
+     "exactKB": 1179,
+     "exactMaxList": 16,
+     "flatKB": 1179,
+     "indexedKB": 513,
+     "meanList": 1.8,
+     "ms": {
+      "iso": {
+       "flat": 0.815,
+       "exact": 0.883
+      },
+      "top": {
+       "flat": 0.958,
+       "exact": 0.935
+      },
+      "graze": {
+       "flat": 0.93,
+       "exact": 1.038
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 2.07e-7,
+       "maxAbsVsRefRel": 1.12e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 2.07e-7,
+       "maxAbsVsRefRel": 1.12e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    }
+   ]
+  },
+  "stamp7deep": {
+   "segs": 14,
+   "runs": [
+    {
+     "res": 64,
+     "exactKB": 306,
+     "exactMaxList": 7,
+     "flatKB": 306,
+     "indexedKB": 126,
+     "meanList": 1.93,
+     "ms": {
+      "iso": {
+       "box": 0.28,
+       "flat": 0.65,
+       "exact": 0.713,
+       "baked": 0.345
+      },
+      "top": {
+       "box": 0.272,
+       "flat": 1.145,
+       "exact": 1.113,
+       "baked": 0.498
+      },
+      "graze": {
+       "box": 0.317,
+       "flat": 0.713,
+       "exact": 0.833,
+       "baked": 0.425
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 0.00000224,
+       "maxAbsVsRefRel": 9.8e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 0.00000224,
+       "maxAbsVsRefRel": 9.8e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    },
+    {
+     "res": 128,
+     "exactKB": 1154,
+     "exactMaxList": 7,
+     "flatKB": 1154,
+     "indexedKB": 504,
+     "meanList": 1.79,
+     "ms": {
+      "iso": {
+       "flat": 0.642,
+       "exact": 0.7
+      },
+      "top": {
+       "flat": 1.128,
+       "exact": 1.1
+      },
+      "graze": {
+       "flat": 0.703,
+       "exact": 0.813
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 0.00000224,
+       "maxAbsVsRefRel": 9.8e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 0.00000224,
+       "maxAbsVsRefRel": 9.8e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    }
+   ]
+  },
+  "spikes": {
+   "segs": 60,
+   "runs": [
+    {
+     "res": 64,
+     "exactKB": 436,
+     "exactMaxList": 60,
+     "flatKB": 430,
+     "indexedKB": 131,
+     "meanList": 2.86,
+     "ms": {
+      "iso": {
+       "box": 0.28,
+       "flat": 1.047,
+       "exact": 1.285,
+       "baked": 0.445
+      },
+      "top": {
+       "box": 0.267,
+       "flat": 4.735,
+       "exact": 4.455,
+       "baked": 1.452
+      },
+      "graze": {
+       "box": 0.333,
+       "flat": 1.142,
+       "exact": 1.533,
+       "baked": 0.458
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 2.01e-7,
+       "maxAbsVsRefRel": 0.0246,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 0.0493,
+       "maxAbsVsRefRel": 1.23e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    },
+    {
+     "res": 128,
+     "exactKB": 1449,
+     "exactMaxList": 60,
+     "flatKB": 1443,
+     "indexedKB": 515,
+     "meanList": 2.32,
+     "ms": {
+      "iso": {
+       "flat": 1.03,
+       "exact": 1.175
+      },
+      "top": {
+       "flat": 4.333,
+       "exact": 4.035
+      },
+      "graze": {
+       "flat": 1.063,
+       "exact": 1.46
+      }
+     },
+     "field": {
+      "flat": {
+       "maxAbsVsCpuGrid": 2.01e-7,
+       "maxAbsVsRefRel": 0.00817,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      },
+      "exact": {
+       "maxAbsVsCpuGrid": 0.0163,
+       "maxAbsVsRefRel": 1.23e-7,
+       "signBad": 0,
+       "samples": 65536,
+       "farSkipped": 0
+      }
+     }
+    }
+   ]
+  }
+ },
+ "compile": [
+  {
+   "mode": "box",
+   "ms": 20.5
+  },
+  {
+   "mode": "flat",
+   "ms": 75.8
+  },
+  {
+   "mode": "exact",
+   "ms": 59.1
+  },
+  {
+   "mode": "baked",
+   "ms": 30.1
+  }
+ ],
+ "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti Laptop GPU (0x00002F58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "floatFbo": true,
+ "floatLinear": true
+}

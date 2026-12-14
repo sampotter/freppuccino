@@ -30,6 +30,7 @@ export function createMockHost(): Transport {
   })
   const make: Partial<Record<AllowedCommand, () => SceneNode>> = {
     FFunction: () => userFn(SAMPLE_OK, 2),
+    FExtrude: () => ({ ...prim('sdExtrude', { h: 6.5 }), extrusionDirection: 'forward' }),
     FBox: () => prim('sdBox', { 'b.x': 1, 'b.y': 1, 'b.z': 1 }),
     FSphere: () => prim('sdSphere', { s: 1 }),
     FCylinder: () => prim('sdCappedCylinder', { h: 1, r: 0.5 }),
@@ -128,6 +129,10 @@ export function createMockHost(): Transport {
         emit({ type: 'notice', level: 'info', text: `Ran ${m.command} (mock).` })
         break
       }
+      case 'setExtrusionDirection':
+        scene = map(scene, (x) => (x.id === m.id ? { ...x, extrusionDirection: m.direction } : x))
+        emit({ type: 'scene', scene })
+        break
       case 'setParam':
         scene = map(scene, (x) => {
           if (x.id !== m.id) return x
@@ -249,6 +254,7 @@ export function createMockHost(): Transport {
         break
       }
       case 'clipboard':
+      case 'bakeExtrusion':
       case 'meshRoot':
         break
       case 'rename':

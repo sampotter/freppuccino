@@ -1,0 +1,559 @@
+{
+ "W": 3840,
+ "H": 2160,
+ "runs": [
+  {
+   "curve": "blob12",
+   "tolRel": 0.00001,
+   "fit": "shipped",
+   "segments": 1006,
+   "gridRes": 128,
+   "meanList": 26.52,
+   "maxList": 235,
+   "kB": 1910,
+   "lmax": 96,
+   "ms": {
+    "soloIso": {
+     "shipped": 21.275,
+     "bvhOut": 8.768,
+     "bvhAll": 10.526,
+     "ordOut": 9.712,
+     "ordAll": 13.794
+    },
+    "soloTop": {
+     "shipped": 13.242,
+     "bvhOut": 6.786,
+     "bvhAll": 7.839,
+     "ordOut": 7.325,
+     "ordAll": 10.155
+    },
+    "sceneIso": {
+     "shipped": 88.2,
+     "bvhOut": 11.927,
+     "bvhAll": 12.689,
+     "ordOut": 13.5,
+     "ordAll": 15.106
+    },
+    "sceneTop": {
+     "shipped": 77.675,
+     "bvhOut": 10.284,
+     "bvhAll": 10.788,
+     "ordOut": 10.46,
+     "ordAll": 11.577
+    }
+   },
+   "evalsPerStep": {
+    "soloIso": {
+     "shipped": 95.8,
+     "bvhOut": 27.7,
+     "bvhAll": 27.5,
+     "ordOut": 27.4,
+     "ordAll": 27.2
+    },
+    "soloTop": {
+     "shipped": 88.4,
+     "bvhOut": 34.6,
+     "bvhAll": 34.3,
+     "ordOut": 34.4,
+     "ordAll": 33.9
+    },
+    "sceneIso": {
+     "shipped": 773.7,
+     "bvhOut": 56.1,
+     "bvhAll": 56.1,
+     "ordOut": 38.1,
+     "ordAll": 38
+    },
+    "sceneTop": {
+     "shipped": 725.6,
+     "bvhOut": 54.5,
+     "bvhAll": 54.5,
+     "ordOut": 38.4,
+     "ordAll": 38.3
+    }
+   },
+   "stepsPerRay": {
+    "soloIso": {
+     "shipped": 5.1,
+     "bvhOut": 5.1,
+     "bvhAll": 5.1,
+     "ordOut": 5.1,
+     "ordAll": 5.1
+    },
+    "soloTop": {
+     "shipped": 3.7,
+     "bvhOut": 3.7,
+     "bvhAll": 3.7,
+     "ordOut": 3.7,
+     "ordAll": 3.7
+    },
+    "sceneIso": {
+     "shipped": 4.2,
+     "bvhOut": 4.2,
+     "bvhAll": 4.2,
+     "ordOut": 4.2,
+     "ordAll": 4.2
+    },
+    "sceneTop": {
+     "shipped": 3.8,
+     "bvhOut": 3.8,
+     "bvhAll": 3.8,
+     "ordOut": 3.8,
+     "ordAll": 3.8
+    }
+   },
+   "field": {
+    "shipped": {
+     "differFromShipped": 0,
+     "maxErrRel": 6.79e-7,
+     "signBad": 0,
+     "meanEvals": 876.9,
+     "maxEvals": 1006
+    },
+    "bvhOut": {
+     "differFromShipped": 0,
+     "maxErrRel": 6.79e-7,
+     "signBad": 0,
+     "meanEvals": 70.9,
+     "maxEvals": 235
+    },
+    "bvhAll": {
+     "differFromShipped": 0,
+     "maxErrRel": 6.79e-7,
+     "signBad": 0,
+     "meanEvals": 70.8,
+     "maxEvals": 226.5
+    },
+    "ordOut": {
+     "differFromShipped": 0,
+     "maxErrRel": 6.79e-7,
+     "signBad": 0,
+     "meanEvals": 47.7,
+     "maxEvals": 235
+    },
+    "ordAll": {
+     "differFromShipped": 0,
+     "maxErrRel": 6.79e-7,
+     "signBad": 0,
+     "meanEvals": 47.6,
+     "maxEvals": 217.25
+    }
+   }
+  },
+  {
+   "curve": "blob12",
+   "tolRel": 0.00001,
+   "fit": "biarcGreedy",
+   "segments": 136,
+   "gridRes": 93,
+   "meanList": 5.33,
+   "maxList": 26,
+   "kB": 307,
+   "lmax": 96,
+   "ms": {
+    "soloIso": {
+     "shipped": 3.343,
+     "bvhOut": 2.11,
+     "bvhAll": 2.318,
+     "ordOut": 2.438,
+     "ordAll": 2.47
+    },
+    "soloTop": {
+     "shipped": 2.355,
+     "bvhOut": 1.775,
+     "bvhAll": 1.62,
+     "ordOut": 1.772,
+     "ordAll": 1.837
+    },
+    "sceneIso": {
+     "shipped": 11.06,
+     "bvhOut": 3.085,
+     "bvhAll": 3.052,
+     "ordOut": 4.105,
+     "ordAll": 4.16
+    },
+    "sceneTop": {
+     "shipped": 10.026,
+     "bvhOut": 2.712,
+     "bvhAll": 2.783,
+     "ordOut": 3.435,
+     "ordAll": 3.425
+    }
+   },
+   "evalsPerStep": {
+    "soloIso": {
+     "shipped": 14.7,
+     "bvhOut": 6.2,
+     "bvhAll": 6.2,
+     "ordOut": 6,
+     "ordAll": 6
+    },
+    "soloTop": {
+     "shipped": 14.5,
+     "bvhOut": 7.8,
+     "bvhAll": 7.8,
+     "ordOut": 7.6,
+     "ordAll": 7.6
+    },
+    "sceneIso": {
+     "shipped": 105.2,
+     "bvhOut": 14.7,
+     "bvhAll": 14.7,
+     "ordOut": 12.3,
+     "ordAll": 12.3
+    },
+    "sceneTop": {
+     "shipped": 98.8,
+     "bvhOut": 14.6,
+     "bvhAll": 14.6,
+     "ordOut": 12.3,
+     "ordAll": 12.3
+    }
+   },
+   "stepsPerRay": {
+    "soloIso": {
+     "shipped": 5.1,
+     "bvhOut": 5.1,
+     "bvhAll": 5.1,
+     "ordOut": 5.1,
+     "ordAll": 5.1
+    },
+    "soloTop": {
+     "shipped": 3.7,
+     "bvhOut": 3.7,
+     "bvhAll": 3.7,
+     "ordOut": 3.7,
+     "ordAll": 3.7
+    },
+    "sceneIso": {
+     "shipped": 4.2,
+     "bvhOut": 4.2,
+     "bvhAll": 4.2,
+     "ordOut": 4.2,
+     "ordAll": 4.2
+    },
+    "sceneTop": {
+     "shipped": 3.8,
+     "bvhOut": 3.8,
+     "bvhAll": 3.8,
+     "ordOut": 3.8,
+     "ordAll": 3.8
+    }
+   },
+   "field": {
+    "shipped": {
+     "differFromShipped": 0,
+     "maxErrRel": 0.0000035,
+     "signBad": 0,
+     "meanEvals": 118.6,
+     "maxEvals": 136
+    },
+    "bvhOut": {
+     "differFromShipped": 0,
+     "maxErrRel": 0.0000035,
+     "signBad": 0,
+     "meanEvals": 19.4,
+     "maxEvals": 45.5
+    },
+    "bvhAll": {
+     "differFromShipped": 0,
+     "maxErrRel": 0.0000035,
+     "signBad": 0,
+     "meanEvals": 19.4,
+     "maxEvals": 45.5
+    },
+    "ordOut": {
+     "differFromShipped": 0,
+     "maxErrRel": 0.0000035,
+     "signBad": 0,
+     "meanEvals": 16.1,
+     "maxEvals": 38
+    },
+    "ordAll": {
+     "differFromShipped": 0,
+     "maxErrRel": 0.0000035,
+     "signBad": 0,
+     "meanEvals": 16.1,
+     "maxEvals": 38
+    }
+   }
+  },
+  {
+   "curve": "ring60",
+   "tolRel": 0.00001,
+   "fit": "shipped",
+   "segments": 2559,
+   "gridRes": 128,
+   "meanList": 34.33,
+   "maxList": 129,
+   "kB": 2610,
+   "lmax": 96,
+   "ms": {
+    "soloIso": {
+     "shipped": 46.783,
+     "bvhOut": 11.245,
+     "bvhAll": 12.068,
+     "ordOut": 12.58,
+     "ordAll": 14.021
+    },
+    "soloTop": {
+     "shipped": 26.54,
+     "bvhOut": 9.311,
+     "bvhAll": 10.076,
+     "ordOut": 10.148,
+     "ordAll": 11.518
+    },
+    "sceneIso": {
+     "shipped": 247.133,
+     "bvhOut": 17.113,
+     "bvhAll": 17.44,
+     "ordOut": 18.586,
+     "ordAll": 19.054
+    },
+    "sceneTop": {
+     "shipped": 212.2,
+     "bvhOut": 15.719,
+     "bvhAll": 15.682,
+     "ordOut": 16.337,
+     "ordAll": 16.563
+    }
+   },
+   "evalsPerStep": {
+    "soloIso": {
+     "shipped": 195.4,
+     "bvhOut": 34.7,
+     "bvhAll": 34.6,
+     "ordOut": 34.3,
+     "ordAll": 34.2
+    },
+    "soloTop": {
+     "shipped": 147.4,
+     "bvhOut": 37.1,
+     "bvhAll": 37,
+     "ordOut": 36.9,
+     "ordAll": 36.7
+    },
+    "sceneIso": {
+     "shipped": 1945.1,
+     "bvhOut": 72.8,
+     "bvhAll": 72.8,
+     "ordOut": 44.4,
+     "ordAll": 44.4
+    },
+    "sceneTop": {
+     "shipped": 1743.3,
+     "bvhOut": 62.1,
+     "bvhAll": 62,
+     "ordOut": 43.9,
+     "ordAll": 43.8
+    }
+   },
+   "stepsPerRay": {
+    "soloIso": {
+     "shipped": 5.2,
+     "bvhOut": 5.2,
+     "bvhAll": 5.2,
+     "ordOut": 5.2,
+     "ordAll": 5.2
+    },
+    "soloTop": {
+     "shipped": 4.4,
+     "bvhOut": 4.4,
+     "bvhAll": 4.4,
+     "ordOut": 4.4,
+     "ordAll": 4.4
+    },
+    "sceneIso": {
+     "shipped": 4.2,
+     "bvhOut": 4.2,
+     "bvhAll": 4.2,
+     "ordOut": 4.2,
+     "ordAll": 4.2
+    },
+    "sceneTop": {
+     "shipped": 4,
+     "bvhOut": 4,
+     "bvhAll": 4,
+     "ordOut": 4,
+     "ordAll": 4
+    }
+   },
+   "field": {
+    "shipped": {
+     "differFromShipped": 0,
+     "maxErrRel": 5.55e-7,
+     "signBad": 0,
+     "meanEvals": 2207.7,
+     "maxEvals": 2559
+    },
+    "bvhOut": {
+     "differFromShipped": 0,
+     "maxErrRel": 5.55e-7,
+     "signBad": 0,
+     "meanEvals": 83.5,
+     "maxEvals": 288.5
+    },
+    "bvhAll": {
+     "differFromShipped": 0,
+     "maxErrRel": 5.55e-7,
+     "signBad": 0,
+     "meanEvals": 83.5,
+     "maxEvals": 288.5
+    },
+    "ordOut": {
+     "differFromShipped": 0,
+     "maxErrRel": 5.55e-7,
+     "signBad": 0,
+     "meanEvals": 48.8,
+     "maxEvals": 129
+    },
+    "ordAll": {
+     "differFromShipped": 0,
+     "maxErrRel": 5.55e-7,
+     "signBad": 0,
+     "meanEvals": 48.8,
+     "maxEvals": 118
+    }
+   }
+  },
+  {
+   "curve": "ring60",
+   "tolRel": 0.00001,
+   "fit": "biarcGreedy",
+   "segments": 556,
+   "gridRes": 128,
+   "meanList": 8.12,
+   "maxList": 37,
+   "kB": 806,
+   "lmax": 96,
+   "ms": {
+    "soloIso": {
+     "shipped": 10.472,
+     "bvhOut": 3.145,
+     "bvhAll": 3.04,
+     "ordOut": 3.653,
+     "ordAll": 3.462
+    },
+    "soloTop": {
+     "shipped": 6.247,
+     "bvhOut": 2.568,
+     "bvhAll": 2.725,
+     "ordOut": 2.857,
+     "ordAll": 2.845
+    },
+    "sceneIso": {
+     "shipped": 49.18,
+     "bvhOut": 5.82,
+     "bvhAll": 5.865,
+     "ordOut": 6.922,
+     "ordAll": 6.908
+    },
+    "sceneTop": {
+     "shipped": 43.183,
+     "bvhOut": 5.67,
+     "bvhAll": 5.633,
+     "ordOut": 6.2,
+     "ordAll": 6.283
+    }
+   },
+   "evalsPerStep": {
+    "soloIso": {
+     "shipped": 43.2,
+     "bvhOut": 9.1,
+     "bvhAll": 9.1,
+     "ordOut": 8.9,
+     "ordAll": 8.9
+    },
+    "soloTop": {
+     "shipped": 32.9,
+     "bvhOut": 9.5,
+     "bvhAll": 9.5,
+     "ordOut": 9.3,
+     "ordAll": 9.3
+    },
+    "sceneIso": {
+     "shipped": 422.9,
+     "bvhOut": 26.2,
+     "bvhAll": 26.2,
+     "ordOut": 18.3,
+     "ordAll": 18.3
+    },
+    "sceneTop": {
+     "shipped": 379.1,
+     "bvhOut": 22.9,
+     "bvhAll": 22.9,
+     "ordOut": 17.3,
+     "ordAll": 17.3
+    }
+   },
+   "stepsPerRay": {
+    "soloIso": {
+     "shipped": 5.2,
+     "bvhOut": 5.2,
+     "bvhAll": 5.2,
+     "ordOut": 5.2,
+     "ordAll": 5.2
+    },
+    "soloTop": {
+     "shipped": 4.4,
+     "bvhOut": 4.4,
+     "bvhAll": 4.4,
+     "ordOut": 4.4,
+     "ordAll": 4.4
+    },
+    "sceneIso": {
+     "shipped": 4.2,
+     "bvhOut": 4.2,
+     "bvhAll": 4.2,
+     "ordOut": 4.2,
+     "ordAll": 4.2
+    },
+    "sceneTop": {
+     "shipped": 4,
+     "bvhOut": 4,
+     "bvhAll": 4,
+     "ordOut": 4,
+     "ordAll": 4
+    }
+   },
+   "field": {
+    "shipped": {
+     "differFromShipped": 0,
+     "maxErrRel": 6.03e-7,
+     "signBad": 0,
+     "meanEvals": 479.8,
+     "maxEvals": 556
+    },
+    "bvhOut": {
+     "differFromShipped": 0,
+     "maxErrRel": 6.03e-7,
+     "signBad": 0,
+     "meanEvals": 30.9,
+     "maxEvals": 72.5
+    },
+    "bvhAll": {
+     "differFromShipped": 0,
+     "maxErrRel": 6.03e-7,
+     "signBad": 0,
+     "meanEvals": 30.9,
+     "maxEvals": 72.5
+    },
+    "ordOut": {
+     "differFromShipped": 0,
+     "maxErrRel": 6.03e-7,
+     "signBad": 0,
+     "meanEvals": 22.2,
+     "maxEvals": 53.75
+    },
+    "ordAll": {
+     "differFromShipped": 0,
+     "maxErrRel": 6.03e-7,
+     "signBad": 0,
+     "meanEvals": 22.2,
+     "maxEvals": 53.75
+    }
+   }
+  }
+ ],
+ "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti Laptop GPU (0x00002F58) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+}

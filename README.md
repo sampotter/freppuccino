@@ -28,14 +28,34 @@ Implicit geometry is a geometry type that is made parametrically using functions
 
 # How do I use it?
 
-1. Run the `Freppuccino` command to open the Panel.
+1. Run the `Freppuccino` command to open the side panel and switch to the Freppuccino toolbar.
 1. If the panel shows "This view isn't showing F-reps" at the top, click **F-rep display mode** to switch the active viewport to the Freppuccino display mode
 1. Use the buttons on the panel to create simple geometry types like a box or a sphere
 1. Select 2+ F-reps and choose a blend style – Union, subtract or intersect.
 1. Click "Apply Union"
 1. Modify the blend radius
 1. You're done! Move and rotate objects as you would normally in Rhino.
-1. Run `FrepMesh` to mesh all of your F-reps to clean meshes
+1. Run `FrepMesh` to mesh selected F-reps. To bake an individual extrusion, right-click it in the tree and choose `Mesh` for the usual meshing options, `Curve` for its profile curves, or `Brep` for a capped solid at the current height. The F-rep stays editable.
+
+### Editing an extrusion
+
+Select an extrusion in the tree. **Height** shows its full length along the extrusion axis. Choose **Forward** to keep the start cap fixed, **Both** to keep the center fixed, or **Reverse** to keep the end cap fixed. Changing direction alone leaves the model in place.
+
+One-sided extrusions start in Forward, including those created with a negative distance. Extrusions made with `BothSides` start in Both. Each extrusion remembers its setting. Older models without a stored creation mode default to Both.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `Freppuccino` | Opens the side panel and activates the Freppuccino toolbar |
+| `FBox` `FSphere` `FCylinder` `FCone` `FPyramid` `FEllipsoid` `FTorus` | Creates an F-rep primitive |
+| `FExtrude` | Extrudes closed planar curves into an F-rep prism. Overlapping and nested curves fill even-odd (a curve inside another is a hole); lines and arcs stay exact, free-form curves are converted within the tolerance. Options: `BothSides`, `DeleteInput`, `Tolerance` |
+| `FFunction` | Creates an F-rep from your own SDF code |
+| `FUnion` `FDifference` `FIntersect` | Combines F-reps, optionally with a smooth blend |
+| `FTwist` `FBend` `FRepeat` `FOffset` | Twists, bends, repeats or offsets an F-rep or group |
+| `FrepMesh` | Meshes F-reps into a Rhino mesh |
+| `FZebra` `FZebraOff` | Zebra stripes on F-rep surfaces |
+| `FrepSettings` | Freppuccino settings |
 
 ---
 

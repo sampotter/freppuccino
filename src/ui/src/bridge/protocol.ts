@@ -5,6 +5,7 @@
 export type Id = string
 
 export type OperationKind = 'union' | 'subtract' | 'intersect'
+export type ExtrusionDirection = 'reverse' | 'both' | 'forward'
 export type RowMode = 'add' | 'subtract' | 'intersect'
 /** Domain warps of one child (children[0]), shaped by a Rhino line (twist, bend) or box (repeat). */
 export type DeformKind = 'twist' | 'bend' | 'repeat'
@@ -23,6 +24,8 @@ export interface SceneNode {
   locked: boolean
   /** primitive: IQ function name, e.g. "sdSphere", "sdBox" */
   sdfType?: string
+  extrusionDirection?: ExtrusionDirection
+  extrusionScale?: number
   /** primitive: SDF.<param> values without the prefix, e.g. { s: 1 } or { "b.x": 1, "b.y": 2, "b.z": 3 } */
   params?: Record<string, number>
   /** operation. 'blend' sits above a repeat; 'offset' sits above a group. */
@@ -102,7 +105,7 @@ export type HostMessage =
 export type SelectMode = 'replace' | 'add' | 'toggle'
 /** Must match UiController.AllowedCommands */
 export type AllowedCommand =
-  | 'FBox' | 'FSphere' | 'FCylinder' | 'FCone' | 'FPyramid' | 'FEllipsoid' | 'FTorus' | 'FFunction'
+  | 'FBox' | 'FSphere' | 'FCylinder' | 'FCone' | 'FPyramid' | 'FEllipsoid' | 'FTorus' | 'FExtrude' | 'FFunction'
   | 'FTwist' | 'FBend' | 'FRepeat'
   | 'Freppuccino'
 
@@ -111,6 +114,7 @@ export type UiMessage =
   /** While an F-CSG command waits for operands, the host feeds clicked nodes to it instead of selecting. */
   | { type: 'select'; ids: Id[]; mode: SelectMode }
   /** primitive: Rhino show/hide; operation: hides the node's result (undoable) */
+  | { type: 'setExtrusionDirection'; id: Id; direction: ExtrusionDirection }
   | { type: 'setVisible'; id: Id; visible: boolean }
   | { type: 'runCommand'; command: AllowedCommand }
   | { type: 'showFrepMode' }
@@ -140,6 +144,7 @@ export type UiMessage =
   | { type: 'duplicate'; id: Id; parent?: Id }
   | { type: 'clipboard'; action: 'copy' | 'cut' | 'paste' }
   | { type: 'meshRoot'; id: Id }
+  | { type: 'bakeExtrusion'; id: Id; parents: Id[]; output: 'mesh' | 'curve' | 'brep' }
   | { type: 'setDisplay'; cutters?: ShapeDisplay; otherShapes?: ShapeDisplay; geometry?: GeometryDisplay; hiddenLines?: HiddenLineDisplay }
   | { type: 'tabShown' }
   /** AI agent tool call (src/ui/src/ai/tools.ts → Ai/AiTools.cs); answered by aiToolResult. */

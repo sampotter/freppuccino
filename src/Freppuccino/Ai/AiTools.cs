@@ -50,6 +50,7 @@ public static partial class AiTools
         "select" => SelectRefs(doc, args),
         "mesh" => MeshRoots(doc, args),
         "set_zebra" => SetZebra(doc, args),
+        "extrude" => ExtrudeProfile(doc, args),
         "help" => Help(args),
         _ => throw new AiToolException($"unknown tool '{tool}'"),
     };
@@ -119,8 +120,6 @@ public static partial class AiTools
         if (Display.FrepSettings.Zebra) result["zebra"] = true;
         var drawn = FrepScene.Get(doc);
         var warnings = new List<string>();
-        if (drawn.Dropped is > 0 and var dropped)
-            warnings.Add($"{dropped} primitives are not drawn: the viewport shader is full. Use fewer primitives.");
         if (drawn.FailedFunctions > 0)
             warnings.Add($"{drawn.FailedFunctions} functions are not drawn: their code has errors (ok: false; see get_function).");
         if (Display.ShaderConduit.ShaderError(doc) != null)
@@ -157,7 +156,7 @@ public static partial class AiTools
         var type = spec["type"]!.GetValue<string>();
         foreach (var (key, value) in args)
             if (key is not ("ref" or "name" or "type" or "color")) spec[key] = value?.DeepClone();
-        var prim = AiShapes.FromSpec(type, spec);
+        var prim = current.Kind == SdKind.Extrude ? AiShapes.WithExtrusionSpec(current, spec) : AiShapes.FromSpec(type, spec);
         if (current.Kind == SdKind.User) prim = prim with { Fn = current.Fn }; // code / params / L: set_function_code / _params
         if (current.Basis is { } basis)
         {

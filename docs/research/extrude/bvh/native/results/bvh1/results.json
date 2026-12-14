@@ -1,0 +1,603 @@
+{
+  "label": "bvh1",
+  "scenes": {
+    "blob12_a": {
+      "tolerance": 2.067528978564279e-05,
+      "size": 2.0675289785642788,
+      "objects": 2,
+      "viewport_px": [
+        1778,
+        1174
+      ],
+      "extrusion_ids": [
+        "131236d3-3b9b-4de0-a1fd-35cdc9438c51"
+      ],
+      "compile": {
+        "compile_wait_s": 0.1712487,
+        "hash": "CD9E26151C434484F869F9241DEE87D49E51D4E9",
+        "error": null
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\bvh1\\blob12_a.png",
+      "speed": {
+        "median_wall_ms_100_frames": 56124.6776,
+        "runs": [
+          {
+            "wall_ms": 54709.4305,
+            "history": [
+              "Time to regen viewport 100 times = 54.70 seconds. (1.83 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 55264.5965,
+            "history": [
+              "Time to regen viewport 100 times = 55.26 seconds. (1.81 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 56124.6776,
+            "history": [
+              "Time to regen viewport 100 times = 56.11 seconds. (1.78 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 56243.6037,
+            "history": [
+              "Time to regen viewport 100 times = 56.23 seconds. (1.78 FPS)"
+            ]
+          }
+        ]
+      }
+    },
+    "blob12_b": {
+      "tolerance": 2.067528978564279e-05,
+      "size": 2.0675289785642788,
+      "objects": 3,
+      "viewport_px": [
+        1778,
+        1174
+      ],
+      "extrusion_ids": [
+        "a5baa698-ab2a-4653-979d-9fbf998e423a"
+      ],
+      "compile": {
+        "compile_wait_s": 0.8903668,
+        "hash": "3FF5696F63646F6A38BFCB034E5D3703C3281725",
+        "error": null
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\bvh1\\blob12_b.png",
+      "speed": {
+        "median_wall_ms_100_frames": 31266.8559,
+        "runs": [
+          {
+            "wall_ms": 30589.4012,
+            "history": [
+              "Time to regen viewport 100 times = 30.58 seconds. (3.27 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 31266.8559,
+            "history": [
+              "Time to regen viewport 100 times = 30.99 seconds. (3.23 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 30969.1719,
+            "history": [
+              "Time to regen viewport 100 times = 30.77 seconds. (3.25 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 31851.2809,
+            "history": [
+              "Time to regen viewport 100 times = 31.84 seconds. (3.14 FPS)"
+            ]
+          }
+        ]
+      }
+    },
+    "blob12_c": {
+      "tolerance": 2.067528978564279e-05,
+      "size": 2.0675289785642788,
+      "objects": 3,
+      "viewport_px": [
+        1778,
+        1174
+      ],
+      "extrusion_ids": [
+        "20180a2c-74d3-4cda-953a-23219e4a57fc"
+      ],
+      "compile": {
+        "compile_wait_s": 0.6924436,
+        "hash": "18F39805B1E630C4630D3D47B4470B88983BC2BD",
+        "error": null
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\bvh1\\blob12_c.png",
+      "speed": {
+        "median_wall_ms_100_frames": 28144.078,
+        "runs": [
+          {
+            "wall_ms": 27277.3354,
+            "history": [
+              "Time to regen viewport 100 times = 27.14 seconds. (3.68 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 28454.5861,
+            "history": [
+              "Time to regen viewport 100 times = 28.45 seconds. (3.52 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 28144.078,
+            "history": [
+              "Time to regen viewport 100 times = 28.14 seconds. (3.55 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 25333.7177,
+            "history": [
+              "Time to regen viewport 100 times = 25.33 seconds. (3.95 FPS)"
+            ]
+          }
+        ]
+      }
+    },
+    "blob40_a": {
+      "tolerance": 2.0948535919707066e-05,
+      "size": 2.0948535919707063,
+      "objects": 2,
+      "viewport_px": [
+        1778,
+        1174
+      ],
+      "extrusion_ids": [
+        "8bd2ebf6-a6ac-4a21-8623-a691a243f770"
+      ],
+      "compile": {
+        "compile_wait_s": 0.3495899,
+        "hash": "8170E1860C635E2227D997A5209AC5F129411416",
+        "error": null
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\bvh1\\blob40_a.png",
+      "speed": {
+        "median_wall_ms_100_frames": 110175.505,
+        "runs": [
+          {
+            "wall_ms": 106666.0964,
+            "history": [
+              "Time to regen viewport 100 times = 106.66 seconds. (0.94 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 110175.505,
+            "history": [
+              "Time to regen viewport 100 times = 109.53 seconds. (0.91 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 110180.7344,
+            "history": [
+              "Time to regen viewport 100 times = 110.18 seconds. (0.91 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 109058.8166,
+            "history": [
+              "Time to regen viewport 100 times = 109.05 seconds. (0.92 FPS)"
+            ]
+          }
+        ]
+      }
+    },
+    "blob40_b": {
+      "tolerance": 2.0948535919707066e-05,
+      "size": 2.0948535919707063,
+      "objects": 3,
+      "viewport_px": [
+        1778,
+        1174
+      ],
+      "extrusion_ids": [
+        "c6cc43f2-1807-455e-9e70-f086f4a1012e"
+      ],
+      "compile": {
+        "compile_wait_s": 0.5695071,
+        "hash": "11263AF4357E8BFBB4C9D784A61CF09595A8C029",
+        "error": null
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\bvh1\\blob40_b.png",
+      "speed": {
+        "median_wall_ms_100_frames": 48901.1082,
+        "runs": [
+          {
+            "wall_ms": 48533.1295,
+            "history": [
+              "Time to regen viewport 100 times = 48.11 seconds. (2.08 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 48950.9371,
+            "history": [
+              "Time to regen viewport 100 times = 48.94 seconds. (2.04 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 48901.1082,
+            "history": [
+              "Time to regen viewport 100 times = 48.89 seconds. (2.05 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 46311.2438,
+            "history": [
+              "Time to regen viewport 100 times = 46.30 seconds. (2.16 FPS)"
+            ]
+          }
+        ]
+      }
+    },
+    "blob40_c": {
+      "tolerance": 2.0948535919707066e-05,
+      "size": 2.0948535919707063,
+      "objects": 3,
+      "viewport_px": [
+        1778,
+        1174
+      ],
+      "extrusion_ids": [
+        "8d85a3af-ed4b-4fb2-972b-9d682a157bf5"
+      ],
+      "compile": {
+        "compile_wait_s": 0.5914463,
+        "hash": "7BC61A3CAC83831E7C274DD7F4B5CD70A4CC0BE2",
+        "error": null
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\bvh1\\blob40_c.png",
+      "speed": {
+        "median_wall_ms_100_frames": 35587.3981,
+        "runs": [
+          {
+            "wall_ms": 34701.8826,
+            "history": [
+              "Time to regen viewport 100 times = 34.57 seconds. (2.89 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 35150.1109,
+            "history": [
+              "Time to regen viewport 100 times = 35.14 seconds. (2.85 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 35587.3981,
+            "history": [
+              "Time to regen viewport 100 times = 35.45 seconds. (2.82 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 36895.4384,
+            "history": [
+              "Time to regen viewport 100 times = 36.75 seconds. (2.72 FPS)"
+            ]
+          }
+        ]
+      }
+    },
+    "ring60_a": {
+      "tolerance": 2.028919900937615e-05,
+      "size": 2.028919900937615,
+      "objects": 3,
+      "viewport_px": [
+        1778,
+        1174
+      ],
+      "extrusion_ids": [
+        "8a370b78-76ed-4b62-aa79-5d631dbd67ab"
+      ],
+      "compile": {
+        "compile_wait_s": 0.0014618,
+        "hash": "8170E1860C635E2227D997A5209AC5F129411416",
+        "error": null
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\bvh1\\ring60_a.png",
+      "speed": {
+        "median_wall_ms_100_frames": 185282.3026,
+        "runs": [
+          {
+            "wall_ms": 152249.3338,
+            "history": [
+              "Time to regen viewport 100 times = 151.20 seconds. (0.66 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 185451.0811,
+            "history": [
+              "Time to regen viewport 100 times = 184.38 seconds. (0.54 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 185282.3026,
+            "history": [
+              "Time to regen viewport 100 times = 185.28 seconds. (0.54 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 184641.3445,
+            "history": [
+              "Time to regen viewport 100 times = 183.59 seconds. (0.54 FPS)"
+            ]
+          }
+        ]
+      }
+    },
+    "ring60_b": {
+      "tolerance": 2.028919900937615e-05,
+      "size": 2.028919900937615,
+      "objects": 4,
+      "viewport_px": [
+        1778,
+        1174
+      ],
+      "extrusion_ids": [
+        "b57ab1b2-f4bb-419c-afa3-8efeb046584b"
+      ],
+      "compile": {
+        "compile_wait_s": 1.9737784,
+        "hash": "11263AF4357E8BFBB4C9D784A61CF09595A8C029",
+        "error": null
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\bvh1\\ring60_b.png",
+      "speed": {
+        "median_wall_ms_100_frames": 66756.9658,
+        "runs": [
+          {
+            "wall_ms": 63856.2755,
+            "history": [
+              "Time to regen viewport 100 times = 63.16 seconds. (1.58 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 66756.9658,
+            "history": [
+              "Time to regen viewport 100 times = 66.74 seconds. (1.50 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 66549.7406,
+            "history": [
+              "Time to regen viewport 100 times = 66.54 seconds. (1.50 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 67004.6994,
+            "history": [
+              "Time to regen viewport 100 times = 67.00 seconds. (1.49 FPS)"
+            ]
+          }
+        ]
+      }
+    },
+    "ring60_c": {
+      "tolerance": 2.028919900937615e-05,
+      "size": 2.028919900937615,
+      "objects": 4,
+      "viewport_px": [
+        1778,
+        1174
+      ],
+      "extrusion_ids": [
+        "a6736abe-5e91-4892-a8b9-7913d50198bd"
+      ],
+      "compile": {
+        "compile_wait_s": 0.3834588,
+        "hash": "8C7BB08EB586E8191A053003790A91B8BF37AC30",
+        "error": null
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\bvh1\\ring60_c.png",
+      "speed": {
+        "median_wall_ms_100_frames": 45386.4053,
+        "runs": [
+          {
+            "wall_ms": 44823.7944,
+            "history": [
+              "Time to regen viewport 100 times = 44.80 seconds. (2.23 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 45662.3869,
+            "history": [
+              "Time to regen viewport 100 times = 45.66 seconds. (2.19 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 45360.8036,
+            "history": [
+              "Time to regen viewport 100 times = 45.34 seconds. (2.21 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 45386.4053,
+            "history": [
+              "Time to regen viewport 100 times = 45.38 seconds. (2.20 FPS)"
+            ]
+          }
+        ]
+      }
+    },
+    "native12_a": {
+      "tolerance": 2e-05,
+      "size": 2.0,
+      "objects": 4,
+      "viewport_px": [
+        1778,
+        1174
+      ],
+      "extrusion_ids": [
+        "90cd2d73-b832-4850-a73d-04c054fdf270"
+      ],
+      "compile": {
+        "compile_wait_s": 0.0427005,
+        "hash": "8170E1860C635E2227D997A5209AC5F129411416",
+        "error": null
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\bvh1\\native12_a.png",
+      "speed": {
+        "median_wall_ms_100_frames": 1096.0224,
+        "runs": [
+          {
+            "wall_ms": 902.9112,
+            "history": [
+              "Time to regen viewport 100 times = 0.89 seconds. (112.51 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 1096.0224,
+            "history": [
+              "Time to regen viewport 100 times = 1.08 seconds. (92.23 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 1108.8578,
+            "history": [
+              "Time to regen viewport 100 times = 1.09 seconds. (91.57 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 1082.0217,
+            "history": [
+              "Time to regen viewport 100 times = 1.07 seconds. (93.65 FPS)"
+            ]
+          }
+        ]
+      }
+    },
+    "native12_b": {
+      "tolerance": 2e-05,
+      "size": 2.0,
+      "objects": 5,
+      "viewport_px": [
+        1778,
+        1174
+      ],
+      "extrusion_ids": [
+        "99af1308-0e99-44b5-81de-c810fecd43fb"
+      ],
+      "compile": {
+        "compile_wait_s": 0.0114283,
+        "hash": "11263AF4357E8BFBB4C9D784A61CF09595A8C029",
+        "error": null
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\bvh1\\native12_b.png",
+      "speed": {
+        "median_wall_ms_100_frames": 460.6867,
+        "runs": [
+          {
+            "wall_ms": 433.8436,
+            "history": [
+              "Time to regen viewport 100 times = 0.43 seconds. (233.74 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 460.6867,
+            "history": [
+              "Time to regen viewport 100 times = 0.46 seconds. (219.75 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 468.7337,
+            "history": [
+              "Time to regen viewport 100 times = 0.46 seconds. (218.72 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 454.243,
+            "history": [
+              "Time to regen viewport 100 times = 0.45 seconds. (221.73 FPS)"
+            ]
+          }
+        ]
+      }
+    },
+    "native12_c": {
+      "tolerance": 2e-05,
+      "size": 2.0,
+      "objects": 5,
+      "viewport_px": [
+        1778,
+        1174
+      ],
+      "extrusion_ids": [
+        "3051f5e5-88f1-4d53-b357-06dd26e190ec"
+      ],
+      "compile": {
+        "compile_wait_s": 0.7960571,
+        "hash": "8C58148DB2088F838B47C5C9D68774915510FDA9",
+        "error": null
+      },
+      "image": "C:\\Users\\pigac\\GitHub\\freppuccino\\docs\\research\\extrude\\bvh\\native\\results\\bvh1\\native12_c.png",
+      "speed": {
+        "median_wall_ms_100_frames": 363.1524,
+        "runs": [
+          {
+            "wall_ms": 349.6403,
+            "history": [
+              "Time to regen viewport 100 times = 0.34 seconds. (296.11 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 363.0272,
+            "history": [
+              "Time to regen viewport 100 times = 0.36 seconds. (279.23 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 372.8708,
+            "history": [
+              "Time to regen viewport 100 times = 0.36 seconds. (275.85 FPS)"
+            ]
+          },
+          {
+            "wall_ms": 363.1524,
+            "history": [
+              "Time to regen viewport 100 times = 0.36 seconds. (278.80 FPS)"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "log": [
+    "_FExtrude 1 -> True",
+    "blob12_a 56124.7 ms/100 frames",
+    "_FExtrude 1 -> True",
+    "_FSphere 5.17875,0,0.5 1.03376 -> True",
+    "blob12_b 31266.9 ms/100 frames",
+    "_FExtrude 1 -> True",
+    "_FSphere 5.17875,0,0.5 1.03376 -> True",
+    "blob12_c 28144.1 ms/100 frames",
+    "_FExtrude 1 -> True",
+    "blob40_a 110175.5 ms/100 frames",
+    "_FExtrude 1 -> True",
+    "_FSphere 5.20446,0,0.5 1.04743 -> True",
+    "blob40_b 48901.1 ms/100 frames",
+    "_FExtrude 1 -> True",
+    "_FSphere 5.20446,0,0.5 1.04743 -> True",
+    "blob40_c 35587.4 ms/100 frames",
+    "_FExtrude 1 -> True",
+    "ring60_a 185282.3 ms/100 frames",
+    "_FExtrude 1 -> True",
+    "_FSphere 5.04663,0,0.5 1.01446 -> True",
+    "ring60_b 66757.0 ms/100 frames",
+    "_FExtrude 1 -> True",
+    "_FSphere 5.04663,0,0.5 1.01446 -> True",
+    "ring60_c 45386.4 ms/100 frames",
+    "_FExtrude 1 -> True",
+    "native12_a 1096.0 ms/100 frames",
+    "_FExtrude 1 -> True",
+    "_FSphere 5,0,0.5 1 -> True",
+    "native12_b 460.7 ms/100 frames",
+    "_FExtrude 1 -> True",
+    "_FSphere 5,0,0.5 1 -> True",
+    "native12_c 363.2 ms/100 frames"
+  ]
+}

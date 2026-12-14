@@ -1,0 +1,1 @@
+yak=freppuccino-0.3.1-fit.1-rh9_0-any.yak rhp=C:\Users\pigac\AppData\Roaming\McNeel\Rhinoceros\packages\9.0\Freppuccino\0.3.1-fit.1\Freppuccino.rhp sha256=6EB82BBAE388DD548987683B2C051E9D598062FD99A155FC8A28BD93CBA9C6E1

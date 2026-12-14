@@ -8,7 +8,7 @@ const svgs = import.meta.glob<string>('../brand/icons/*.svg', { query: '?raw', i
 const icons = Object.fromEntries(Object.entries(svgs).map(([path, svg]) => [path.split('/').pop()!.replace('.svg', ''), svg]))
 
 export type BrandIconName =
-  | 'box' | 'sphere' | 'cylinder' | 'cone' | 'pyramid' | 'ellipsoid' | 'torus' | 'function'
+  | 'box' | 'sphere' | 'cylinder' | 'cone' | 'pyramid' | 'ellipsoid' | 'torus' | 'function' | 'extrude'
   | 'union' | 'subtract' | 'intersect' | 'group' | 'blend' | 'offset' | 'preview'
   | 'twist' | 'bend' | 'repeat'
 

@@ -23,6 +23,7 @@ public static class FrepPrimitives
         SdKind.Ellipsoid => FEllipsoidCommand.SdfType,
         SdKind.Pyramid => FPyramidCommand.SdfType,
         SdKind.User => FFunctionCommand.SdfType,
+        SdKind.Extrude => FExtrudeCommand.SdfType,
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
 
@@ -56,6 +57,9 @@ public static class FrepPrimitives
             case SdKind.User:
                 FFunctionCommand.WriteSdf(attributes, f, v, p.Fn ?? throw new ArgumentException("FFunction without Fn", nameof(p)), units, rawParams);
                 break;
+            case SdKind.Extrude:
+                FExtrudeCommand.WriteSdf(attributes, f, v.X, p.Profile ?? throw new ArgumentException("extrusion without a profile", nameof(p)), units);
+                break;
             default: throw new ArgumentOutOfRangeException(nameof(p));
         }
         // The kind writers only know frame + P; keep a shear / off-axis (or, for functions, any) scale.
@@ -82,7 +86,7 @@ public static class FrepPrimitives
     }
 
     /// world = o + B · Rᵀ (x − o): frame coordinates re-mapped through the canonical-to-world columns.
-    static Transform FrameToBasis(Plane f, Sdf.SdfBasis b)
+    internal static Transform FrameToBasis(Plane f, Sdf.SdfBasis b)
     {
         Vector3d[] B = [b.X, b.Y, b.Z], R = [f.XAxis, f.YAxis, f.ZAxis];
         var a = Transform.Identity;
@@ -121,6 +125,8 @@ public static class FrepPrimitives
                 return FPyramidCommand.CreateBrep(f, v.Y, v.X, tolerance);
             case SdKind.User:
                 return BoxOf(f, v).ToBrep(); // the clip box
+            case SdKind.Extrude:
+                return p.Profile is { } profile ? Extrude.ExtrudeBuilder.CreateBrep(f, v.X, profile, tolerance) : null;
             default:
                 return null;
         }

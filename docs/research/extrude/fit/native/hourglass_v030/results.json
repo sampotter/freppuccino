@@ -1,0 +1,53 @@
+{
+ "tolerance": 2e-05,
+ "cases": [
+  {
+   "gap": 7.943654416024204e-06,
+   "gap_over_tol": 0.39718272080121014,
+   "created": 1,
+   "history": [
+    "FExtrude: 1026 line/arc segments in 1 loop(s), deviation bound 1.09E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "gap": 6e-06,
+   "gap_over_tol": 0.3,
+   "created": 1,
+   "history": [
+    "FExtrude: 1026 line/arc segments in 1 loop(s), deviation bound 1.09E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "gap": 7e-06,
+   "gap_over_tol": 0.35,
+   "created": 1,
+   "history": [
+    "FExtrude: 1026 line/arc segments in 1 loop(s), deviation bound 1.09E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "gap": 8.5e-06,
+   "gap_over_tol": 0.425,
+   "created": 1,
+   "history": [
+    "FExtrude: 1026 line/arc segments in 1 loop(s), deviation bound 1.09E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "gap": 9.5e-06,
+   "gap_over_tol": 0.475,
+   "created": 1,
+   "history": [
+    "FExtrude: 1026 line/arc segments in 1 loop(s), deviation bound 1.09E-05 (tolerance 2E-05)."
+   ]
+  },
+  {
+   "gap": 1.05e-05,
+   "gap_over_tol": 0.5249999999999999,
+   "created": 1,
+   "history": [
+    "FExtrude: 1026 line/arc segments in 1 loop(s), deviation bound 1.09E-05 (tolerance 2E-05)."
+   ]
+  }
+ ]
+}

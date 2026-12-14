@@ -1,0 +1,222 @@
+[
+ {
+  "profile": "gear24",
+  "segs": 110,
+  "baked": 256,
+  "MB": 0.3,
+  "texelRel": 0.00586,
+  "maxErrRel": 0.00261,
+  "maxOverestimateRel": 0.00151,
+  "surfaceShiftRel": 0.0014,
+  "samples": 67460
+ },
+ {
+  "profile": "gear24",
+  "segs": 110,
+  "baked": 512,
+  "MB": 1,
+  "texelRel": 0.00293,
+  "maxErrRel": 0.00122,
+  "maxOverestimateRel": 0.000648,
+  "surfaceShiftRel": 0.000688,
+  "samples": 67460
+ },
+ {
+  "profile": "gear24",
+  "segs": 110,
+  "baked": 1024,
+  "MB": 4,
+  "texelRel": 0.00146,
+  "maxErrRel": 0.000689,
+  "maxOverestimateRel": 0.000263,
+  "surfaceShiftRel": 0.000115,
+  "samples": 67460
+ },
+ {
+  "profile": "gear24",
+  "segs": 110,
+  "baked": 2048,
+  "MB": 16,
+  "texelRel": 0.000732,
+  "maxErrRel": 0.000272,
+  "maxOverestimateRel": 0.000142,
+  "surfaceShiftRel": 0.0000693,
+  "samples": 67460
+ },
+ {
+  "profile": "gear120",
+  "segs": 482,
+  "baked": 256,
+  "MB": 0.3,
+  "texelRel": 0.00586,
+  "maxErrRel": 0.003,
+  "maxOverestimateRel": 0.00173,
+  "surfaceShiftRel": 0.00238,
+  "samples": 50251
+ },
+ {
+  "profile": "gear120",
+  "segs": 482,
+  "baked": 512,
+  "MB": 1,
+  "texelRel": 0.00293,
+  "maxErrRel": 0.00142,
+  "maxOverestimateRel": 0.000814,
+  "surfaceShiftRel": 0.000712,
+  "samples": 50251
+ },
+ {
+  "profile": "gear120",
+  "segs": 482,
+  "baked": 1024,
+  "MB": 4,
+  "texelRel": 0.00146,
+  "maxErrRel": 0.000693,
+  "maxOverestimateRel": 0.000365,
+  "surfaceShiftRel": 0.000368,
+  "samples": 50251
+ },
+ {
+  "profile": "gear120",
+  "segs": 482,
+  "baked": 2048,
+  "MB": 16,
+  "texelRel": 0.000732,
+  "maxErrRel": 0.000344,
+  "maxOverestimateRel": 0.000168,
+  "surfaceShiftRel": 0.000151,
+  "samples": 50251
+ },
+ {
+  "profile": "islands",
+  "segs": 1366,
+  "baked": 256,
+  "MB": 0.3,
+  "texelRel": 0.00586,
+  "maxErrRel": 0.00332,
+  "maxOverestimateRel": 0.00253,
+  "surfaceShiftRel": 0.00215,
+  "samples": 158652
+ },
+ {
+  "profile": "islands",
+  "segs": 1366,
+  "baked": 512,
+  "MB": 1,
+  "texelRel": 0.00293,
+  "maxErrRel": 0.00157,
+  "maxOverestimateRel": 0.00114,
+  "surfaceShiftRel": 0.000914,
+  "samples": 158652
+ },
+ {
+  "profile": "islands",
+  "segs": 1366,
+  "baked": 1024,
+  "MB": 4,
+  "texelRel": 0.00146,
+  "maxErrRel": 0.000932,
+  "maxOverestimateRel": 0.000519,
+  "surfaceShiftRel": 0.000299,
+  "samples": 158652
+ },
+ {
+  "profile": "islands",
+  "segs": 1366,
+  "baked": 2048,
+  "MB": 16,
+  "texelRel": 0.000732,
+  "maxErrRel": 0.000396,
+  "maxOverestimateRel": 0.000265,
+  "surfaceShiftRel": 0.0000981,
+  "samples": 158652
+ },
+ {
+  "profile": "star400",
+  "segs": 400,
+  "baked": 256,
+  "MB": 0.3,
+  "texelRel": 0.00586,
+  "maxErrRel": 0.00335,
+  "maxOverestimateRel": 0.00335,
+  "surfaceShiftRel": 0.00278,
+  "samples": 96898
+ },
+ {
+  "profile": "star400",
+  "segs": 400,
+  "baked": 512,
+  "MB": 1,
+  "texelRel": 0.00293,
+  "maxErrRel": 0.00151,
+  "maxOverestimateRel": 0.00151,
+  "surfaceShiftRel": 0.00141,
+  "samples": 96898
+ },
+ {
+  "profile": "star400",
+  "segs": 400,
+  "baked": 1024,
+  "MB": 4,
+  "texelRel": 0.00146,
+  "maxErrRel": 0.00073,
+  "maxOverestimateRel": 0.000725,
+  "surfaceShiftRel": 0.000647,
+  "samples": 96898
+ },
+ {
+  "profile": "star400",
+  "segs": 400,
+  "baked": 2048,
+  "MB": 16,
+  "texelRel": 0.000732,
+  "maxErrRel": 0.000365,
+  "maxOverestimateRel": 0.000359,
+  "surfaceShiftRel": 0.000301,
+  "samples": 96898
+ },
+ {
+  "profile": "blob64",
+  "segs": 96,
+  "baked": 256,
+  "MB": 0.3,
+  "texelRel": 0.00586,
+  "maxErrRel": 0.00106,
+  "maxOverestimateRel": 0.000184,
+  "surfaceShiftRel": 0.000105,
+  "samples": 34758
+ },
+ {
+  "profile": "blob64",
+  "segs": 96,
+  "baked": 512,
+  "MB": 1,
+  "texelRel": 0.00293,
+  "maxErrRel": 0.000321,
+  "maxOverestimateRel": 0.0000483,
+  "surfaceShiftRel": 0.00000502,
+  "samples": 34758
+ },
+ {
+  "profile": "blob64",
+  "segs": 96,
+  "baked": 1024,
+  "MB": 4,
+  "texelRel": 0.00146,
+  "maxErrRel": 0.0000642,
+  "maxOverestimateRel": 0.0000121,
+  "surfaceShiftRel": 0,
+  "samples": 34758
+ },
+ {
+  "profile": "blob64",
+  "segs": 96,
+  "baked": 2048,
+  "MB": 16,
+  "texelRel": 0.000732,
+  "maxErrRel": 0.0000239,
+  "maxOverestimateRel": 0.00000311,
+  "surfaceShiftRel": 0,
+  "samples": 34758
+ }
+]

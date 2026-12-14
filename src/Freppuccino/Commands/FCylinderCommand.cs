@@ -27,6 +27,7 @@ public class FCylinderCommand : Command
         Cylinder cylinder;
         using (var gc = new GetCylinder())
         {
+            gc.CylinderConstraint = CylinderConstraint.Vertical;
             var rc = gc.Get(out cylinder);
             if (rc != Result.Success)
                 return rc;

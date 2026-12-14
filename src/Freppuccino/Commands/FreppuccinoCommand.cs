@@ -14,7 +14,8 @@ public class FrepPanelCommand : Command
 
     protected override Result RunCommand(RhinoDoc doc, RunMode mode)
     {
-        Panels.OpenPanel(typeof(FrepPanel).GUID);
+        Panels.OpenPanel(typeof(FrepPanel).GUID, true);
+        ToolbarReveal.Show(doc);
         return Result.Success;
     }
 }

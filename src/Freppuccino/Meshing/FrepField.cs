@@ -22,7 +22,7 @@ public readonly record struct V4(double X, double Y, double Z, double W)
 }
 
 /// Same kinds and parameter packing as Scene.SdKind / SdPrimitive.P. User: P = clip box half-extents (see AddUser).
-public enum FieldKind { Sphere, Box, Torus, Cylinder, Cone, Ellipsoid, Pyramid, User }
+public enum FieldKind { Sphere, Box, Torus, Cylinder, Cone, Ellipsoid, Pyramid, User, Extrude }
 
 /// FFunction data for <see cref="FieldKind.User"/>: field = max(Eval(q, U) / L, box(q, b)).
 public sealed record UserField(UserFnEval Eval, double[] U, double L);
@@ -51,7 +51,7 @@ public readonly record struct FieldRef(bool IsNode, int Index)
 public sealed class FrepField
 {
     // X, Y, Z are the canonical-to-world columns (bounds). Ix, Iy, Iz are the rows of the inverse (the dots in PrimValue).
-    readonly record struct Prim(FieldKind Kind, V3 O, V3 X, V3 Y, V3 Z, V3 P, double Lip, V3 Ix, V3 Iy, V3 Iz, UserField? Fn = null);
+    readonly record struct Prim(FieldKind Kind, V3 O, V3 X, V3 Y, V3 Z, V3 P, double Lip, V3 Ix, V3 Iy, V3 Iz, UserField? Fn = null, ProfileField? Profile = null);
     // Rows: warp params (null for CSG).
     // Place/Fwd: optional transform M of the node's result, rows as for a placed primitive (M⁻¹ rows + (s(M),0,0,0)).
     readonly record struct Node(FieldOp Op, double K, FieldRef[] Operands, V4[]? Rows = null, V4[]? Place = null, V4[]? Fwd = null);
@@ -101,8 +101,12 @@ public sealed class FrepField
     public int AddUser(V3 origin, V3 x, V3 y, V3 half, UserField fn, V3? z = null, double lip = 1) =>
         Add(FieldKind.User, origin, x, y, half, z, lip, fn);
 
-    int Add(FieldKind kind, V3 origin, V3 x, V3 y, V3 p, V3? z, double lip, UserField? fn)
+    public int AddExtrude(V3 origin, V3 x, V3 y, double halfHeight, ProfileField profile, V3? z = null, double lip = 1) =>
+        Add(FieldKind.Extrude, origin, x, y, new V3(halfHeight, 0, 0), z, lip, null, profile);
+
+    int Add(FieldKind kind, V3 origin, V3 x, V3 y, V3 p, V3? z, double lip, UserField? fn, ProfileField? profile = null)
     {
+        if (kind == FieldKind.Extrude && profile == null) throw new ArgumentNullException(nameof(profile));
         if (kind == FieldKind.User && fn == null) throw new ArgumentNullException(nameof(fn), "User primitives need AddUser");
         var zz = z ?? V3.Cross(x, y);
         // Callers drop invalid maps upstream (SdfTransforms.IsUsableBasis, same test); a silent fallback here would be
@@ -110,7 +114,7 @@ public sealed class FrepField
         if (!InverseRows(x, y, zz, out var ix, out var iy, out var iz))
             throw new ArgumentException("singular or degenerate primitive map");
         if (!(lip > 0) || !double.IsFinite(lip)) throw new ArgumentException("primitive map scale must be finite and positive", nameof(lip));
-        prims.Add(new Prim(kind, origin, x, y, zz, p, lip, ix, iy, iz, fn));
+        prims.Add(new Prim(kind, origin, x, y, zz, p, lip, ix, iy, iz, fn, profile));
         return prims.Count - 1;
     }
 
@@ -453,11 +457,15 @@ public sealed class FrepField
             FieldKind.Ellipsoid => Ellipsoid(x, y, z, s.P),
             FieldKind.Pyramid => Pyramid(x, y, z, s.P),
             FieldKind.User => UserValue(s, x, y, z),
+            FieldKind.Extrude => ExtrudeValue(s.Profile!.Distance(x, y), Math.Abs(z) - s.P.X),
             _ => throw new ArgumentOutOfRangeException(nameof(s)),
         };
         // σ_min(A). Ellipsoid already folds its own scale in; its lip is 1.
         return value * s.Lip;
     }
+
+    static double ExtrudeValue(double d, double w) =>
+        Math.Min(Math.Max(d, w), 0) + Len(Math.Max(d, 0), Math.Max(w, 0));
 
     /// max(f/L, sdBox) like the shader; NaN f → the box (GPU max returns the non-NaN operand).
     static double UserValue(in Prim s, double x, double y, double z)
@@ -750,6 +758,10 @@ public sealed class FrepField
                 hi = s.P * scale; lo = hi * -1;
                 break;
             }
+            case FieldKind.Extrude:
+                lo = new V3(s.Profile!.MinX - grow, s.Profile.MinY - grow, -s.P.X - grow);
+                hi = new V3(s.Profile.MaxX + grow, s.Profile.MaxY + grow, s.P.X + grow);
+                break;
             case FieldKind.Pyramid: // an exact distance; local y runs from the base at 0 to the apex at h
             {
                 double b = s.P.Y * 0.5;

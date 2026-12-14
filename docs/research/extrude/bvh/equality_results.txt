@@ -1,0 +1,65 @@
+   bands <1S 13.4 1-3S 24.5 3-10S 35.2 >10S 58.1
+blob12_chords_0.0001     pts 110000 outsideFrac 0.563 segs   313 nodes   369 cpuTree True  gpuTree True  outside 61976 cpuDiff 0 | gpu outside 61952 diff 0 evals/far full 313.0 tree 37.1 visits 58.8
+   bands <1S 6.3 1-3S 9.3 3-10S 12.0 >10S 17.7
+blob12_biarc_0.0001      pts 110000 outsideFrac 0.563 segs    88 nodes   111 cpuTree True  gpuTree True  outside 61968 cpuDiff 0 | gpu outside 59497 diff 0 evals/far full 88.0 tree 12.7 visits 25.5
+   bands <1S 30.3 1-3S 68.6 3-10S 105.5 >10S 181.6
+blob12_chords_0.00001    pts 110000 outsideFrac 0.563 segs  1006 nodes  1023 cpuTree True  gpuTree True  outside 61976 cpuDiff 0 | gpu outside 61952 diff 0 evals/far full 1006.0 tree 111.1 visits 134.6
+   bands <1S 9.2 1-3S 14.8 3-10S 20.3 >10S 32.2
+blob12_biarc_0.00001     pts 110000 outsideFrac 0.564 segs   174 nodes   219 cpuTree True  gpuTree True  outside 61995 cpuDiff 0 | gpu outside 61971 diff 0 evals/far full 174.0 tree 21.4 visits 39.3
+   bands <1S 15.9 1-3S 30.7 3-10S 49.8 >10S 98.6
+blob40_chords_0.0001     pts 110000 outsideFrac 0.561 segs   619 nodes   725 cpuTree True  gpuTree True  outside 61700 cpuDiff 0 | gpu outside 56690 diff 0 evals/far full 619.0 tree 61.0 visits 92.3
+   bands <1S 8.0 1-3S 14.1 3-10S 21.8 >10S 40.5
+blob40_biarc_0.0001      pts 110000 outsideFrac 0.561 segs   238 nodes   255 cpuTree True  gpuTree True  outside 61707 cpuDiff 0 | gpu outside 59236 diff 0 evals/far full 238.0 tree 25.1 visits 42.4
+   bands <1S 35.2 1-3S 86.5 3-10S 149.4 >10S 302.4
+blob40_chords_0.00001    pts 110000 outsideFrac 0.561 segs  1928 nodes  2047 cpuTree True  gpuTree True  outside 61700 cpuDiff 0 | gpu outside 59229 diff 0 evals/far full 1928.0 tree 176.4 visits 215.8
+   bands <1S 11.1 1-3S 23.6 3-10S 39.7 >10S 79.9
+blob40_biarc_0.00001     pts 110000 outsideFrac 0.550 segs   500 nodes   511 cpuTree True  gpuTree True  outside 60455 cpuDiff 0 | gpu outside 61676 diff 0 evals/far full 500.0 tree 45.7 visits 66.8
+   bands <1S 15.0 1-3S 32.0 3-10S 50.5 >10S 96.7
+ring60_chords_0.0001     pts 110000 outsideFrac 0.561 segs   840 nodes  1023 cpuTree True  gpuTree True  outside 61669 cpuDiff 0 | gpu outside 61645 diff 0 evals/far full 840.0 tree 56.9 visits 93.6
+   bands <1S 8.7 1-3S 15.3 3-10S 22.8 >10S 41.5
+ring60_biarc_0.0001      pts 110000 outsideFrac 0.561 segs   322 nodes   387 cpuTree True  gpuTree True  outside 61669 cpuDiff 0 | gpu outside 59106 diff 0 evals/far full 322.0 tree 26.2 visits 49.3
+   bands <1S 32.7 1-3S 87.8 3-10S 146.4 >10S 290.2
+ring60_chords_0.00001    pts 110000 outsideFrac 0.561 segs  2559 nodes  3069 cpuTree True  gpuTree True  outside 61669 cpuDiff 0 | gpu outside 61645 diff 0 evals/far full 2559.0 tree 165.3 visits 232.3
+   bands <1S 12.0 1-3S 25.8 3-10S 40.7 >10S 80.0
+ring60_biarc_0.00001     pts 110000 outsideFrac 0.561 segs   652 nodes   791 cpuTree True  gpuTree True  outside 61669 cpuDiff 0 | gpu outside 61645 diff 0 evals/far full 652.0 tree 46.6 visits 79.6
+   bands <1S 3.1 1-3S 3.5 3-10S 3.7 >10S 4.5
+flower12                 pts 110000 outsideFrac 0.560 segs    12 nodes    15 cpuTree True  gpuTree True  outside 61607 cpuDiff 0 | gpu outside 61583 diff 0 evals/far full 12.0 tree 3.8 visits 8.3
+   bands <1S 6.3 1-3S 9.5 3-10S 12.3 >10S 18.2
+flower90                 pts 110000 outsideFrac 0.560 segs    90 nodes   115 cpuTree True  gpuTree True  outside 61607 cpuDiff 0 | gpu outside 61583 diff 0 evals/far full 90.0 tree 12.7 visits 26.0
+   bands <1S 4.4 1-3S 6.1 3-10S 7.6 >10S 10.5
+stamp16                  pts 110000 outsideFrac 0.560 segs    48 nodes    63 cpuTree True  gpuTree True  outside 61607 cpuDiff 0 | gpu outside 61583 diff 0 evals/far full 48.0 tree 7.7 visits 17.0
+   bands <1S 4.2 1-3S 4.5 3-10S 5.0 >10S 5.6
+stamp7deep               pts 110000 outsideFrac 0.560 segs    14 nodes    15 cpuTree True  gpuTree True  outside 61607 cpuDiff 0 | gpu outside 61583 diff 0 evals/far full 14.0 tree 4.9 visits 8.9
+   bands <1S 4.4 1-3S 6.7 3-10S 8.5 >10S 12.6
+spikes                   pts 110000 outsideFrac 0.560 segs    60 nodes    63 cpuTree True  gpuTree True  outside 61607 cpuDiff 0 | gpu outside 61583 diff 0 evals/far full 60.0 tree 8.8 visits 17.7
+   bands <1S 5.7 1-3S 8.5 3-10S 11.2 >10S 17.9
+gear24                   pts 110000 outsideFrac 0.560 segs   124 nodes   127 cpuTree True  gpuTree True  outside 61607 cpuDiff 0 | gpu outside 61583 diff 0 evals/far full 124.0 tree 12.1 visits 24.6
+   bands <1S 13.7 1-3S 28.7 3-10S 44.7 >10S 81.7
+gear120                  pts 110000 outsideFrac 0.560 segs   484 nodes   511 cpuTree True  gpuTree True  outside 61607 cpuDiff 0 | gpu outside 61583 diff 0 evals/far full 484.0 tree 49.1 visits 73.3
+   bands <1S 4.5 1-3S 5.7 3-10S 7.0 >10S 12.4
+blob64                   pts 110000 outsideFrac 0.562 segs    96 nodes   127 cpuTree True  gpuTree True  outside 61776 cpuDiff 0 | gpu outside 61752 diff 0 evals/far full 96.0 tree 8.2 visits 21.7
+   bands <1S 11.1 1-3S 22.4 3-10S 37.2 >10S 106.5
+blob1k                   pts 110000 outsideFrac 0.569 segs  1000 nodes  1023 cpuTree True  gpuTree True  outside 62576 cpuDiff 0 | gpu outside 62552 diff 0 evals/far full 1000.0 tree 54.2 visits 78.2
+   bands <1S 4.5 1-3S 6.1 3-10S 9.9 >10S 83.2
+islands                  pts 110000 outsideFrac 0.560 segs  1410 nodes  1795 cpuTree True  gpuTree True  outside 61607 cpuDiff 0 | gpu outside 61583 diff 0 evals/far full 1410.0 tree 34.9 visits 72.0
+   bands <1S 29.1 1-3S 66.9 3-10S 101.3 >10S 173.4
+polyCircle1k             pts 110000 outsideFrac 0.560 segs  1000 nodes  1023 cpuTree True  gpuTree True  outside 61607 cpuDiff 0 | gpu outside 61583 diff 0 evals/far full 1000.0 tree 106.8 visits 131.1
+   bands <1S 11.5 1-3S 27.6 3-10S 41.8 >10S 70.6
+star400                  pts 110000 outsideFrac 0.560 segs   400 nodes   511 cpuTree True  gpuTree True  outside 61607 cpuDiff 0 | gpu outside 61583 diff 0 evals/far full 400.0 tree 43.7 visits 73.3
+   bands <1S 3.3 1-3S 3.6 3-10S 3.7 >10S 3.8
+spike                    pts 110000 outsideFrac 0.560 segs     4 nodes     3 cpuTree True  gpuTree True  outside 61607 cpuDiff 0 | gpu outside 61583 diff 0 evals/far full 4.0 tree 3.6 visits 3.0
+   bands <1S 4.7 1-3S 4.6 3-10S 4.6 >10S 5.1
+notch                    pts 110000 outsideFrac 0.560 segs     7 nodes     7 cpuTree True  gpuTree True  outside 61607 cpuDiff 0 | gpu outside 61583 diff 0 evals/far full 7.0 tree 4.8 visits 6.1
+   bands <1S 4.5 1-3S 4.8 3-10S 5.1 >10S 5.9
+tinyholes                pts 110000 outsideFrac 0.560 segs    16 nodes    15 cpuTree True  gpuTree True  outside 61607 cpuDiff 0 | gpu outside 61583 diff 0 evals/far full 16.0 tree 5.2 visits 10.2
+   bands <1S 5.0 1-3S 5.0 3-10S 5.0 >10S 5.0
+aspect2000               pts 110000 outsideFrac 0.639 segs     4 nodes     3 cpuTree True  gpuTree True  outside 70264 cpuDiff 0 | gpu outside 70240 diff 0 evals/far full 4.0 tree 5.0 visits 3.0
+   bands <1S 49.8 1-3S 127.2 3-10S 197.3 >10S 343.2
+gon2000                  pts 110000 outsideFrac 0.560 segs  2000 nodes  2047 cpuTree True  gpuTree True  outside 61607 cpuDiff 0 | gpu outside 61583 diff 0 evals/far full 2000.0 tree 208.0 visits 239.6
+   bands <1S 5.1 1-3S 5.2 3-10S 5.2 >10S 5.9
+touching                 pts 110000 outsideFrac 0.585 segs     8 nodes     7 cpuTree True  gpuTree True  outside 64344 cpuDiff 0 | gpu outside 64320 diff 0 evals/far full 8.0 tree 5.4 visits 5.2
+   bands <1S 35.1 1-3S 86.6 3-10S 149.5 >10S 302.3
+blob40_far               pts 110000 outsideFrac 0.561 segs  1928 nodes  2047 cpuTree True  gpuTree True  outside 61700 cpuDiff 0 | gpu outside 59138 diff 0 evals/far full 1928.0 tree 176.7 visits 216.1
+   bands <1S 9.2 1-3S 14.8 3-10S 20.3 >10S 32.2
+blob12_tiny              pts 110000 outsideFrac 0.564 segs   174 nodes   219 cpuTree True  gpuTree True  outside 61995 cpuDiff 0 | gpu outside 61971 diff 0 evals/far full 174.0 tree 21.4 visits 39.3
+TOTAL cpuDiff 0 gpuDiff 0

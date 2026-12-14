@@ -34,6 +34,7 @@ public static class AiShapes
         SdKind.Torus => "torus",
         SdKind.Pyramid => "pyramid",
         SdKind.User => "function",
+        SdKind.Extrude => "extrusion",
         _ => kind.ToString().ToLowerInvariant(),
     };
 
@@ -163,6 +164,18 @@ public static class AiShapes
                 }
                 if (p.Basis != null) o["stretched"] = true; // scaled / sheared after creation (SDF.Linear): the function is stretched too
                 break;
+            case SdKind.Extrude:
+                o["center"] = Json(f.Origin);
+                o["height"] = Round(2 * v.X);
+                o["axis"] = Json(f.ZAxis);
+                AddAxes(o, f);
+                if (p.Profile is { } profile)
+                {
+                    o["loops"] = profile.Loops.Count;
+                    o["segments"] = profile.SegmentCount;
+                }
+                if (p.Basis != null) o["stretched"] = true;
+                break;
         }
         return o;
     }
@@ -174,6 +187,9 @@ public static class AiShapes
         o["x_axis"] = Json(f.XAxis);
         o["y_axis"] = Json(f.YAxis);
     }
+
+    public static SdPrimitive WithExtrusionSpec(SdPrimitive current, JsonObject s) =>
+        current with { Frame = Frame(s), P = new Vector3d(Positive(s, "height") / 2, 0, 0) };
 
     static Plane Frame(JsonObject s)
     {

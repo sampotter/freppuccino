@@ -9,7 +9,7 @@ using Rhino.Geometry;
 namespace Freppuccino.Scene;
 
 /// Primitive kinds the viewport shader can draw.
-public enum SdKind { Sphere, Box, Torus, Cylinder, Cone, Ellipsoid, Pyramid, User }
+public enum SdKind { Sphere, Box, Torus, Cylinder, Cone, Ellipsoid, Pyramid, User, Extrude }
 
 /// One F-rep primitive: local frame (as written in SDF.Frame.*) + up to three IQ parameters packed in P.
 ///   Sphere    P.X = s (radius)
@@ -27,6 +27,59 @@ public readonly record struct SdPrimitive(SdKind Kind, Plane Frame, Vector3d P)
     public SdfBasis? Basis { get; init; }
     /// Kind == User only.
     public Freppuccino.UserFn.UserFnInstance? Fn { get; init; }
+    public Freppuccino.Extrude.ExtrudeProfile? Profile { get; init; }
+}
+
+public sealed record ProfileAtlas(IReadOnlyDictionary<string, int> Bases, Gpu.SceneTexture Texture)
+{
+    public const int MaxTexels = Gpu.SceneTexture.MaxHeight * Gpu.SceneTexture.Width;
+    static long version;
+    static ProfileAtlas? last;
+    static string? lastKey;
+
+    public static ProfileAtlas? Build(IEnumerable<SdPrimitive> prims)
+    {
+        var profiles = new List<Freppuccino.Extrude.ExtrudeProfile>();
+        var seen = new HashSet<string>();
+        foreach (var p in prims)
+            if (p.Kind == SdKind.Extrude && p.Profile is { } pr && seen.Add(pr.Hash)) profiles.Add(pr);
+        if (profiles.Count == 0) return null;
+        var key = string.Join(",", profiles.Select(p => p.Hash));
+        if (last != null && lastKey == key) return last;
+        var (bases, total, skipped) = Layout(profiles);
+        if (skipped > 0) RhinoApp.WriteLine($"Freppuccino: {skipped} extrusion profile(s) don't fit in the scene texture and are not drawn.");
+        int height = Math.Max(1, (total + Gpu.SceneTexture.Width - 1) / Gpu.SceneTexture.Width);
+        var texels = new float[height * Gpu.SceneTexture.Width * 4];
+        foreach (var p in profiles)
+            if (bases.TryGetValue(p.Hash, out var b)) p.Field.WriteTexels(texels, b, false);
+        last = new ProfileAtlas(bases, new Gpu.SceneTexture(texels, height, Interlocked.Increment(ref version)));
+        lastKey = key;
+        return last;
+    }
+
+    static (Dictionary<string, int> Bases, int Total, int Skipped) Layout(List<Freppuccino.Extrude.ExtrudeProfile> profiles)
+    {
+        var bases = new Dictionary<string, int>();
+        int total = 0, skipped = 0;
+        foreach (var p in profiles)
+        {
+            int count;
+            try { count = p.Field.TexelCount(false); }
+            catch (ArgumentException)
+            {
+                skipped++;
+                continue;
+            }
+            if ((long)total + count > MaxTexels)
+            {
+                skipped++;
+                continue;
+            }
+            bases[p.Hash] = total;
+            total += count;
+        }
+        return (bases, total, skipped);
+    }
 }
 
 /// One live warp node: its reference geometry (Axis for Twist/Bend, Region for Repeat) + params (FrepNode.Params, padded to 3).
@@ -40,10 +93,11 @@ public readonly record struct SdWarp(FrepOp Op, Line Axis, Box Region, Point3d A
 /// Program == null: nothing to draw. Primitives/Colors/Warps/Ks feed <see cref="FrepShaderGen.SceneUniforms"/>.
 /// Colors parallel to Primitives: each owner's SDF.Color (white if missing).
 public sealed record FrepSceneData(ShaderSource? Program, IReadOnlyList<SdPrimitive> Primitives, IReadOnlyList<System.Drawing.Color> Colors,
-    IReadOnlyList<SdWarp> Warps, IReadOnlyList<double> Ks, int Dropped)
+    IReadOnlyList<SdWarp> Warps, IReadOnlyList<double> Ks)
 {
-    public static readonly FrepSceneData Empty = new(null, [], [], [], [], 0);
-    /// Visible FFunctions left out because their code doesn't compile (missing leaves, like Dropped).
+    public static readonly FrepSceneData Empty = new(null, [], [], [], []);
+    public ProfileAtlas? Atlas { get; init; }
+    /// Visible FFunctions left out because their code doesn't compile.
     public int FailedFunctions { get; init; }
     /// Rhino object ids, parallel to Primitives (what the CSG tree's leaves refer to).
     public IReadOnlyList<Guid> Ids { get; init; } = [];
@@ -89,9 +143,15 @@ public static class FrepScene
 
     static void Dirty(object? sender, RhinoObjectEventArgs e) => dirty = true;
 
-    public static FrepSceneData Get(RhinoDoc doc)
+    internal static FrepSceneData Committed(RhinoDoc doc)
     {
         if (dirty || doc.RuntimeSerialNumber != docSerial) Rebuild(doc);
+        return scene;
+    }
+
+    public static FrepSceneData Get(RhinoDoc doc)
+    {
+        Committed(doc);
 
         // Blend carriers under a drag: their roots' matrices preview as drag × M (the tree is only written on commit).
         // Like the commit, a root wins over its descendants: leaves and warp references reachable from a dragged root
@@ -131,6 +191,12 @@ public static class FrepScene
         bool reshaped = false;
         for (int i = 0; i < owners.Count; i++)
         {
+            if (scene.Primitives[i].Kind == SdKind.Extrude && ExtrusionHeightEdit.PreviewOf(owners[i]) is { } edit)
+            {
+                prims ??= [.. scene.Primitives];
+                prims[i] = edit.PreviewPrimitive(prims[i]);
+                continue;
+            }
             if (underMoving.Contains(owners[i].Id)) continue;
             if (instanceDrag.TryGetValue(owners[i].Id, out var q))
             {
@@ -177,14 +243,6 @@ public static class FrepScene
         var next = scene with { Primitives = prims ?? scene.Primitives, Warps = warps ?? scene.Warps };
         if (!reshaped || prims == null) return next;
 
-        // A sphere stretched into an ellipsoid changes the shader's structure, so recompile (cached by source, so once
-        // per gesture). If the extra rows don't fit, preview those prims unchanged; the commit still converts them.
-        if (prims.Sum(FrepShaderGen.Rows) + FrepShaderGen.ColorRows(prims.Count) > FrepShaderGen.PrimRowBudget(tree))
-        {
-            for (int i = 0; i < prims.Count; i++)
-                if (prims[i].Kind != scene.Primitives[i].Kind) prims[i] = scene.Primitives[i];
-            return next;
-        }
         var (program, ks, _, roots) = FrepShaderGen.Compile(prims, scene.Ids, tree, scene.WarpIds.ToHashSet());
         return next with { Program = program, Ks = ks, Roots = roots };
     }
@@ -214,6 +272,7 @@ public static class FrepScene
             case SdKind.Cone:
             case SdKind.Pyramid:
             case SdKind.User:
+            case SdKind.Extrude:
                 return TryTransformAffine(p, xf, out result);
             case SdKind.Ellipsoid:
                 ok = FEllipsoidCommand.TryTransform(p.Frame, v, xf, out f, out v, out _);
@@ -266,6 +325,9 @@ public static class FrepScene
                 return true;
             case SdKind.User when FFunctionCommand.IsUnitScale(scale): // rigid only; scale stretches the function (Basis)
                 return true;
+            case SdKind.Extrude when FExtrudeCommand.TryAbsorbScale(p.X, scale, out var eh):
+                np = new Vector3d(eh, 0, 0);
+                return true;
             default:
                 return false;
         }
@@ -277,8 +339,7 @@ public static class FrepScene
         docSerial = doc.RuntimeSerialNumber;
         tree = FrepTrees.Get(doc).Computational();
 
-        // Prims first, so uniform rows for blends/warps are reserved up front; prims past the budget are dropped (= missing leaves).
-        int budget = FrepShaderGen.PrimRowBudget(tree), rows = 0, dropped = 0, failed = 0;
+        int failed = 0;
         var prims = new List<SdPrimitive>();
         var colors = new List<System.Drawing.Color>();
         var newOwners = new List<RhinoObject>();
@@ -289,10 +350,6 @@ public static class FrepScene
             if (!TryRead(obj.Attributes, out var prim)) continue;
             // FFunction whose code doesn't compile: dropped (missing leaf); diagnostics come from compiling SDF.Code again (cached).
             if (prim.Kind == SdKind.User && prim.Fn?.Program == null) { failed++; continue; }
-            int r = FrepShaderGen.Rows(prim);
-            // Each prim also takes a color slot (4 per row).
-            if (rows + r + FrepShaderGen.ColorRows(prims.Count + 1) > budget) { dropped++; continue; }
-            rows += r;
             newIds.Add(obj.Id);
             prims.Add(prim);
             // SDF.Color metadata (set from the panel); objects without it draw white.
@@ -310,6 +367,16 @@ public static class FrepScene
                 applied[n.Id] = a;
             }
 
+        var atlas = ProfileAtlas.Build(prims);
+        for (int i = prims.Count - 1; i >= 0; i--)
+        {
+            if (prims[i].Kind != SdKind.Extrude || (atlas != null && prims[i].Profile is { } pr && atlas.Bases.ContainsKey(pr.Hash))) continue;
+            prims.RemoveAt(i);
+            newIds.RemoveAt(i);
+            colors.RemoveAt(i);
+            newOwners.RemoveAt(i);
+        }
+
         var (program, ks, warpIds, rootOps) = FrepShaderGen.Compile(prims, newIds, tree, refs.Keys.ToHashSet());
         var bounds = new Bounds(doc, tree, refs);
         var warps = new List<SdWarp>();
@@ -324,7 +391,7 @@ public static class FrepScene
             newWarpApplied.Add(applied[id]);
         }
 
-        scene = new FrepSceneData(program, prims, colors, warps, ks, dropped) { Ids = newIds, WarpIds = warpIds, Tree = tree, Roots = rootOps, FailedFunctions = failed };
+        scene = new FrepSceneData(program, prims, colors, warps, ks) { Ids = newIds, WarpIds = warpIds, Tree = tree, Roots = rootOps, FailedFunctions = failed, Atlas = atlas };
         owners = newOwners;
         warpOwners = newWarpOwners;
         warpApplied = newWarpApplied;
@@ -435,6 +502,9 @@ public static class FrepScene
             // True even when the code doesn't compile (Fn.Program null), so tools can still read / fix / move it.
             case FFunctionCommand.SdfType when FFunctionCommand.TryRead(a, out var f, out var b, out var fn):
                 prim = Mapped(a, SdKind.User, f, b) with { Fn = fn };
+                return true;
+            case FExtrudeCommand.SdfType when FExtrudeCommand.TryRead(a, out var f, out var h, out var profile) && h > 0:
+                prim = Mapped(a, SdKind.Extrude, f, new Vector3d(h, 0, 0)) with { Profile = profile };
                 return true;
             default:
                 return false;

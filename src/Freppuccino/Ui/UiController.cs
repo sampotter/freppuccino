@@ -26,7 +26,7 @@ public sealed class UiController : IDisposable
     /// Commands the page may run. Keep this a whitelist: the page must not be able to run arbitrary scripts.
     static readonly HashSet<string> AllowedCommands = new(StringComparer.OrdinalIgnoreCase)
     {
-        "FBox", "FSphere", "FCylinder", "FCone", "FPyramid", "FEllipsoid", "FTorus",
+        "FBox", "FSphere", "FCylinder", "FCone", "FPyramid", "FEllipsoid", "FTorus", "FExtrude",
         "FFunction", "FTwist", "FBend", "FRepeat", "Freppuccino",
     };
 
@@ -82,12 +82,14 @@ public sealed class UiController : IDisposable
     bool sentFrepMode;
     /// Open slider drag: the primitive as it was before the first preview tick. One undo step on release.
     ParamEdit? paramEdit;
+    Scene.ExtrusionHeightEdit? heightEdit;
 
     public UiController(WebViewHost web)
     {
         this.web = web;
         web.MessageReceived += Handle;
 
+        RhinoDoc.CloseDocument += OnCloseDocument;
         RhinoDoc.SelectObjects += OnSelectionChanged;
         RhinoDoc.DeselectObjects += OnSelectionChanged;
         RhinoDoc.DeselectAllObjects += OnDeselectAll;
@@ -158,6 +160,7 @@ public sealed class UiController : IDisposable
     public void Dispose()
     {
         web.MessageReceived -= Handle;
+        RhinoDoc.CloseDocument -= OnCloseDocument;
         RhinoDoc.SelectObjects -= OnSelectionChanged;
         RhinoDoc.DeselectObjects -= OnSelectionChanged;
         RhinoDoc.DeselectAllObjects -= OnDeselectAll;
@@ -177,6 +180,7 @@ public sealed class UiController : IDisposable
         CommitColor();
         FrepTrees.CommitAll();
         if (RhinoDoc.ActiveDoc is { } doc) EndParamGesture(doc);
+        else ClearHeightEdit();
     }
 
     // ─────────────── Rhino → page ───────────────
@@ -202,6 +206,7 @@ public sealed class UiController : IDisposable
     {
         sceneDirty = selectionDirty = true;
         if (e.TheObject is not { } obj) return;
+        if (heightEdit?.Matches(obj) == true) ClearHeightEdit();
         var doc = obj.Document ?? RhinoDoc.ActiveDoc;
         if (doc == null) return;
         // Move, rotate, and scale replace the object: this delete is followed by an add. Folding the
@@ -356,9 +361,10 @@ public sealed class UiController : IDisposable
         SceneNode Node(FrepNode n)
         {
             if (built.TryGetValue(n.Id, out var s)) return s;
+            var placements = Placements(tree, n.Id, memo);
             var children = n.Operands.Select(o => o.IsNode
                 ? (tree.Find(o.NodeId) is { } child ? Node(child) : Missing(NodeKey(o.NodeId)))
-                : Primitive(doc, o.ObjectId)).ToList();
+                : Primitive(doc, o.ObjectId, placements.FirstOrDefault(Transform.Identity))).ToList();
             if (n.Op.IsWarp())
             {
                 var names = n.Op.ParamNames();
@@ -372,7 +378,7 @@ public sealed class UiController : IDisposable
             return built[n.Id] = new SceneNode(
                 Id: NodeKey(n.Id), Kind: SceneNodeKind.Operation, Name: n.Label ?? (n.IsGroup ? $"Group {n.Id}" : $"{n.Op} {n.Id}"), Visible: !n.Hidden, Locked: false,
                 Op: ToKind(n.Op), K: n.K, Children: children,
-                Placement: n.IsGroup ? PlacementKey(Placements(tree, n.Id, memo)) : null,
+                Placement: n.IsGroup ? PlacementKey(placements) : null,
                 Modes: n.IsGroup ? [.. Enumerable.Range(0, n.Operands.Length).Select(i => ModeKey(n.ModeAt(i)))] : null);
         }
 
@@ -389,7 +395,7 @@ public sealed class UiController : IDisposable
         foreach (var obj in doc.Objects.GetObjectList(settings))
         {
             if (SdfUserText.ReadType(obj.Attributes) == null || tree.IsReferenced(FrepOperand.Object(obj.Id))) continue;
-            roots.Add(Primitive(doc, obj));
+            roots.Add(Primitive(obj, Transform.Identity));
         }
         return roots;
     }
@@ -397,7 +403,7 @@ public sealed class UiController : IDisposable
     static readonly Dictionary<string, string> PrimitiveLabels = new()
     {
         ["sdBox"] = "Box", ["sdSphere"] = "Sphere", ["sdCappedCylinder"] = "Cylinder", ["sdCappedCone"] = "Cone",
-        ["sdPyramid"] = "Pyramid", ["sdEllipsoid"] = "Ellipsoid", ["sdTorus"] = "Torus", ["sdUser"] = "Function",
+        ["sdPyramid"] = "Pyramid", ["sdEllipsoid"] = "Ellipsoid", ["sdTorus"] = "Torus", ["sdExtrude"] = "Extrusion", ["sdUser"] = "Function",
     };
 
     static readonly Dictionary<string, string> OperationLabels = new()
@@ -438,14 +444,21 @@ public sealed class UiController : IDisposable
     static SceneNode Missing(string id) =>
         new(id, SceneNodeKind.Primitive, "(deleted)", Visible: false, Locked: false, Missing: true);
 
-    static SceneNode Primitive(RhinoDoc doc, Guid id) =>
-        doc.Objects.FindId(id) is { IsDeleted: false } obj ? Primitive(doc, obj) : Missing(ObjectKey(id));
+    static SceneNode Primitive(RhinoDoc doc, Guid id, Transform placement) =>
+        doc.Objects.FindId(id) is { IsDeleted: false } obj ? Primitive(obj, placement) : Missing(ObjectKey(id));
 
-    static SceneNode Primitive(RhinoDoc doc, RhinoObject obj)
+    static SceneNode Primitive(RhinoObject obj, Transform placement)
     {
         var attributes = obj.Attributes;
         var type = SdfUserText.ReadType(attributes);
         var parameters = ReadParams(attributes);
+        bool stretched = SdfUserText.TryReadLinear(attributes, out _, out _, out var axis);
+        double? extrusionScale = null;
+        if (type == FExtrudeCommand.SdfType && SdfUserText.TryReadFrame(attributes, out var frame))
+        {
+            var scale = (placement * (stretched ? axis : frame.ZAxis)).Length;
+            if (double.IsFinite(scale) && scale > 0 && Math.Abs(scale - 1) > 1e-10) extrusionScale = scale;
+        }
         UserFnInfo? userFn = null;
         if (UserFnView.IsUser(type))
         {
@@ -464,8 +477,10 @@ public sealed class UiController : IDisposable
             SdfType: type,
             Params: parameters,
             Color: SdfUserText.FormatColor(SdfUserText.ReadColorOrDefault(attributes)),
-            Custom: SdfUserText.TryReadLinear(attributes, out _, out _, out _) ? true : null,
-            UserFn: userFn);
+            Custom: stretched ? true : null,
+            UserFn: userFn,
+            ExtrusionDirection: type == FExtrudeCommand.SdfType ? Scene.ExtrusionHeightEdit.Direction(attributes) : null,
+            ExtrusionScale: extrusionScale);
     }
 
     static readonly HashSet<string> HeaderKeys = new(StringComparer.Ordinal)
@@ -562,6 +577,9 @@ public sealed class UiController : IDisposable
                 case "showFrepMode":
                     ShowFrepMode(doc);
                     break;
+                case "setExtrusionDirection":
+                    SetExtrusionDirection(doc, Parse<SetExtrusionDirectionRequest>(message));
+                    break;
                 case "setParam":
                     SetParam(doc, Parse<SetParamRequest>(message));
                     break;
@@ -603,6 +621,9 @@ public sealed class UiController : IDisposable
                     break;
                 case "clipboard":
                     Clipboard(Parse<ClipboardRequest>(message));
+                    break;
+                case "bakeExtrusion":
+                    BakeExtrusion(doc, Parse<BakeExtrusionRequest>(message));
                     break;
                 case "meshRoot":
                     MeshRoot(doc, Parse<MeshRootRequest>(message));
@@ -732,13 +753,90 @@ public sealed class UiController : IDisposable
         EndParamGesture(e.Document);
     }
 
+    void SetExtrusionDirection(RhinoDoc doc, SetExtrusionDirectionRequest request)
+    {
+        if (!Scene.ExtrusionHeightEdit.IsDirection(request.Direction)) throw new JsonException("Unknown extrusion direction.");
+        if (!Guid.TryParse(request.Id, out var id) || doc.Objects.FindId(id) is not { IsDeleted: false } obj ||
+            SdfUserText.ReadType(obj.Attributes) != FExtrudeCommand.SdfType ||
+            Scene.ExtrusionHeightEdit.Direction(obj.Attributes) == request.Direction) return;
+        var attrs = obj.Attributes.Duplicate();
+        attrs.UserDictionary.Set(Scene.ExtrusionHeightEdit.DirectionKey, request.Direction);
+        uint record = doc.UndoRecordingIsActive ? 0 : doc.BeginUndoRecord("Change extrusion direction");
+        try
+        {
+            if (!doc.Objects.ModifyAttributes(obj, attrs, true))
+                web.Send(new NoticeMessage("warning", "Could not change the extrusion direction."));
+        }
+        finally
+        {
+            if (record != 0) doc.EndUndoRecord(record);
+        }
+    }
+
+    void OnCloseDocument(object? sender, DocumentEventArgs e)
+    {
+        if (heightEdit?.Document == e.Document.RuntimeSerialNumber) ClearHeightEdit();
+    }
+
+    void ClearHeightEdit()
+    {
+        heightEdit?.Dispose();
+        heightEdit = null;
+    }
+
+    void FinishHeightEdit()
+    {
+        if (heightEdit is not { } edit) return;
+        ClearHeightEdit();
+        if (RhinoDoc.FromRuntimeSerialNumber(edit.Document) is { } doc &&
+            doc.Objects.FindId(edit.Id) is { IsDeleted: false } obj && edit.Matches(obj) &&
+            SdfUserText.ReadType(obj.Attributes) == FExtrudeCommand.SdfType)
+            SetParam(doc, new SetParamRequest(edit.Id.ToString(), "h", edit.Height));
+    }
+
+    bool EditHeight(RhinoDoc doc, RhinoObject obj, SetParamRequest request)
+    {
+        var value = request.Value;
+        if (!double.IsFinite(value) || value <= RhinoMath.ZeroTolerance)
+        {
+            if (request.Preview) return true;
+            ClearHeightEdit();
+            doc.Views.Redraw();
+            return false;
+        }
+        var edit = heightEdit ?? Scene.ExtrusionHeightEdit.Start(doc, obj);
+        if (edit == null) return false;
+        if (request.Preview)
+        {
+            heightEdit = edit;
+            edit.Preview(obj, value, FrepMode(doc));
+            doc.Views.Redraw();
+            return true;
+        }
+        ClearHeightEdit();
+        if (Math.Abs(value - edit.Original) < 1e-9)
+        {
+            doc.Views.Redraw();
+            return true;
+        }
+        if (obj.Geometry is not Brep source || edit.Resize(source, value) is not { } brep) return false;
+        var attrs = obj.Attributes.Duplicate();
+        Scene.ExtrusionHeightEdit.WriteHeight(attrs, value);
+        RecordParam(doc, obj, attrs, brep);
+        return true;
+    }
+
     void SetParam(RhinoDoc doc, SetParamRequest request)
     {
         if (!Guid.TryParse(request.Id, out var id) || doc.Objects.FindId(id) is not { IsDeleted: false } obj) return;
         if (SdfUserText.ReadType(obj.Attributes) is not { } type) return;
 
+        bool height = type == FExtrudeCommand.SdfType && request.Name == "h";
+        if (heightEdit != null && (!height || !heightEdit.Matches(obj))) FinishHeightEdit();
         bool sameGesture = paramEdit != null && paramEdit.Id == id && paramEdit.Name == request.Name;
         if (paramEdit != null && !sameGesture) EndParamGesture(doc);
+
+        if (height && paramEdit == null && EditHeight(doc, obj, request)) return;
 
         bool edited = PrimitiveProxy.TryEdit(type, obj.Attributes, request.Name, request.Value, doc.ModelAbsoluteTolerance, out var attrs, out var brep, out var reason);
         if (!edited || attrs == null || brep == null)
@@ -815,6 +913,7 @@ public sealed class UiController : IDisposable
     /// Closes the open size drag. No undo step if the value ended where it started.
     void EndParamGesture(RhinoDoc doc)
     {
+        FinishHeightEdit();
         if (paramEdit == null) return;
         var edit = paramEdit;
         paramEdit = null;
@@ -1308,6 +1407,55 @@ public sealed class UiController : IDisposable
     {
         RhinoApp.SetFocusToMainWindow();
         return RhinoApp.RunScript(script, false);
+    }
+
+    void BakeExtrusion(RhinoDoc doc, BakeExtrusionRequest request)
+    {
+        if (Command.InCommand())
+        {
+            web.Send(new NoticeMessage("warning", "Finish the current command before baking an extrusion."));
+            return;
+        }
+        if (request.Output is not ("mesh" or "curve" or "brep")) throw new JsonException("Unknown extrusion output.");
+        if (!Guid.TryParse(request.Id, out var id) || doc.Objects.FindId(id) is not { } obj ||
+            !Scene.FrepScene.TryRead(obj.Attributes, out var primitive) || primitive.Kind != Scene.SdKind.Extrude)
+        {
+            web.Send(new NoticeMessage("warning", "This extrusion is no longer available."));
+            return;
+        }
+
+        var tree = FrepTrees.Get(doc);
+        var operand = FrepOperand.Object(id);
+        var placement = Transform.Identity;
+        foreach (var key in Enumerable.Reverse(request.Parents))
+        {
+            if (!TryNode(tree, key, out var parent) || tree.Find(parent) is not { } node || !node.Operands.Contains(operand))
+                throw new JsonException("Invalid extrusion path.");
+            placement = node.M * placement;
+            operand = FrepOperand.Node(parent);
+        }
+        if (tree.IsReferenced(operand) || !Scene.FrepScene.TryTransform(primitive, placement, out var placed))
+        {
+            web.Send(new NoticeMessage("warning", "Could not resolve the extrusion placement."));
+            return;
+        }
+        if (request.Output == "mesh")
+        {
+            var instance = Selection.FrepSelection.Structure(doc).Instances.FirstOrDefault(i =>
+                i.Object == id && i.Root == operand && Selection.FrepInstances.Same(i.T, placement));
+            if (instance == null || obj.IsLocked)
+            {
+                web.Send(new NoticeMessage("warning", "Show and unlock the extrusion before meshing."));
+                return;
+            }
+            if (operand.IsNode) Selection.FrepSelection.SelectLeaf(doc, instance, false);
+            else Selection.FrepSelection.SelectRoot(doc, operand, false);
+            if (!RunInRhino("_FrepMesh")) web.Send(new NoticeMessage("warning", "Could not start FrepMesh."));
+            return;
+        }
+
+        try { Extrude.ExtrusionBake.Bake(doc, obj.Attributes, placed, request.Output == "brep"); }
+        catch (Exception ex) { web.Send(new NoticeMessage("error", $"Could not bake extrusion. {ex.Message}")); }
     }
 
     void MeshRoot(RhinoDoc doc, MeshRootRequest request)

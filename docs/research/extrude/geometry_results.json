@@ -1,0 +1,741 @@
+{
+  "seed": 6507,
+  "dtype": "float64",
+  "numpy": "2.4.6",
+  "flattening": [
+    {
+      "name": "s_curve",
+      "tolerance": 0.1,
+      "segments": 8,
+      "max_capsule_bound": 0.05698683590042864,
+      "sampled_curve_to_polyline_upper": 0.03982859560785463,
+      "max_measured_to_certificate_ratio": 0.7281080414267178,
+      "max_depth": 4
+    },
+    {
+      "name": "s_curve",
+      "tolerance": 0.01,
+      "segments": 20,
+      "max_capsule_bound": 0.008336395932971233,
+      "sampled_curve_to_polyline_upper": 0.0059714804265044745,
+      "max_measured_to_certificate_ratio": 0.7436483320543722,
+      "max_depth": 6
+    },
+    {
+      "name": "s_curve",
+      "tolerance": 0.001,
+      "segments": 62,
+      "max_capsule_bound": 0.0009949758107870162,
+      "sampled_curve_to_polyline_upper": 0.0007429299472134546,
+      "max_measured_to_certificate_ratio": 0.7470000000001383,
+      "max_depth": 7
+    },
+    {
+      "name": "quarter_circle",
+      "tolerance": 0.1,
+      "segments": 4,
+      "max_capsule_bound": 0.042001878685134796,
+      "sampled_curve_to_polyline_upper": 0.020780292311968554,
+      "max_measured_to_certificate_ratio": 0.4955306488794985,
+      "max_depth": 2
+    },
+    {
+      "name": "quarter_circle",
+      "tolerance": 0.01,
+      "segments": 12,
+      "max_capsule_bound": 0.009421545797502602,
+      "sampled_curve_to_polyline_upper": 0.004699632206031802,
+      "max_measured_to_certificate_ratio": 0.4996804979476284,
+      "max_depth": 4
+    },
+    {
+      "name": "quarter_circle",
+      "tolerance": 0.001,
+      "segments": 32,
+      "max_capsule_bound": 0.000669982068381867,
+      "sampled_curve_to_polyline_upper": 0.00033493491529789466,
+      "max_measured_to_certificate_ratio": 0.49993227159941184,
+      "max_depth": 5
+    },
+    {
+      "name": "weighted_cubic",
+      "tolerance": 0.1,
+      "segments": 2,
+      "max_capsule_bound": 0.09900990099009901,
+      "sampled_curve_to_polyline_upper": 0.004250437532205872,
+      "max_measured_to_certificate_ratio": 0.23903260126448372,
+      "max_depth": 1
+    },
+    {
+      "name": "weighted_cubic",
+      "tolerance": 0.01,
+      "segments": 7,
+      "max_capsule_bound": 0.006662225183211193,
+      "sampled_curve_to_polyline_upper": 0.004088914066208745,
+      "max_measured_to_certificate_ratio": 0.9338558253037395,
+      "max_depth": 4
+    },
+    {
+      "name": "weighted_cubic",
+      "tolerance": 0.001,
+      "segments": 12,
+      "max_capsule_bound": 0.0007873395795606646,
+      "sampled_curve_to_polyline_upper": 0.0003660326429260942,
+      "max_measured_to_certificate_ratio": 0.9338558253037395,
+      "max_depth": 7
+    },
+    {
+      "name": "closed_cubic",
+      "tolerance": 0.1,
+      "segments": 8,
+      "max_capsule_bound": 0.05752558755901502,
+      "sampled_curve_to_polyline_upper": 0.04028135721656661,
+      "max_measured_to_certificate_ratio": 0.7281080414267143,
+      "max_depth": 3
+    },
+    {
+      "name": "closed_cubic",
+      "tolerance": 0.01,
+      "segments": 32,
+      "max_capsule_bound": 0.0034418061398568127,
+      "sampled_curve_to_polyline_upper": 0.002535805635893966,
+      "max_measured_to_certificate_ratio": 0.7485408560310509,
+      "max_depth": 5
+    },
+    {
+      "name": "closed_cubic",
+      "tolerance": 0.001,
+      "segments": 64,
+      "max_capsule_bound": 0.0008532537710675516,
+      "sampled_curve_to_polyline_upper": 0.0006342242816446035,
+      "max_measured_to_certificate_ratio": 0.7496341463411914,
+      "max_depth": 6
+    },
+    {
+      "name": "collinear_reversal",
+      "tolerance": 0.1,
+      "segments": 7,
+      "max_capsule_bound": 0.0859375,
+      "sampled_curve_to_polyline_upper": 0.0332391759584425,
+      "max_measured_to_certificate_ratio": 0.5945312870121419,
+      "max_depth": 4
+    },
+    {
+      "name": "collinear_reversal",
+      "tolerance": 0.01,
+      "segments": 11,
+      "max_capsule_bound": 0.006439208984375,
+      "sampled_curve_to_polyline_upper": 0.0018976232240675017,
+      "max_measured_to_certificate_ratio": 0.5151066967211815,
+      "max_depth": 6
+    },
+    {
+      "name": "collinear_reversal",
+      "tolerance": 0.001,
+      "segments": 14,
+      "max_capsule_bound": 0.0006585121154785156,
+      "sampled_curve_to_polyline_upper": 0.0003110687497667186,
+      "max_measured_to_certificate_ratio": 0.4723812097833262,
+      "max_depth": 7
+    },
+    {
+      "name": "random_0",
+      "tolerance": 0.1,
+      "segments": 9,
+      "max_capsule_bound": 0.07179534999460666,
+      "sampled_curve_to_polyline_upper": 0.05221740487769248,
+      "max_measured_to_certificate_ratio": 0.8567860555444569,
+      "max_depth": 4
+    },
+    {
+      "name": "random_0",
+      "tolerance": 0.01,
+      "segments": 23,
+      "max_capsule_bound": 0.009773314099557838,
+      "sampled_curve_to_polyline_upper": 0.008323487691146556,
+      "max_measured_to_certificate_ratio": 0.8516545775934006,
+      "max_depth": 7
+    },
+    {
+      "name": "random_0",
+      "tolerance": 0.001,
+      "segments": 77,
+      "max_capsule_bound": 0.0009506883274815528,
+      "sampled_curve_to_polyline_upper": 0.0007919047821104293,
+      "max_measured_to_certificate_ratio": 0.8690179279538415,
+      "max_depth": 10
+    },
+    {
+      "name": "random_1",
+      "tolerance": 0.1,
+      "segments": 6,
+      "max_capsule_bound": 0.03851293597157805,
+      "sampled_curve_to_polyline_upper": 0.028342691826090154,
+      "max_measured_to_certificate_ratio": 0.7359265428895533,
+      "max_depth": 3
+    },
+    {
+      "name": "random_1",
+      "tolerance": 0.01,
+      "segments": 11,
+      "max_capsule_bound": 0.009973878055186505,
+      "sampled_curve_to_polyline_upper": 0.007337311846219373,
+      "max_measured_to_certificate_ratio": 0.7433520702260857,
+      "max_depth": 4
+    },
+    {
+      "name": "random_1",
+      "tolerance": 0.001,
+      "segments": 43,
+      "max_capsule_bound": 0.0007022166522569202,
+      "sampled_curve_to_polyline_upper": 0.0004925951819255083,
+      "max_measured_to_certificate_ratio": 0.7493564775383241,
+      "max_depth": 6
+    },
+    {
+      "name": "random_2",
+      "tolerance": 0.1,
+      "segments": 16,
+      "max_capsule_bound": 0.09742230672413237,
+      "sampled_curve_to_polyline_upper": 0.08398330257026207,
+      "max_measured_to_certificate_ratio": 0.9009204286645017,
+      "max_depth": 7
+    },
+    {
+      "name": "random_2",
+      "tolerance": 0.01,
+      "segments": 52,
+      "max_capsule_bound": 0.009357914027598743,
+      "sampled_curve_to_polyline_upper": 0.008115237172453766,
+      "max_measured_to_certificate_ratio": 0.882960574232545,
+      "max_depth": 8
+    },
+    {
+      "name": "random_2",
+      "tolerance": 0.001,
+      "segments": 176,
+      "max_capsule_bound": 0.0009784967048552646,
+      "sampled_curve_to_polyline_upper": 0.0008524964458533258,
+      "max_measured_to_certificate_ratio": 0.8854527112633214,
+      "max_depth": 10
+    },
+    {
+      "name": "random_3",
+      "tolerance": 0.1,
+      "segments": 5,
+      "max_capsule_bound": 0.050888711195252186,
+      "sampled_curve_to_polyline_upper": 0.02428058651656254,
+      "max_measured_to_certificate_ratio": 0.49744274889595336,
+      "max_depth": 4
+    },
+    {
+      "name": "random_3",
+      "tolerance": 0.01,
+      "segments": 12,
+      "max_capsule_bound": 0.008259061368483653,
+      "sampled_curve_to_polyline_upper": 0.004085757380289921,
+      "max_measured_to_certificate_ratio": 0.4997107697978685,
+      "max_depth": 7
+    },
+    {
+      "name": "random_3",
+      "tolerance": 0.001,
+      "segments": 33,
+      "max_capsule_bound": 0.0009994735556696874,
+      "sampled_curve_to_polyline_upper": 0.0004991300259117363,
+      "max_measured_to_certificate_ratio": 0.49997715467614273,
+      "max_depth": 9
+    },
+    {
+      "name": "random_4",
+      "tolerance": 0.1,
+      "segments": 11,
+      "max_capsule_bound": 0.09667267963205153,
+      "sampled_curve_to_polyline_upper": 0.07161299650149953,
+      "max_measured_to_certificate_ratio": 0.7407780230574726,
+      "max_depth": 5
+    },
+    {
+      "name": "random_4",
+      "tolerance": 0.01,
+      "segments": 38,
+      "max_capsule_bound": 0.009103079515705968,
+      "sampled_curve_to_polyline_upper": 0.006694719405861031,
+      "max_measured_to_certificate_ratio": 0.7489152279304622,
+      "max_depth": 7
+    },
+    {
+      "name": "random_4",
+      "tolerance": 0.001,
+      "segments": 116,
+      "max_capsule_bound": 0.0009965012503824699,
+      "sampled_curve_to_polyline_upper": 0.0007451220296187098,
+      "max_measured_to_certificate_ratio": 0.7498047084545614,
+      "max_depth": 9
+    },
+    {
+      "name": "random_5",
+      "tolerance": 0.1,
+      "segments": 9,
+      "max_capsule_bound": 0.07223046391745469,
+      "sampled_curve_to_polyline_upper": 0.03523965205632628,
+      "max_measured_to_certificate_ratio": 0.49988523716281646,
+      "max_depth": 8
+    },
+    {
+      "name": "random_5",
+      "tolerance": 0.01,
+      "segments": 25,
+      "max_capsule_bound": 0.008238427904774052,
+      "sampled_curve_to_polyline_upper": 0.004115071006962442,
+      "max_measured_to_certificate_ratio": 0.49988523716281646,
+      "max_depth": 10
+    },
+    {
+      "name": "random_5",
+      "tolerance": 0.001,
+      "segments": 80,
+      "max_capsule_bound": 0.0009203148439492918,
+      "sampled_curve_to_polyline_upper": 0.00046006214499812154,
+      "max_measured_to_certificate_ratio": 0.4999914711054523,
+      "max_depth": 12
+    },
+    {
+      "name": "random_6",
+      "tolerance": 0.1,
+      "segments": 11,
+      "max_capsule_bound": 0.08695365702112037,
+      "sampled_curve_to_polyline_upper": 0.07199930452121947,
+      "max_measured_to_certificate_ratio": 0.8491409550547921,
+      "max_depth": 4
+    },
+    {
+      "name": "random_6",
+      "tolerance": 0.01,
+      "segments": 33,
+      "max_capsule_bound": 0.009189234403902584,
+      "sampled_curve_to_polyline_upper": 0.0077926278652484205,
+      "max_measured_to_certificate_ratio": 0.8480170950845439,
+      "max_depth": 7
+    },
+    {
+      "name": "random_6",
+      "tolerance": 0.001,
+      "segments": 110,
+      "max_capsule_bound": 0.000995216381529605,
+      "sampled_curve_to_polyline_upper": 0.0008293164891845665,
+      "max_measured_to_certificate_ratio": 0.8403148203445495,
+      "max_depth": 9
+    },
+    {
+      "name": "random_7",
+      "tolerance": 0.1,
+      "segments": 10,
+      "max_capsule_bound": 0.09286102017150116,
+      "sampled_curve_to_polyline_upper": 0.046329164840075654,
+      "max_measured_to_certificate_ratio": 0.4999410371905967,
+      "max_depth": 9
+    },
+    {
+      "name": "random_7",
+      "tolerance": 0.01,
+      "segments": 21,
+      "max_capsule_bound": 0.009238050011943872,
+      "sampled_curve_to_polyline_upper": 0.00459302230216384,
+      "max_measured_to_certificate_ratio": 0.4999410371905967,
+      "max_depth": 11
+    },
+    {
+      "name": "random_7",
+      "tolerance": 0.001,
+      "segments": 61,
+      "max_capsule_bound": 0.0009375357101700788,
+      "sampled_curve_to_polyline_upper": 0.00046870492418114786,
+      "max_measured_to_certificate_ratio": 0.49999562970639594,
+      "max_depth": 13
+    },
+    {
+      "name": "random_8",
+      "tolerance": 0.1,
+      "segments": 6,
+      "max_capsule_bound": 0.06609711493044189,
+      "sampled_curve_to_polyline_upper": 0.03132015960856033,
+      "max_measured_to_certificate_ratio": 0.49943954223784526,
+      "max_depth": 5
+    },
+    {
+      "name": "random_8",
+      "tolerance": 0.01,
+      "segments": 13,
+      "max_capsule_bound": 0.008385854238303111,
+      "sampled_curve_to_polyline_upper": 0.004175063385520169,
+      "max_measured_to_certificate_ratio": 0.4995665475904821,
+      "max_depth": 8
+    },
+    {
+      "name": "random_8",
+      "tolerance": 0.001,
+      "segments": 41,
+      "max_capsule_bound": 0.0009345933204416699,
+      "sampled_curve_to_polyline_upper": 0.0004668182338079516,
+      "max_measured_to_certificate_ratio": 0.4999932391094552,
+      "max_depth": 11
+    },
+    {
+      "name": "random_9",
+      "tolerance": 0.1,
+      "segments": 10,
+      "max_capsule_bound": 0.09161584285076863,
+      "sampled_curve_to_polyline_upper": 0.0772979238433714,
+      "max_measured_to_certificate_ratio": 0.8781684854717318,
+      "max_depth": 4
+    },
+    {
+      "name": "random_9",
+      "tolerance": 0.01,
+      "segments": 39,
+      "max_capsule_bound": 0.00957268893089921,
+      "sampled_curve_to_polyline_upper": 0.008270457743105081,
+      "max_measured_to_certificate_ratio": 0.8749804074060302,
+      "max_depth": 6
+    },
+    {
+      "name": "random_9",
+      "tolerance": 0.001,
+      "segments": 127,
+      "max_capsule_bound": 0.0009949094924293828,
+      "sampled_curve_to_polyline_upper": 0.000869150156807793,
+      "max_measured_to_certificate_ratio": 0.8749716590047327,
+      "max_depth": 8
+    },
+    {
+      "name": "random_10",
+      "tolerance": 0.1,
+      "segments": 11,
+      "max_capsule_bound": 0.07229882416985449,
+      "sampled_curve_to_polyline_upper": 0.05989411640661743,
+      "max_measured_to_certificate_ratio": 0.8398060544079592,
+      "max_depth": 4
+    },
+    {
+      "name": "random_10",
+      "tolerance": 0.01,
+      "segments": 39,
+      "max_capsule_bound": 0.008986416561222028,
+      "sampled_curve_to_polyline_upper": 0.007554657973967782,
+      "max_measured_to_certificate_ratio": 0.8488027797344788,
+      "max_depth": 6
+    },
+    {
+      "name": "random_10",
+      "tolerance": 0.001,
+      "segments": 125,
+      "max_capsule_bound": 0.0009980180791105552,
+      "sampled_curve_to_polyline_upper": 0.0008313761769372359,
+      "max_measured_to_certificate_ratio": 0.8367031522322208,
+      "max_depth": 8
+    },
+    {
+      "name": "random_11",
+      "tolerance": 0.1,
+      "segments": 16,
+      "max_capsule_bound": 0.08697684340052418,
+      "sampled_curve_to_polyline_upper": 0.064765206825916,
+      "max_measured_to_certificate_ratio": 0.749757055013437,
+      "max_depth": 8
+    },
+    {
+      "name": "random_11",
+      "tolerance": 0.01,
+      "segments": 53,
+      "max_capsule_bound": 0.009374115100690467,
+      "sampled_curve_to_polyline_upper": 0.007003399430100241,
+      "max_measured_to_certificate_ratio": 0.7499866787873736,
+      "max_depth": 10
+    },
+    {
+      "name": "random_11",
+      "tolerance": 0.001,
+      "segments": 140,
+      "max_capsule_bound": 0.0009757620470452361,
+      "sampled_curve_to_polyline_upper": 0.0007313358073464892,
+      "max_measured_to_certificate_ratio": 0.749991398714528,
+      "max_depth": 11
+    },
+    {
+      "name": "random_12",
+      "tolerance": 0.1,
+      "segments": 7,
+      "max_capsule_bound": 0.09115641934834996,
+      "sampled_curve_to_polyline_upper": 0.05227561274986747,
+      "max_measured_to_certificate_ratio": 0.7544492134885301,
+      "max_depth": 4
+    },
+    {
+      "name": "random_12",
+      "tolerance": 0.01,
+      "segments": 23,
+      "max_capsule_bound": 0.009992013606675416,
+      "sampled_curve_to_polyline_upper": 0.007445133255058319,
+      "max_measured_to_certificate_ratio": 0.7488713272998758,
+      "max_depth": 6
+    },
+    {
+      "name": "random_12",
+      "tolerance": 0.001,
+      "segments": 67,
+      "max_capsule_bound": 0.0009926459806360044,
+      "sampled_curve_to_polyline_upper": 0.0007418562786542372,
+      "max_measured_to_certificate_ratio": 0.7497404086305272,
+      "max_depth": 7
+    },
+    {
+      "name": "random_13",
+      "tolerance": 0.1,
+      "segments": 10,
+      "max_capsule_bound": 0.07827312219005171,
+      "sampled_curve_to_polyline_upper": 0.06419955436128208,
+      "max_measured_to_certificate_ratio": 0.8287771310793238,
+      "max_depth": 8
+    },
+    {
+      "name": "random_13",
+      "tolerance": 0.01,
+      "segments": 29,
+      "max_capsule_bound": 0.009258832816625031,
+      "sampled_curve_to_polyline_upper": 0.007657769336989212,
+      "max_measured_to_certificate_ratio": 0.832577620304898,
+      "max_depth": 9
+    },
+    {
+      "name": "random_13",
+      "tolerance": 0.001,
+      "segments": 86,
+      "max_capsule_bound": 0.0009855305259742976,
+      "sampled_curve_to_polyline_upper": 0.0008169543972872925,
+      "max_measured_to_certificate_ratio": 0.8335312643338018,
+      "max_depth": 11
+    },
+    {
+      "name": "random_14",
+      "tolerance": 0.1,
+      "segments": 14,
+      "max_capsule_bound": 0.09114583755356143,
+      "sampled_curve_to_polyline_upper": 0.07224340373735626,
+      "max_measured_to_certificate_ratio": 0.8303031777600783,
+      "max_depth": 5
+    },
+    {
+      "name": "random_14",
+      "tolerance": 0.01,
+      "segments": 38,
+      "max_capsule_bound": 0.009881698524421804,
+      "sampled_curve_to_polyline_upper": 0.008194810207385418,
+      "max_measured_to_certificate_ratio": 0.8331866453375009,
+      "max_depth": 7
+    },
+    {
+      "name": "random_14",
+      "tolerance": 0.001,
+      "segments": 133,
+      "max_capsule_bound": 0.000990368726521313,
+      "sampled_curve_to_polyline_upper": 0.000824711932447263,
+      "max_measured_to_certificate_ratio": 0.8333145781122433,
+      "max_depth": 9
+    },
+    {
+      "name": "random_15",
+      "tolerance": 0.1,
+      "segments": 21,
+      "max_capsule_bound": 0.09512324120950884,
+      "sampled_curve_to_polyline_upper": 0.08154532621265077,
+      "max_measured_to_certificate_ratio": 0.873507708426193,
+      "max_depth": 11
+    },
+    {
+      "name": "random_15",
+      "tolerance": 0.01,
+      "segments": 66,
+      "max_capsule_bound": 0.009940223792839806,
+      "sampled_curve_to_polyline_upper": 0.008585381092395686,
+      "max_measured_to_certificate_ratio": 0.8741775380004041,
+      "max_depth": 13
+    },
+    {
+      "name": "random_15",
+      "tolerance": 0.001,
+      "segments": 194,
+      "max_capsule_bound": 0.0009962803441965578,
+      "sampled_curve_to_polyline_upper": 0.000869189621880832,
+      "max_measured_to_certificate_ratio": 0.8749639903278377,
+      "max_depth": 14
+    },
+    {
+      "name": "random_16",
+      "tolerance": 0.1,
+      "segments": 13,
+      "max_capsule_bound": 0.0994306203134117,
+      "sampled_curve_to_polyline_upper": 0.07998586757393734,
+      "max_measured_to_certificate_ratio": 0.8300338571750138,
+      "max_depth": 5
+    },
+    {
+      "name": "random_16",
+      "tolerance": 0.01,
+      "segments": 39,
+      "max_capsule_bound": 0.009563112219526215,
+      "sampled_curve_to_polyline_upper": 0.007943053365586778,
+      "max_measured_to_certificate_ratio": 0.8330185304307786,
+      "max_depth": 7
+    },
+    {
+      "name": "random_16",
+      "tolerance": 0.001,
+      "segments": 122,
+      "max_capsule_bound": 0.0009922307860010158,
+      "sampled_curve_to_polyline_upper": 0.0008263835460593552,
+      "max_measured_to_certificate_ratio": 0.8333013560449483,
+      "max_depth": 9
+    },
+    {
+      "name": "random_17",
+      "tolerance": 0.1,
+      "segments": 13,
+      "max_capsule_bound": 0.07571088244664104,
+      "sampled_curve_to_polyline_upper": 0.06505780297694634,
+      "max_measured_to_certificate_ratio": 0.9264059480003094,
+      "max_depth": 5
+    },
+    {
+      "name": "random_17",
+      "tolerance": 0.01,
+      "segments": 39,
+      "max_capsule_bound": 0.009732612126843057,
+      "sampled_curve_to_polyline_upper": 0.008400710999301807,
+      "max_measured_to_certificate_ratio": 0.9167121185610753,
+      "max_depth": 7
+    },
+    {
+      "name": "random_17",
+      "tolerance": 0.001,
+      "segments": 116,
+      "max_capsule_bound": 0.0009947985474220596,
+      "sampled_curve_to_polyline_upper": 0.0008700162472173769,
+      "max_measured_to_certificate_ratio": 0.8807807349030492,
+      "max_depth": 9
+    },
+    {
+      "name": "random_18",
+      "tolerance": 0.1,
+      "segments": 12,
+      "max_capsule_bound": 0.08875155772880926,
+      "sampled_curve_to_polyline_upper": 0.04459307069803613,
+      "max_measured_to_certificate_ratio": 0.5123681504818353,
+      "max_depth": 4
+    },
+    {
+      "name": "random_18",
+      "tolerance": 0.01,
+      "segments": 31,
+      "max_capsule_bound": 0.009471907187580357,
+      "sampled_curve_to_polyline_upper": 0.004740357807484335,
+      "max_measured_to_certificate_ratio": 0.5011954863430257,
+      "max_depth": 6
+    },
+    {
+      "name": "random_18",
+      "tolerance": 0.001,
+      "segments": 107,
+      "max_capsule_bound": 0.0009751277156289595,
+      "sampled_curve_to_polyline_upper": 0.0004875931849780373,
+      "max_measured_to_certificate_ratio": 0.5002245390823582,
+      "max_depth": 8
+    },
+    {
+      "name": "random_19",
+      "tolerance": 0.1,
+      "segments": 16,
+      "max_capsule_bound": 0.07998945859430479,
+      "sampled_curve_to_polyline_upper": 0.07000512638191128,
+      "max_measured_to_certificate_ratio": 0.8862839891898722,
+      "max_depth": 5
+    },
+    {
+      "name": "random_19",
+      "tolerance": 0.01,
+      "segments": 50,
+      "max_capsule_bound": 0.00939961122094446,
+      "sampled_curve_to_polyline_upper": 0.008201692913725373,
+      "max_measured_to_certificate_ratio": 0.8749379419244513,
+      "max_depth": 7
+    },
+    {
+      "name": "random_19",
+      "tolerance": 0.001,
+      "segments": 166,
+      "max_capsule_bound": 0.0009589649517323179,
+      "sampled_curve_to_polyline_upper": 0.0008388958624811857,
+      "max_measured_to_certificate_ratio": 0.8749987188695573,
+      "max_depth": 9
+    }
+  ],
+  "counterexamples": {
+    "midpoint_s_curve": {
+      "midpoint_error": 0.0,
+      "dense_error": 2.8867513447180806
+    },
+    "bilinear_circle": {
+      "point": [
+        0.1,
+        0.1
+      ],
+      "radius": 0.1,
+      "grid_cell": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "interpolated": 0.09414213562373097,
+      "exact": 0.0414213562373095,
+      "step_overestimate_factor": 2.2727922061357866,
+      "gradient_norm_at_origin": 1.4142135623730951
+    },
+    "internal_boundary": {
+      "rectangles": [
+        [
+          -2,
+          -1,
+          0.5,
+          1
+        ],
+        [
+          -0.5,
+          -1,
+          2,
+          1
+        ]
+      ],
+      "point": [
+        0.5,
+        0
+      ],
+      "raw_edge_distance": 0,
+      "union_signed_distance": -1
+    },
+    "small_hole": {
+      "annulus_radii": [
+        1,
+        0.0005
+      ],
+      "approximation_disk_radius": 1,
+      "point": [
+        0,
+        0
+      ],
+      "annulus_signed_distance": 0.0005,
+      "disk_signed_distance": -1,
+      "solid_set_hausdorff": 0.0005
+    }
+  }
+}
