@@ -90,6 +90,7 @@ export function PrimitiveSection(props: {
   const [drag, setDrag] = useState<{ key: string; value: number } | null>(null)
   const [pending, setPending] = useState<{ key: string; value: number } | null>(null)
   const live = useRef({ timer: 0, key: '', value: 0, previewed: false })
+  const animateHeight = node.sdfType === 'sdExtrude'
   const hostValue = values.find((p) => p.key === pending?.key)?.value
   const caughtUp = pending == null || (hostValue !== undefined && Math.abs(hostValue - pending.value) < 1e-6)
   if (!drag && pending && caughtUp) setPending(null)
@@ -110,15 +111,17 @@ export function PrimitiveSection(props: {
     l.value = value
     setDrag({ key, value })
     if (l.timer) return
-    l.timer = window.setTimeout(() => {
+    const flush = () => {
       l.timer = 0
       l.previewed = true
       sendParam(l.key, l.value, true)
-    }, l.previewed ? PREVIEW_MS : 0)
+    }
+    l.timer = animateHeight ? requestAnimationFrame(flush) : window.setTimeout(flush, l.previewed ? PREVIEW_MS : 0)
   }
   const commit = (key: string, value: number) => {
     const l = live.current
-    clearTimeout(l.timer)
+    if (animateHeight) cancelAnimationFrame(l.timer)
+    else clearTimeout(l.timer)
     l.timer = 0
     setDrag(null)
     const current = values.find((p) => p.key === key)?.value
@@ -129,10 +132,11 @@ export function PrimitiveSection(props: {
   useEffect(() => {
     const l = live.current
     return () => {
-      clearTimeout(l.timer)
+      if (animateHeight) cancelAnimationFrame(l.timer)
+      else clearTimeout(l.timer)
       if (l.previewed || l.timer) send({ type: 'setParam', id: node.id, name: l.key, value: l.value })
     }
-  }, [node.id])
+  }, [node.id, animateHeight])
 
   const shown = (key: string, value: number) =>
     drag?.key === key ? drag.value : pending?.key === key ? pending.value : value

@@ -82,6 +82,7 @@ public static class ControlOutlines
         {
             if (!IsControl(o)) continue;
             bool objSelected = o.IsSelected(false) > 0;
+            if (ExtrusionHeightEdit.PreviewOf(o) is { } edit) leafDrag[o.Id] = edit.Placement;
             if (!byObject.TryGetValue(o.Id, out var list) || list.Count == 0)
             {
                 // Not reached by any visible root (e.g. under a hidden node): its brep as is (following its own drag).

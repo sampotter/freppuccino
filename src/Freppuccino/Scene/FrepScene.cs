@@ -191,6 +191,12 @@ public static class FrepScene
         bool reshaped = false;
         for (int i = 0; i < owners.Count; i++)
         {
+            if (scene.Primitives[i].Kind == SdKind.Extrude && ExtrusionHeightEdit.PreviewOf(owners[i]) is { } edit)
+            {
+                prims ??= [.. scene.Primitives];
+                prims[i] = prims[i] with { P = new Vector3d(edit.Height, 0, 0) };
+                continue;
+            }
             if (underMoving.Contains(owners[i].Id)) continue;
             if (instanceDrag.TryGetValue(owners[i].Id, out var q))
             {

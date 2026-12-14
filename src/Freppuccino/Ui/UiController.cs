@@ -82,12 +82,14 @@ public sealed class UiController : IDisposable
     bool sentFrepMode;
     /// Open slider drag: the primitive as it was before the first preview tick. One undo step on release.
     ParamEdit? paramEdit;
+    Scene.ExtrusionHeightEdit? heightEdit;
 
     public UiController(WebViewHost web)
     {
         this.web = web;
         web.MessageReceived += Handle;
 
+        RhinoDoc.CloseDocument += OnCloseDocument;
         RhinoDoc.SelectObjects += OnSelectionChanged;
         RhinoDoc.DeselectObjects += OnSelectionChanged;
         RhinoDoc.DeselectAllObjects += OnDeselectAll;
@@ -158,6 +160,7 @@ public sealed class UiController : IDisposable
     public void Dispose()
     {
         web.MessageReceived -= Handle;
+        RhinoDoc.CloseDocument -= OnCloseDocument;
         RhinoDoc.SelectObjects -= OnSelectionChanged;
         RhinoDoc.DeselectObjects -= OnSelectionChanged;
         RhinoDoc.DeselectAllObjects -= OnDeselectAll;
@@ -177,6 +180,7 @@ public sealed class UiController : IDisposable
         CommitColor();
         FrepTrees.CommitAll();
         if (RhinoDoc.ActiveDoc is { } doc) EndParamGesture(doc);
+        else ClearHeightEdit();
     }
 
     // ─────────────── Rhino → page ───────────────
@@ -202,6 +206,7 @@ public sealed class UiController : IDisposable
     {
         sceneDirty = selectionDirty = true;
         if (e.TheObject is not { } obj) return;
+        if (heightEdit?.Matches(obj) == true) ClearHeightEdit();
         var doc = obj.Document ?? RhinoDoc.ActiveDoc;
         if (doc == null) return;
         // Move, rotate, and scale replace the object: this delete is followed by an add. Folding the
@@ -735,13 +740,70 @@ public sealed class UiController : IDisposable
         EndParamGesture(e.Document);
     }
 
+    void OnCloseDocument(object? sender, DocumentEventArgs e)
+    {
+        if (heightEdit?.Document == e.Document.RuntimeSerialNumber) ClearHeightEdit();
+    }
+
+    void ClearHeightEdit()
+    {
+        heightEdit?.Dispose();
+        heightEdit = null;
+    }
+
+    void FinishHeightEdit()
+    {
+        if (heightEdit is not { } edit) return;
+        ClearHeightEdit();
+        if (RhinoDoc.FromRuntimeSerialNumber(edit.Document) is { } doc &&
+            doc.Objects.FindId(edit.Id) is { IsDeleted: false } obj && edit.Matches(obj) &&
+            SdfUserText.ReadType(obj.Attributes) == FExtrudeCommand.SdfType)
+            SetParam(doc, new SetParamRequest(edit.Id.ToString(), "h", edit.Height));
+    }
+
+    bool EditHeight(RhinoDoc doc, RhinoObject obj, SetParamRequest request)
+    {
+        var value = request.Value;
+        if (!double.IsFinite(value) || value <= RhinoMath.ZeroTolerance)
+        {
+            if (request.Preview) return true;
+            ClearHeightEdit();
+            doc.Views.Redraw();
+            return false;
+        }
+        var edit = heightEdit ?? Scene.ExtrusionHeightEdit.Start(doc, obj);
+        if (edit == null) return false;
+        if (request.Preview)
+        {
+            heightEdit = edit;
+            edit.Preview(obj, value, FrepMode(doc));
+            doc.Views.Redraw();
+            return true;
+        }
+        ClearHeightEdit();
+        if (Math.Abs(value - edit.Original) < 1e-9)
+        {
+            doc.Views.Redraw();
+            return true;
+        }
+        if (obj.Geometry is not Brep source || edit.Resize(source, value) is not { } brep) return false;
+        var attrs = obj.Attributes.Duplicate();
+        SdfUserText.WriteFloat(attrs, "h", value);
+        RecordParam(doc, obj, attrs, brep);
+        return true;
+    }
+
     void SetParam(RhinoDoc doc, SetParamRequest request)
     {
         if (!Guid.TryParse(request.Id, out var id) || doc.Objects.FindId(id) is not { IsDeleted: false } obj) return;
         if (SdfUserText.ReadType(obj.Attributes) is not { } type) return;
 
+        bool height = type == FExtrudeCommand.SdfType && request.Name == "h";
+        if (heightEdit != null && (!height || !heightEdit.Matches(obj))) FinishHeightEdit();
         bool sameGesture = paramEdit != null && paramEdit.Id == id && paramEdit.Name == request.Name;
         if (paramEdit != null && !sameGesture) EndParamGesture(doc);
+
+        if (height && paramEdit == null && EditHeight(doc, obj, request)) return;
 
         bool edited = PrimitiveProxy.TryEdit(type, obj.Attributes, request.Name, request.Value, doc.ModelAbsoluteTolerance, out var attrs, out var brep, out var reason);
         if (!edited || attrs == null || brep == null)
@@ -818,6 +880,7 @@ public sealed class UiController : IDisposable
     /// Closes the open size drag. No undo step if the value ended where it started.
     void EndParamGesture(RhinoDoc doc)
     {
+        FinishHeightEdit();
         if (paramEdit == null) return;
         var edit = paramEdit;
         paramEdit = null;
