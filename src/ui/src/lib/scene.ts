@@ -22,7 +22,7 @@ export const PRIMITIVES: Record<string, PrimitiveInfo> = {
   sdPyramid: { label: 'Pyramid', icon: 'pyramid', command: 'FPyramid', params: { s: 'Base side', h: 'Height' } },
   sdEllipsoid: { label: 'Ellipsoid', icon: 'ellipsoid', command: 'FEllipsoid', params: { 'r.x': 'Semi-axis X', 'r.y': 'Semi-axis Y', 'r.z': 'Semi-axis Z' } },
   sdTorus: { label: 'Torus', icon: 'torus', command: 'FTorus', params: { 't.x': 'Major radius', 't.y': 'Tube radius' } },
-  sdExtrude: { label: 'Extrusion', icon: 'extrude', command: 'FExtrude', params: { h: 'Half height' } },
+  sdExtrude: { label: 'Extrusion', icon: 'extrude', command: 'FExtrude', params: { h: 'Height' } },
   // FFunction: user SDF code inside a box; L and the code's params come in node.userFn.
   sdUser: { label: 'Function', icon: 'function', command: 'FFunction', params: { 'b.x': 'Half X', 'b.y': 'Half Y', 'b.z': 'Half Z' } },
 }
@@ -84,7 +84,7 @@ export function typeLabel(node: SceneNode): string {
 
 /** Params with display labels: known ones in catalogue order, then any others (raw key). None once the primitive is custom. */
 export function displayParams(node: SceneNode): { key: string; label: string; value: number }[] {
-  if (node.custom) return []
+  if (node.custom && node.sdfType !== 'sdExtrude') return []
   const values = node.params ?? {}
   const known = (isDeform(node.op) ? DEFORMS[node.op].params : node.sdfType && PRIMITIVES[node.sdfType]?.params) || {}
   const ordered = [...Object.keys(known).filter((k) => k in values), ...Object.keys(values).filter((k) => !(k in known))]

@@ -78,7 +78,8 @@ static class PrimitiveProxy
             return false;
 
         edited = source.Duplicate();
-        if (exact) SdfUserText.WriteFloatExact(edited, name, value);
+        if (type == FExtrudeCommand.SdfType) Scene.ExtrusionHeightEdit.WriteHeight(edited, value);
+        else if (exact) SdfUserText.WriteFloatExact(edited, name, value);
         else SdfUserText.WriteFloat(edited, name, value);
         if (!TryBrep(type, edited, tolerance, out brep))
         {

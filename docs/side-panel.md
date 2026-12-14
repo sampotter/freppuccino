@@ -95,6 +95,7 @@ Ids are strings: a primitive's Rhino object id (GUID), or a CSG node's name (`N3
 | `bakeExtrusion {id, parents, output}` | ✅ right-click an extrusion to bake a `mesh` with the usual `FrepMesh` prompts, `curve` for the profile loops, or `brep` for the capped solid. Parent IDs run from the root to the immediate parent to identify the clicked instance. |
 | `meshRoot {id}` | ✅ right-click → Mesh on a top-level row: selects that root and runs `FrepMesh`, which bakes it with the usual resolution prompts |
 | `setColor {id, color, preview?}` | ✅ write `SDF.Color` (`"#RRGGBB"`) on a primitive; same preview/commit gesture as `setOperation` (one "F-rep color" undo step per picker drag) |
+| `setExtrusionDirection {id, direction}` | Saves `forward`, `both`, or `reverse` on the extrusion in one undo step. The next height edit holds the start cap, center, or end cap fixed, respectively. |
 | `setParam {id, name, value, preview?}` | ✅ update `SDF.<name>` and the proxy Brep in one undo step per drag. During an extrusion height drag, the Freppuccino view updates the field and outline each frame. Other active display modes use Rhino temporary transform feedback. Release scales the existing Brep along its local extrusion axis. Other sizes and fallback rebuilds use `PrimitiveProxy`. Sizes must be > 0 (cone radii ≥ 0). sdUser also takes `L` (> 0) and `u.<param>` (declared in the code, any finite value); both written round-trip exact, always stored |
 | `aiTool {callId, tool, args, source?}` | ✅ AI agent tool call (`Ai/AiTools.cs`), see [ai.md](ai.md). The Script tab sends the same calls with `source: "script"` (undo label "Script: …" instead of "AI: …") |
 | `aiSaveRun {title, transcript, images}` | ✅ writes an AI run log (`Ai/AiRunLog.cs`) |
@@ -110,6 +111,7 @@ A CSG node is a group (`op: "group"`, `FrepOp.Group`) with a blend `k` (0 = shar
 ```
 SceneNode { id, kind: primitive|operation, name?, visible, locked, missing?,
             sdfType?, params?, color?,  // primitive; color = SDF.Color "#RRGGBB" (white if missing)
+            extrusionDirection?, extrusionScale?,
             userFn?,                    // sdUser only, see below; params then = just b.x/b.y/b.z
             op?, k?, children?,         // operation: children are operands, in order
             modes?,                     // group: add|subtract|intersect per child
@@ -117,6 +119,8 @@ SceneNode { id, kind: primitive|operation, name?, visible, locked, missing?,
 ```
 
 `UiController.BuildScene` walks the doc's `FrepTree` (Csg/FrepTree.cs, stored as plugin document data): roots are nodes nothing references, then primitives no node uses. The tree is a DAG, so a shared operand is listed under each parent. Deleted operands show as `missing`.
+
+The extrusion inspector displays the full height, twice the internal `h` multiplied by `extrusionScale` (the length of the transformed extrusion axis, default 1). The bridge still sends `h` in local coordinates.
 
 Operation nodes aren't Rhino objects, so their selection is kept by `UiController` (per document). FUnion/FIntersect (and FTwist/FBend/FRepeat, single node) take it as preselection (`UiController.TakeSelectedNodes`); Rhino deselect-all clears it.
 

@@ -1,4 +1,4 @@
-import { Trash2, Ungroup } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, ArrowRight, Trash2, Ungroup } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -10,7 +10,7 @@ import { ColorField } from '@/components/color-field'
 import { CodeView } from '@/components/code-view'
 import { NameEditor } from '@/components/name-editor'
 import { send, useHost } from '@/bridge/host'
-import type { Id, OperationKind, SceneNode } from '@/bridge/protocol'
+import type { ExtrusionDirection, Id, OperationKind, SceneNode } from '@/bridge/protocol'
 import { OPERATIONS, displayParams, isDeform, typeLabel } from '@/lib/scene'
 
 /** Bottom half of the panel; what it shows depends on the selection (pick order). */
@@ -69,6 +69,44 @@ function Section(props: { title: string; badge?: string; children: React.ReactNo
 
 // ── One primitive: its SDF parameters ──
 
+const extrusionDirections = {
+  reverse: { label: 'Reverse', icon: ArrowLeft, hint: 'End fixed' },
+  both: { label: 'Both', icon: ArrowLeftRight, hint: 'Center fixed' },
+  forward: { label: 'Forward', icon: ArrowRight, hint: 'Start fixed' },
+}
+
+function DirectionControl({ node }: { node: SceneNode }) {
+  const direction = node.extrusionDirection ?? 'both'
+  return (
+    <div className="grid gap-2">
+      <div className="type-label flex justify-between text-muted-foreground">
+        <span>Direction</span>
+        <span>{extrusionDirections[direction].hint}</span>
+      </div>
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        spacing={0}
+        value={direction}
+        aria-label="Extrusion direction"
+        onValueChange={(value) => {
+          if (value) send({ type: 'setExtrusionDirection', id: node.id, direction: value as ExtrusionDirection })
+        }}
+        className="w-full"
+      >
+        {(Object.keys(extrusionDirections) as ExtrusionDirection[]).map((key) => {
+          const { label, icon: Icon, hint } = extrusionDirections[key]
+          return (
+            <ToggleGroupItem key={key} value={key} title={hint} className="flex-1 px-1">
+              <Icon /> {label}
+            </ToggleGroupItem>
+          )
+        })}
+      </ToggleGroup>
+    </div>
+  )
+}
+
 export function PrimitiveSection(props: {
   node: SceneNode
   labels: Map<string, string>
@@ -91,6 +129,7 @@ export function PrimitiveSection(props: {
   const [pending, setPending] = useState<{ key: string; value: number } | null>(null)
   const live = useRef({ timer: 0, key: '', value: 0, previewed: false })
   const animateHeight = node.sdfType === 'sdExtrude'
+  const heightFactor = animateHeight ? 2 * (node.extrusionScale ?? 1) : 1
   const hostValue = values.find((p) => p.key === pending?.key)?.value
   const caughtUp = pending == null || (hostValue !== undefined && Math.abs(hostValue - pending.value) < 1e-6)
   if (!drag && pending && caughtUp) setPending(null)
@@ -202,17 +241,18 @@ export function PrimitiveSection(props: {
           {params.length > 0 && <SubHeading>Bounding box</SubHeading>}
         </>
       )}
+      {animateHeight && <DirectionControl node={node} />}
       {params.length === 0 && !node.custom && !fn && <p className="text-muted-foreground">No parameters.</p>}
       {params.map((p) => (
         <ParamSlider
           key={p.key}
           label={p.label}
           units={units}
-          value={shown(p.key, p.value)}
+          value={shown(p.key, p.value) * heightFactor}
           min={0}
-          max={max}
-          onChange={(v) => preview(p.key, v)}
-          onCommit={(v) => commit(p.key, v)}
+          max={max * heightFactor}
+          onChange={(v) => preview(p.key, v / heightFactor)}
+          onCommit={(v) => commit(p.key, v / heightFactor)}
         />
       ))}
       <Button variant="outline" onClick={() => send({ type: 'deleteNodes', ids: [node.id] })}>

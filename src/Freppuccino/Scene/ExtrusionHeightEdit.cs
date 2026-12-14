@@ -8,7 +8,9 @@ namespace Freppuccino.Scene;
 
 internal sealed class ExtrusionHeightEdit : IDisposable
 {
+    public const string DirectionKey = "Freppuccino.ExtrudeDirection";
     static readonly Dictionary<uint, ExtrusionHeightEdit> previews = [];
+    readonly int sign;
     readonly Transform world, inverse;
     readonly uint serial;
     TransformObjectList? feedback;
@@ -24,9 +26,50 @@ internal sealed class ExtrusionHeightEdit : IDisposable
         Document = doc.RuntimeSerialNumber;
         Id = obj.Id;
         serial = obj.RuntimeSerialNumber;
+        sign = Sign(obj.Attributes);
         this.world = world;
         this.inverse = inverse;
         Height = Original = height;
+    }
+
+    public static string Direction(ObjectAttributes attributes)
+    {
+        var data = attributes.UserDictionary;
+        if (data.TryGetValue(DirectionKey, out var stored) && stored is string mode && IsDirection(mode)) return mode;
+        return data.GetBool(Commands.FExtrudeCommand.BothSidesKey, true) ? "both" : "forward";
+    }
+
+    public static bool IsDirection(string mode) => mode is "reverse" or "both" or "forward";
+
+    static int Sign(ObjectAttributes attributes) => Direction(attributes) switch
+    {
+        "forward" => 1,
+        "reverse" => -1,
+        _ => 0,
+    };
+
+    static Plane Shift(Plane frame, Vector3d axis, double distance)
+    {
+        frame.Origin += axis * distance;
+        return frame;
+    }
+
+    public SdPrimitive PreviewPrimitive(SdPrimitive p) => p with
+    {
+        Frame = Shift(p.Frame, p.Basis?.Z ?? p.Frame.ZAxis, sign * (Height - Original)),
+        P = new Vector3d(Height, 0, 0),
+    };
+
+    public static void WriteHeight(ObjectAttributes attributes, double height)
+    {
+        if (SdfUserText.TryReadFloat(attributes, "h", out var original) &&
+            SdfUserText.TryReadFrame(attributes, out var frame))
+        {
+            var delta = Sign(attributes) * (height - original);
+            var axis = SdfUserText.TryReadLinear(attributes, out _, out _, out var z) ? z : frame.ZAxis;
+            if (delta != 0) SdfUserText.WriteFrame(attributes, Shift(frame, axis, delta));
+        }
+        SdfUserText.WriteFloat(attributes, "h", height);
     }
 
     public static ExtrusionHeightEdit? Start(RhinoDoc doc, RhinoObject obj)
@@ -52,6 +95,7 @@ internal sealed class ExtrusionHeightEdit : IDisposable
     {
         var scale = Transform.Identity;
         scale.M22 = height / Original;
+        scale.M23 = sign * (height - Original);
         return world * scale * inverse;
     }
 

@@ -37,6 +37,12 @@ Implicit geometry is a geometry type that is made parametrically using functions
 1. You're done! Move and rotate objects as you would normally in Rhino.
 1. Run `FrepMesh` to mesh selected F-reps. To bake an individual extrusion, right-click it in the tree and choose `Mesh` for the usual meshing options, `Curve` for its profile curves, or `Brep` for a capped solid at the current height. The F-rep stays editable.
 
+### Editing an extrusion
+
+Select an extrusion in the tree. **Height** shows its full length along the extrusion axis. Choose **Forward** to keep the start cap fixed, **Both** to keep the center fixed, or **Reverse** to keep the end cap fixed. Changing direction alone leaves the model in place.
+
+One-sided extrusions start in Forward, including those created with a negative distance. Extrusions made with `BothSides` start in Both. Each extrusion remembers its setting. Older models without a stored creation mode default to Both.
+
 ## Commands
 
 | Command | What it does |
