@@ -17,9 +17,14 @@ public static class FrepFieldBuilder
         var tree = scene.Tree;
         var field = new FrepField { ImplicitUnion = false };
         var index = new Dictionary<Guid, int>();
+        var fillets = FilletPlan.Build(tree, scene.Primitives, scene.Ids);
         // A user primitive (FFunction) without a compiled program is a missing leaf, as in the shader.
         for (int i = 0; i < scene.Primitives.Count; i++)
-            if (Add(field, scene.Primitives[i]) is { } fi) index[scene.Ids[i]] = fi;
+            if (Add(field, scene.Primitives[i]) is { } fi)
+            {
+                index[scene.Ids[i]] = fi;
+                if (fillets.TryGetValue(FrepOperand.Object(scene.Ids[i]), out var fillet)) field.SetFillet(fi, fillet);
+            }
 
         var warps = new Dictionary<int, SdWarp>();
         for (int i = 0; i < scene.Warps.Count; i++) warps[scene.WarpIds[i]] = scene.Warps[i];
@@ -70,6 +75,13 @@ public static class FrepFieldBuilder
                     continue;
                 }
                 var op = mode switch { FrepMode.Add => FieldOp.Union, FrepMode.Intersect => FieldOp.Intersect, _ => FieldOp.Difference };
+                if (fillets.TryGetValue(n.Operands[i], out var join) && n.Operands[i].IsNode)
+                {
+                    var prefix = run.Count == 1 ? run[0] : FieldRef.Node(field.AddNode(runOp!.Value, n.K, run));
+                    run = [FieldRef.Node(field.AddNode(op, 0, [prefix, t], join: join))];
+                    runOp = null;
+                    continue;
+                }
                 if (runOp is { } prev && prev != op) run = [FieldRef.Node(field.AddNode(prev, n.K, run))];
                 runOp = op;
                 run.Add(t);

@@ -29,7 +29,7 @@ export interface SceneNode {
   /** primitive: SDF.<param> values without the prefix, e.g. { s: 1 } or { "b.x": 1, "b.y": 2, "b.z": 3 } */
   params?: Record<string, number>
   /** operation. 'blend' sits above a repeat; 'offset' sits above a group. */
-  op?: 'group' | DeformKind | 'blend' | 'offset'
+  op?: 'group' | DeformKind | 'blend' | 'offset' | 'fillet'
   /** operation: blend distance in model units, 0 = sharp. On a blend node, fillets every copy. On an offset node, the signed surface shift (positive grows). */
   k?: number
   children?: SceneNode[]
@@ -106,7 +106,7 @@ export type SelectMode = 'replace' | 'add' | 'toggle'
 /** Must match UiController.AllowedCommands */
 export type AllowedCommand =
   | 'FBox' | 'FSphere' | 'FCylinder' | 'FCone' | 'FPyramid' | 'FEllipsoid' | 'FTorus' | 'FExtrude' | 'ToFRep' | 'FFunction'
-  | 'FTwist' | 'FBend' | 'FRepeat'
+  | 'FTwist' | 'FBend' | 'FRepeat' | 'FFillet' | 'FEditFillet'
   | 'Freppuccino'
 
 export type UiMessage =
@@ -131,7 +131,7 @@ export type UiMessage =
   | { type: 'offsetNode'; id: Id }
   /** preview: live drag tick, no undo; the next non-preview setOperation ends the gesture as one undo step.
    *  op 'group', 'blend' and 'offset' only update that node's k; a preset op also resets a group's modes. */
-  | { type: 'setOperation'; id: Id; op: OperationKind | 'group' | 'blend' | 'offset'; k: number; preview?: boolean }
+  | { type: 'setOperation'; id: Id; op: OperationKind | 'group' | 'blend' | 'offset' | 'fillet'; k: number; preview?: boolean }
   /** One deform param; preview as setOperation. */
   | { type: 'setNodeParam'; id: Id; name: string; value: number; preview?: boolean }
   /** Remove nodes. deep: also remove every node and primitive under them. Otherwise children take the node's place. */

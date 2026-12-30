@@ -32,6 +32,8 @@ export function Inspector(props: {
           <PrimitiveSection key={one.id} node={one} labels={labels} onEditCode={props.onEditCode} />
         ) : one.op === 'blend' ? (
           <BlendSection key={one.id} node={one} labels={labels} />
+        ) : one.op === 'fillet' ? (
+          <FilletSection key={one.id} node={one} labels={labels} />
         ) : one.op === 'offset' ? (
           <OffsetSection key={one.id} node={one} labels={labels} />
         ) : isDeform(one.op) ? (
@@ -255,6 +257,11 @@ export function PrimitiveSection(props: {
           onCommit={(v) => commit(p.key, v / heightFactor)}
         />
       ))}
+      {node.visible && !node.locked && !['sdSphere', 'sdEllipsoid', 'sdTorus'].includes(node.sdfType ?? '') && (
+        <Button variant="outline" onClick={() => send({ type: 'runCommand', command: 'FFillet' })}>
+          <BrandIcon name="fillet" /> Fillet edges
+        </Button>
+      )}
       <Button variant="outline" onClick={() => send({ type: 'deleteNodes', ids: [node.id] })}>
         <Trash2 /> Delete
       </Button>
@@ -391,6 +398,11 @@ function CombineSection(props: { operands: SceneNode[]; labels: Map<string, stri
         }}
       />
 
+      {existing && (
+        <Button variant="outline" onClick={() => send({ type: 'runCommand', command: 'FFillet' })}>
+          <BrandIcon name="fillet" /> Fillet edges or joins
+        </Button>
+      )}
       {existing ? (
         <NodeActions id={existing.id} />
       ) : (
@@ -476,7 +488,70 @@ function BlendSection(props: { node: SceneNode; labels: Map<string, string> }) {
   )
 }
 
-function BlendSlider(props: { id: Id; k: number }) {
+function FilletSection({ node, labels }: { node: SceneNode; labels: Map<string, string> }) {
+  const units = useHost((s) => s.settings.units)
+  const params = node.params ?? {}
+  const [range] = useState(() => Math.max(1, params.size * 2, Math.abs(params.x), Math.abs(params.y), Math.abs(params.z)))
+  const live = useRef({ timer: 0, name: '', value: 0, active: false })
+  const set = (name: string, value: number, preview = false) => {
+    const l = live.current
+    if (!preview) {
+      cancelAnimationFrame(l.timer)
+      Object.assign(l, { timer: 0, active: false })
+      send({ type: 'setNodeParam', id: node.id, name, value })
+      return
+    }
+    Object.assign(l, { name, value, active: true })
+    if (!l.timer) l.timer = requestAnimationFrame(() => {
+      l.timer = 0
+      send({ type: 'setNodeParam', id: node.id, name: l.name, value: l.value, preview: true })
+    })
+  }
+  useEffect(() => {
+    const l = live.current
+    return () => {
+      cancelAnimationFrame(l.timer)
+      if (l.active) send({ type: 'setNodeParam', id: node.id, name: l.name, value: l.value })
+    }
+  }, [node.id])
+  return (
+    <Section title={labels.get(node.id) ?? ''} nameId={node.id} badge="Fillet" icon={<BrandIcon name="fillet" className="size-6" />}>
+      {!node.visible && <p className="type-small text-muted-foreground">Fillet disabled. Use the eye in the tree to enable it.</p>}
+      <BlendSlider id={node.id} k={node.k ?? 0} fillet />
+      {params.limit > 0 && (node.k ?? 0) > params.limit && (
+        <p className="type-small text-muted-foreground">Some edges are limited to {Number(params.limit.toPrecision(4))} {units} by the shape.</p>
+      )}
+      {params.join === 1 && <p className="type-small text-muted-foreground">Rounds this row’s join with the result above it.</p>}
+      <Button variant="outline" disabled={!node.visible} onClick={() => send({ type: 'runCommand', command: 'FEditFillet' })}>
+        {params.join ? 'Edit join in viewport' : `Edit ${params.edges} ${params.edges === 1 ? 'edge' : 'edges'}`}
+      </Button>
+      <div className="grid gap-2">
+        <span className="type-label text-muted-foreground">Limit to region</span>
+        <ToggleGroup type="single" variant="outline" spacing={0} className="w-full" aria-label="Fillet region"
+          value={String(params.region)} onValueChange={(value) => { if (value) set('region', Number(value)) }}>
+          {['Off', 'Sphere', 'Box'].map((label, i) => (
+            <ToggleGroupItem key={label} value={String(i)} className="flex-1 px-1">{label}</ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </div>
+      {params.region > 0 && (
+        <>
+          <p className="type-small text-muted-foreground">Center in local coordinates</p>
+          {['x', 'y', 'z', 'size', 'falloff'].map((name, i) => (
+            <ParamSlider key={name} label={['X', 'Y', 'Z', params.region === 1 ? 'Radius' : 'Half size', 'Falloff'][i]}
+              units={units} value={params[name]} min={i < 3 ? -range : i === 3 ? 0.001 : 0} max={range}
+              belowMin={i < 3} onChange={(v) => set(name, v, true)} onCommit={(v) => set(name, v)} />
+          ))}
+        </>
+      )}
+      <Button variant="outline" onClick={() => send({ type: 'deleteNodes', ids: [node.id] })}>
+        <Ungroup /> Remove fillet
+      </Button>
+    </Section>
+  )
+}
+
+function BlendSlider(props: { id: Id; k: number; fillet?: boolean }) {
   const units = useHost((s) => s.settings.units)
   const [k, setK] = useState(props.k)
   const [dragging, setDragging] = useState(false)
@@ -487,7 +562,7 @@ function BlendSlider(props: { id: Id; k: number }) {
   const live = useRef({ timer: 0, k: props.k, previewed: false })
   const sendK = (value: number, preview: boolean) => {
     setPending(value)
-    send({ type: 'setOperation', id: props.id, op: 'blend', k: value, preview })
+    send({ type: 'setOperation', id: props.id, op: props.fillet ? 'fillet' : 'blend', k: value, preview })
   }
   const preview = (value: number) => {
     const l = live.current
@@ -511,14 +586,14 @@ function BlendSlider(props: { id: Id; k: number }) {
     const l = live.current
     return () => {
       clearTimeout(l.timer)
-      if (l.previewed) send({ type: 'setOperation', id: props.id, op: 'blend', k: l.k })
+      if (l.previewed) send({ type: 'setOperation', id: props.id, op: props.fillet ? 'fillet' : 'blend', k: l.k })
     }
-  }, [props.id])
+  }, [props.id, props.fillet])
 
   return (
     <ParamSlider
-      label="Blend radius"
-      wrapInput={(input) => <BlendHint op="blend" units={units}>{input}</BlendHint>}
+      label={props.fillet ? 'Fillet radius' : 'Blend radius'}
+      wrapInput={props.fillet ? undefined : (input) => <BlendHint op="blend" units={units}>{input}</BlendHint>}
       units={k === 0 ? 'sharp' : units}
       value={k}
       max={20}

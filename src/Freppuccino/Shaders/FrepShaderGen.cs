@@ -75,7 +75,7 @@ public static class FrepShaderGen
     static readonly Dictionary<string, ShaderSource> cache = [];
 
     /// GLSL call evaluating one primitive whose rows start at <paramref name="row"/> at point <paramref name="p"/>.
-    static string Term(SdPrimitive prim, int row, string p, bool batch = false)
+    static string Term(SdPrimitive prim, int row, string p, bool batch = false, string? fillet = null)
     {
         var kind = prim.Kind;
         string At(int i) => batch ? $"sceneRow(baseRow + {i})" : $"sceneRow({row + i})";
@@ -98,6 +98,15 @@ public static class FrepShaderGen
             SdKind.Extrude => $"sdExtrude({q}, {o}.w, {At(4)}, {At(5)}, {At(6)})",
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
+        if (fillet != null)
+            sd = kind switch
+            {
+                SdKind.Box => $"filletBox({q}, vec3({o}.w, {x}.w, {y}.w), {fillet})",
+                SdKind.Cylinder => $"filletRim({q}, {o}.w, {x}.w, {x}.w, {sd}, {fillet})",
+                SdKind.Cone => $"filletRim({q}, {o}.w, {x}.w, {y}.w, {sd}, {fillet})",
+                SdKind.Extrude => $"filletLocal({q}, filletRound(sdProfile(({q}).xy, {At(4)}, {At(5)}, {At(6)}), abs(({q}).z) - {o}.w, min({o}.w, filletCap({q}, ({q}).z, {fillet}))), {fillet})",
+                _ => $"filletLocal({q}, {sd}, {fillet})",
+            };
         return $"({sd}) * {z}.w";
     }
 
@@ -176,9 +185,18 @@ public static class FrepShaderGen
             }
 
         // map: float distances. color: the same DAG over vec4(rgb, d) (same variable names), so the shaded color follows the blend.
+        var fillets = new Dictionary<FrepOperand, string>();
+        foreach (var (target, field) in FilletPlan.Build(tree, prims, ids))
+        {
+            while (ks.Count % 4 != 0) ks.Add(0);
+            int start = kBase + ks.Count / 4;
+            foreach (var r in field.Rows) ks.AddRange([r.X, r.Y, r.Z, r.W]);
+            fillets[target] = $"{start}, {start + field.Rows.Length}";
+        }
         var map = new StringBuilder();
         var color = new StringBuilder();
         var helpers = new StringBuilder();
+        if (fillets.Count > 0) helpers.AppendLine(FilletShader.Source);
         var repeatFn = new HashSet<int>();
         void Both(string line) { map.Append(line); color.Append(line); }
         var memo = new Dictionary<(FrepOperand, int), string?>();
@@ -204,7 +222,7 @@ public static class FrepShaderGen
                 fns[program.Hash] = program;
             }
             var v = $"p{i}{Suffix(c)}";
-            var term = Term(prims[i], primRow[i], Point(c));
+            var term = Term(prims[i], primRow[i], Point(c), fillet: fillets.GetValueOrDefault(FrepOperand.Object(id)));
             map.Append($"    float {v} = {term};\n");
             color.Append($"    vec4 {v} = vec4(unpackColor(sceneRow({cBase + i / 4}).{"xyzw"[i % 4]}), {term});\n");
             return v;
@@ -305,6 +323,20 @@ public static class FrepShaderGen
                     continue;
                 }
                 added |= mode == FrepMode.Add;
+                if (n.Operands[i].IsNode && fillets.TryGetValue(n.Operands[i], out var join))
+                {
+                    string Join(string suffix)
+                    {
+                        string minus = mode == FrepMode.Add ? "-" : "";
+                        string other = mode == FrepMode.Intersect ? "" : "-";
+                        return $"{minus}filletJoin({Point(c)}, {minus}{v}{suffix}, {other}{t}{suffix}, {join})";
+                    }
+                    map.Append($"    {v} = {Join("")};\n");
+                    if (mode != FrepMode.Subtract)
+                        color.Append($"    if ({t}.w {(mode == FrepMode.Add ? "<" : ">")} {v}.w) {v}.rgb = {t}.rgb;\n");
+                    color.Append($"    {v}.w = {Join(".w")};\n");
+                    continue;
+                }
                 map.Append(mode switch
                 {
                     FrepMode.Add => $"    {v} = smin({v}, {t}, {k});\n",
@@ -476,9 +508,10 @@ public static class FrepShaderGen
         if (!cache.TryGetValue(key, out var src))
         {
             var userFns = string.Concat(fns.Values.Select(f => f.Glsl(UserFnName(f)).TrimEnd() + "\n"));
-            cache[key] = src = new ShaderSource(Vertex, Fragment(dataRows, userFns, helpers.ToString(), map.ToString(), color.ToString(), textured, brep))
+            cache[key] = src = new ShaderSource(Vertex, Fragment(dataRows, userFns, helpers.ToString(), map.ToString(), color.ToString(), textured, brep, fillets.Count > 0))
             {
-                Layout = Layout(prims, warps.Select(id => tree.Find(id)!.Op), ks.Count, mRow.Count, rootOps.Count),
+                Layout = Layout(prims, warps.Select(id => tree.Find(id)!.Op), ks.Count, mRow.Count, rootOps.Count)
+                    + (fillets.Count == 0 ? "" : "|F" + string.Join(";", fillets.Values)),
                 Background = true,
                 SceneData = textured,
                 RowTexture = dataRows > MaxDataRows,
@@ -494,7 +527,7 @@ public static class FrepShaderGen
         ? "layout(location = 1) out vec4 outPos;\nlayout(location = 2) out vec4 outNrm;\n#define GB(pos, nrm) outPos = pos; outNrm = nrm;"
         : "#define GB(pos, nrm)";
 
-    static string Fragment(int dataRows, string userFns, string helpers, string map, string color, bool textured, bool brep) => $$"""
+    static string Fragment(int dataRows, string userFns, string helpers, string map, string color, bool textured, bool brep, bool filleted) => $$"""
         #version 450
         #extension GL_EXT_control_flow_attributes : require
         {{(textured ? TextureDecl : "")}}
@@ -695,7 +728,7 @@ public static class FrepShaderGen
                 if (d < eps) { hit = true; break; }
                 float ratio = s / (2.0 * eps);
                 if (ratio < nearSel) { nearSel = ratio; tNear = t; }
-                t += d{{(brep ? " * 0.8" : "")}};
+                t += d{{(filleted ? " * 0.7" : brep ? " * 0.8" : "")}};
                 if (t > tMax) break;
             }
             // Selection band: just outside a selected root's silhouette, in front of whatever the ray hits (not on the root).
@@ -1099,7 +1132,7 @@ public static class FrepShaderGen
         // compounds), so pad by k per node. The ellipsoid's field underestimates distance by up to the
         // ratio of its semi-axes, so the same drop in value moves its surface that much farther.
         double pad = 0, stretch = 1;
-        foreach (var k in scene.Ks) if (k > 0) pad += k;
+        foreach (var n in scene.Tree.Nodes) if (!n.Op.IsWarp() && n.K > 0) pad += n.K;
         // A sheared / off-axis-scaled primitive (SDF.Linear) underestimates distance by its map's condition number, likewise.
         foreach (var p in scene.Primitives)
         {
