@@ -130,6 +130,7 @@ run `"C:\Program Files\Rhino 9\System\Yak.exe" login`, then `Yak.exe push <file>
 # Authors
 
 - Ben Howes
+- bringfire (Aaron Ryan)
 - Callum Sykes
 - Dan Cascaval
 - Danniel Cho Valadao

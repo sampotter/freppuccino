@@ -761,6 +761,7 @@ public sealed class D3D11Backend : IGpuBackend
         {
             if (running == null) Start(src);
             else if (running.Value.Hash != src.Hash) waiting = src;
+            ShaderBuilds.Misses++;
             Report();
             return null;
         }
@@ -783,6 +784,7 @@ public sealed class D3D11Backend : IGpuBackend
     [SupportedOSPlatform("windows")]
     Program Create(string hash, byte[] vsCode, byte[] psCode)
     {
+        if (programs.TryGetValue(hash, out var existing)) return existing;
         IntPtr vs = IntPtr.Zero, ps = IntPtr.Zero;
         try
         {

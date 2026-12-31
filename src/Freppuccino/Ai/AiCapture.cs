@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Drawing.Imaging;
 using Freppuccino.Display;
+using Freppuccino.Gpu;
 using Rhino;
 using Rhino.Display;
 using Rhino.Geometry;
@@ -78,8 +79,15 @@ public static class AiCapture
             foreach (var name in views)
             {
                 SetCamera(vp, name, frame, corners, (double)width / height);
-                using var bitmap = view.CaptureToBitmap(new Size(width, height), mode)
-                                   ?? throw new AiToolException($"capture failed for view '{name}'");
+                int misses = ShaderBuilds.Misses;
+                var shot = view.CaptureToBitmap(new Size(width, height), mode);
+                if (ShaderBuilds.Misses != misses)
+                {
+                    shot?.Dispose();
+                    ShaderConduit.ShaderError(doc);
+                    shot = view.CaptureToBitmap(new Size(width, height), mode);
+                }
+                using var bitmap = shot ?? throw new AiToolException($"capture failed for view '{name}'");
                 using var png = new MemoryStream();
                 bitmap.Save(png, ImageFormat.Png);
                 images.Add("data:image/png;base64," + Convert.ToBase64String(png.ToArray()));

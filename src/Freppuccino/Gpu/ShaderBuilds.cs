@@ -4,6 +4,8 @@ public static class ShaderBuilds
 {
     public static bool Active { get; private set; }
 
+    public static int Misses { get; internal set; }
+
     public static event Action? Changed;
 
     internal static void Set(bool active)
